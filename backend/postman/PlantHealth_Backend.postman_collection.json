@@ -1,0 +1,244 @@
+{
+  "info": {
+    "_postman_id": "8f3c2a91-7d4e-4b6a-9c21-5e0f1a2b3c4d",
+    "name": "Plant Health Backend",
+    "description": "Multi-Crop Plant Disease Detection backend (FastAPI mock provider).\n\nStart the server first: uvicorn app.main:app --reload --host 0.0.0.0 --port 8000 (from the backend/ folder).\nSelect the 'Plant Health - Local' environment and set baseUrl: http://127.0.0.1:8000 (Desktop) or http://10.0.2.2:8000 (Android emulator).\n\nIMPORTANT: the default AI_PROVIDER=mock returns deterministic template answers (provider field = \"mock\"). This is NOT a real AI integration; see docs/HANDOFF_FLUTTER.md.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:8000"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "GET Health Live",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('status ok', function () { pm.expect(pm.response.json().status).to.eql('ok'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/health/live",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "health", "live"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET Health (overall)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/health",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "health"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET Health Ready",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/health/ready",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "health", "ready"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "AI Assistant",
+      "item": [
+        {
+          "name": "POST Chat EN with Top-3",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('success envelope', function () { pm.expect(pm.response.json().success).to.eql(true); });",
+                  "pm.test('has reply and suggested_questions', function () { const d = pm.response.json().data; pm.expect(d.reply).to.be.a('string'); pm.expect(d.suggested_questions).to.be.an('array'); });",
+                  "pm.test('mock provider is explicit', function () { pm.expect(pm.response.json().data.provider).to.eql('mock'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"Explain this diagnosis in simple language. Should I remove the spotted leaves?\",\n  \"language\": \"en\",\n  \"context\": {\n    \"crop\": \"Tomato\",\n    \"disease\": \"Early Blight\",\n    \"disease_id\": \"tomato_early_blight\",\n    \"confidence\": 0.84,\n    \"top_predictions\": [\n      { \"disease\": \"Early Blight\", \"confidence\": 0.84 },\n      { \"disease\": \"Septoria Leaf Spot\", \"confidence\": 0.11 },\n      { \"disease\": \"Target Spot\", \"confidence\": 0.03 }\n    ]\n  },\n  \"conversation_history\": []\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/assistant/chat",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "assistant", "chat"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST Chat AR with Top-3 (Arabic)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('arabic reply', function () { const d = pm.response.json().data; pm.expect(d.language).to.eql('ar'); pm.expect(d.reply).to.match(/[\\u0600-\\u06FF]/); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"اشرح لي هذا التشخيص بلغة بسيطة. هل أزيل الأوراق المبقعة؟\",\n  \"language\": \"ar\",\n  \"context\": {\n    \"crop\": \"Tomato\",\n    \"disease\": \"Early Blight\",\n    \"confidence\": 0.84,\n    \"top_predictions\": [\n      { \"disease\": \"Early Blight\", \"confidence\": 0.84 },\n      { \"disease\": \"Septoria Leaf Spot\", \"confidence\": 0.11 }\n    ]\n  }\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/assistant/chat",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "assistant", "chat"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST Chat EN old shape (backward compatibility, no Top-3)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"How can I treat early blight in tomatoes?\",\n  \"language\": \"en\",\n  \"context\": { \"crop\": \"Tomato\", \"disease\": \"Early Blight\", \"confidence\": 0.94 },\n  \"conversation_history\": []\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/assistant/chat",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "assistant", "chat"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST Chat EN general with conversation history",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"What about prevention?\",\n  \"language\": \"en\",\n  \"context\": { \"crop\": \"Potato\", \"disease\": \"Late Blight\", \"confidence\": 0.88 },\n  \"conversation_history\": [\n    { \"role\": \"user\", \"content\": \"My potato leaves have dark spots.\" },\n    { \"role\": \"assistant\", \"content\": \"That may be late blight.\" }\n  ]\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/assistant/chat",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "assistant", "chat"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Validation errors (expected failures)",
+      "item": [
+        {
+          "name": "POST Chat missing message (expect 422)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 422', function () { pm.response.to.have.status(422); });",
+                  "pm.test('validation envelope', function () { const e = pm.response.json().error; pm.expect(e.code).to.eql('VALIDATION_ERROR'); pm.expect(e.details).to.be.an('array'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"language\": \"en\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/assistant/chat",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "assistant", "chat"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST Chat invalid Top-3 confidence (expect 422)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"hi\",\n  \"context\": {\n    \"top_predictions\": [\n      { \"disease\": \"Early Blight\", \"confidence\": 1.2 }\n    ]\n  }\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/assistant/chat",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "assistant", "chat"]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}
