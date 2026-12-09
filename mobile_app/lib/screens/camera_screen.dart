@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:math' as math;
 import 'dart:typed_data';
+import 'dart:ui';
 
 import 'package:camera/camera.dart';
 import 'package:flutter/material.dart';
@@ -9,19 +10,18 @@ import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 
 import '../models/scan_record.dart';
+import '../services/app_localizations.dart';
 import '../services/database_service.dart';
 import '../services/disease_info_service.dart';
-import '../services/app_localizations.dart';
 import '../services/image_storage_service.dart';
 import '../services/language_service.dart';
 import '../services/ml_service.dart';
+import '../utils/theme.dart';
 import 'result_screen.dart';
 
 class CameraScreen extends StatefulWidget {
   const CameraScreen({super.key, this.openGalleryOnStart = false});
 
-  /// When true the screen skips straight to the system photo picker, which is
-  /// what the dashboard's "Upload from Gallery" action does.
   final bool openGalleryOnStart;
 
   @override
@@ -46,7 +46,6 @@ class _CameraScreenState extends State<CameraScreen>
     WidgetsBinding.instance.addObserver(this);
     _initializeCamera();
     if (widget.openGalleryOnStart) {
-      // Deferred: the picker needs a mounted route and a completed first frame.
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) {
           _selectGalleryImage();
@@ -321,77 +320,102 @@ class _CameraScreenState extends State<CameraScreen>
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final strings = AppLocalizations.of(context);
+    final isAr = context.watch<LanguageService>().language.isArabic;
 
     return Scaffold(
-      appBar: AppBar(title: Text(strings.text('scan_leaf')), centerTitle: true),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          Text(
-            strings.text('live_preview'),
-            style: theme.textTheme.titleMedium,
-          ),
-          const SizedBox(height: 12),
-          _CameraStage(
-            controller: _cameraController,
-            capturedImageBytes: _capturedImageBytes,
-            isInitializing: _isInitializingCamera,
-            error: _cameraError,
-          ),
-          const SizedBox(height: 12),
-          if (_capturedImageBytes == null)
-            FilledButton.icon(
-              onPressed: _isCapturing ? null : _captureImage,
-              icon: _isCapturing
-                  ? const SizedBox.square(
-                      dimension: 18,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : const Icon(Icons.camera_alt),
-              label: Text(
-                _isCapturing
-                    ? strings.text('saving_image')
-                    : strings.text('capture_image'),
+      backgroundColor: AppColors.backgroundCream,
+      appBar: AppBar(
+        title: Text(
+          isAr ? 'فحص ورقة النبات' : 'Scan Plant Leaf',
+          style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 18),
+        ),
+      ),
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _CameraStage(
+                controller: _cameraController,
+                capturedImageBytes: _capturedImageBytes,
+                isInitializing: _isInitializingCamera,
+                error: _cameraError,
+                isAr: isAr,
               ),
-            )
-          else
-            Row(
-              children: [
-                Expanded(
-                  child: OutlinedButton.icon(
-                    onPressed: _isProcessing ? null : _retakeImage,
-                    icon: const Icon(Icons.refresh),
-                    label: Text(strings.text('retake')),
-                  ),
+              const SizedBox(height: 16),
+              Text(
+                isAr
+                    ? 'ثبّت الكاميرا على بُعد ١٥–٢٥ سم من سطح الورقة.'
+                    : 'Keep the camera steady 15–25 cm from the leaf surface.',
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontSize: 13.5,
+                  color: AppColors.textSecondary,
+                  height: 1.4,
+                  fontWeight: FontWeight.w500,
                 ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: FilledButton.icon(
-                    onPressed: _isProcessing ? null : _analyzeCapturedImage,
-                    icon: _isProcessing
-                        ? const SizedBox.square(
-                            dimension: 18,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
-                        : const Icon(Icons.analytics_outlined),
-                    label: Text(
-                      _isProcessing
-                          ? strings.text('analyzing')
-                          : strings.text('analyze_image'),
+              ),
+              const SizedBox(height: 20),
+              if (_capturedImageBytes == null)
+                FilledButton.icon(
+                  onPressed: _isCapturing ? null : _captureImage,
+                  icon: _isCapturing
+                      ? const SizedBox.square(
+                          dimension: 18,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: Colors.white,
+                          ),
+                        )
+                      : const Icon(Icons.camera_alt_outlined, size: 22),
+                  label: Text(
+                    _isCapturing
+                        ? (isAr ? 'جاري الالتقاط...' : 'Capturing...')
+                        : (isAr ? 'التقاط صورة' : 'Capture Photo'),
+                  ),
+                )
+              else
+                Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: _isProcessing ? null : _retakeImage,
+                        icon: const Icon(Icons.refresh_rounded, size: 20),
+                        label: Text(isAr ? 'إعادة الالتقاط' : 'Retake'),
+                      ),
                     ),
-                  ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: FilledButton.icon(
+                        onPressed: _isProcessing ? null : _analyzeCapturedImage,
+                        icon: _isProcessing
+                            ? const SizedBox.square(
+                                dimension: 18,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: Colors.white,
+                                ),
+                              )
+                            : const Icon(Icons.analytics_outlined, size: 20),
+                        label: Text(
+                          _isProcessing
+                              ? (isAr ? 'جاري الفحص...' : 'Analyzing...')
+                              : (isAr ? 'تحليل الورقة' : 'Analyze Leaf'),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-              ],
-            ),
-          const SizedBox(height: 8),
-          TextButton.icon(
-            onPressed: _isProcessing ? null : _selectGalleryImage,
-            icon: const Icon(Icons.photo_library_outlined),
-            label: Text(strings.text('select_gallery')),
+              const SizedBox(height: 10),
+              OutlinedButton.icon(
+                onPressed: _isProcessing ? null : _selectGalleryImage,
+                icon: const Icon(Icons.photo_library_outlined, size: 20),
+                label: Text(isAr ? 'اختيار من المعرض' : 'Choose from Gallery'),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
@@ -403,43 +427,46 @@ class _CameraStage extends StatelessWidget {
     required this.capturedImageBytes,
     required this.isInitializing,
     required this.error,
+    required this.isAr,
   });
 
   final CameraController? controller;
   final Uint8List? capturedImageBytes;
   final bool isInitializing;
   final String? error;
+  final bool isAr;
 
-  @override
+@override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final capturedImageBytes = this.capturedImageBytes;
-    final controller = this.controller;
+    final cameraController = controller;
 
     return ClipRRect(
-      borderRadius: BorderRadius.circular(8),
+      borderRadius: BorderRadius.circular(26),
       child: AspectRatio(
-        aspectRatio: 3 / 4,
-        child: DecoratedBox(
-          decoration: BoxDecoration(color: colorScheme.surfaceContainerHighest),
+        aspectRatio: 0.72,
+        child: Container(
+          color: const Color(0xFF161D19),
           child: Stack(
             fit: StackFit.expand,
             children: [
               if (capturedImageBytes != null)
-                Image.memory(capturedImageBytes, fit: BoxFit.cover)
-              else if (controller != null && controller.value.isInitialized)
-                CameraPreview(controller)
+                Image.memory(capturedImageBytes!, fit: BoxFit.cover)
+              else if (cameraController != null && cameraController.value.isInitialized)
+                CameraPreview(cameraController)
               else if (isInitializing)
-                const Center(child: CircularProgressIndicator())
+                const Center(
+                  child: CircularProgressIndicator(color: Color(0xFFA3D5C3)),
+                )
               else if (error != null)
                 _CameraMessage(message: error!)
               else
-                _CameraMessage(
-                  message: AppLocalizations.of(context).text('scan_leaf'),
-                ),
+                const SizedBox.shrink(),
+
               if (capturedImageBytes == null && error == null)
                 _LeafGuideOverlay(
-                  message: AppLocalizations.of(context).text('put_leaf_here'),
+                  message: isAr
+                      ? 'ضع ورقة واحدة في المنتصف بإضاءة ساطعة'
+                      : 'Center one leaf in bright, even light',
                 ),
             ],
           ),
@@ -457,38 +484,97 @@ class _LeafGuideOverlay extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return IgnorePointer(
-      child: Center(
-        child: FractionallySizedBox(
-          widthFactor: 0.72,
-          heightFactor: 0.52,
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              border: Border.all(color: Colors.white, width: 3),
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Center(
-              child: DecoratedBox(
-                // Solid, because this label floats over live camera pixels.
-                decoration: BoxDecoration(
-                  color: Colors.black87,
-                  borderRadius: BorderRadius.circular(6),
+      child: Padding(
+        padding: const EdgeInsets.all(22),
+        child: Stack(
+          alignment: Alignment.bottomCenter,
+          children: [
+            Positioned.fill(
+              child: CustomPaint(
+                painter: _DashedRRectPainter(
+                  color: const Color(0xFFA3D5C3),
+                  strokeWidth: 2.2,
+                  radius: 22,
+                  dashLength: 7,
+                  gapLength: 6,
                 ),
-                child: Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                  child: Text(
-                    message,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontWeight: FontWeight.w700,
-                    ),
+              ),
+            ),
+            Transform.translate(
+              offset: const Offset(0, 12),
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF161D19),
+                  borderRadius: BorderRadius.circular(24),
+                  border: Border.all(
+                    color: Colors.white.withValues(alpha: 0.16),
+                    width: 1,
+                  ),
+                ),
+                child: Text(
+                  message,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w500,
+                    letterSpacing: 0.1,
                   ),
                 ),
               ),
             ),
-          ),
+          ],
         ),
       ),
     );
+  }
+}
+
+class _DashedRRectPainter extends CustomPainter {
+  const _DashedRRectPainter({
+    required this.color,
+    required this.strokeWidth,
+    required this.radius,
+    required this.dashLength,
+    required this.gapLength,
+  });
+
+  final Color color;
+  final double strokeWidth;
+  final double radius;
+  final double dashLength;
+  final double gapLength;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..strokeWidth = strokeWidth
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round;
+
+    final rrect = RRect.fromRectAndRadius(
+      Offset.zero & size,
+      Radius.circular(radius),
+    );
+    final path = Path()..addRRect(rrect);
+
+    for (final metric in path.computeMetrics()) {
+      double distance = 0;
+      while (distance < metric.length) {
+        final next = math.min(distance + dashLength, metric.length);
+        canvas.drawPath(metric.extractPath(distance, next), paint);
+        distance += dashLength + gapLength;
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _DashedRRectPainter oldDelegate) {
+    return oldDelegate.color != color ||
+        oldDelegate.strokeWidth != strokeWidth ||
+        oldDelegate.radius != radius;
   }
 }
 
@@ -501,8 +587,12 @@ class _CameraMessage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Text(message, textAlign: TextAlign.center),
+        padding: const EdgeInsets.all(20),
+        child: Text(
+          message,
+          textAlign: TextAlign.center,
+          style: const TextStyle(color: Colors.white70, fontSize: 13.5),
+        ),
       ),
     );
   }

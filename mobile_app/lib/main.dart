@@ -37,7 +37,7 @@ class CropDiseaseApp extends StatelessWidget {
       darkTheme: AppTheme.darkTheme,
       themeMode: themeMode,
       locale: Locale(language.code),
-      supportedLocales: const [Locale('en'), Locale('bn'), Locale('ur')],
+      supportedLocales: const [Locale('en'), Locale('ar')],
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
       home: const SplashScreen(),
     );

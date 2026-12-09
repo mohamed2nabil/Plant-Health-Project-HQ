@@ -1,9 +1,11 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
+import '../services/language_service.dart';
+import '../utils/theme.dart';
 import 'home_screen.dart';
-import '../services/app_localizations.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -18,14 +20,11 @@ class _SplashScreenState extends State<SplashScreen> {
   @override
   void initState() {
     super.initState();
-    _navigationTimer = Timer(const Duration(milliseconds: 900), () {
-      if (!mounted) {
-        return;
-      }
-
-      Navigator.of(
-        context,
-      ).pushReplacement(MaterialPageRoute(builder: (_) => const HomeScreen()));
+    _navigationTimer = Timer(const Duration(milliseconds: 1200), () {
+      if (!mounted) return;
+      Navigator.of(context).pushReplacement(
+        MaterialPageRoute<void>(builder: (_) => const HomeScreen()),
+      );
     });
   }
 
@@ -37,44 +36,79 @@ class _SplashScreenState extends State<SplashScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final strings = AppLocalizations.of(context);
+    final isAr = context.watch<LanguageService>().language.isArabic;
 
     return Scaffold(
-      body: Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            // Same mark as the launcher icon: mint rounded tile with the
-            // Material `eco` glyph, on the dark-green plate.
-            Container(
-              width: 108,
-              height: 108,
-              padding: const EdgeInsets.all(18),
-              decoration: BoxDecoration(
-                color: const Color(0xFF005032),
-                borderRadius: BorderRadius.circular(27),
-              ),
-              child: Container(
+      backgroundColor: AppColors.primaryDark,
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 32),
+          child: Column(
+            children: [
+              const Spacer(),
+              Container(
+                width: 96,
+                height: 96,
                 decoration: BoxDecoration(
-                  color: const Color(0xFF93D5AA),
-                  borderRadius: BorderRadius.circular(18),
+                  color: Colors.white.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(28),
+                  border: Border.all(
+                    color: const Color(0xFFA3D5C3).withValues(alpha: 0.35),
+                    width: 1.5,
+                  ),
                 ),
                 child: const Icon(
-                  Icons.eco,
-                  size: 48,
-                  color: Color(0xFF005032),
+                  Icons.eco_outlined,
+                  size: 46,
+                  color: Color(0xFFA3D5C3),
                 ),
               ),
-            ),
-            const SizedBox(height: 18),
-            Text(
-              strings.text('app_title'),
-              style: Theme.of(context).textTheme.titleLarge,
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 8),
-            Text(strings.text('app_subtitle')),
-          ],
+              const SizedBox(height: 22),
+              Text(
+                isAr ? 'صحة النبات' : 'Plant Health',
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontSize: 30,
+                  fontWeight: FontWeight.w800,
+                  color: Colors.white,
+                  letterSpacing: -0.5,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                isAr
+                    ? 'كشف أمراض أوراق النباتات بدون إنترنت'
+                    : 'On-Device Leaf Disease Detection',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 14.5,
+                  fontWeight: FontWeight.w500,
+                  color: Colors.white.withValues(alpha: 0.78),
+                ),
+              ),
+              const Spacer(),
+              SizedBox(
+                width: 120,
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(8),
+                  child: LinearProgressIndicator(
+                    minHeight: 4,
+                    backgroundColor: Colors.white.withValues(alpha: 0.15),
+                    color: const Color(0xFFA3D5C3),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 14),
+              Text(
+                isAr ? 'EfficientNet-B0 · جاهز للعمل محلياً' : 'EfficientNet-B0 · Offline Ready',
+                style: TextStyle(
+                  fontSize: 12,
+                  color: Colors.white.withValues(alpha: 0.6),
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

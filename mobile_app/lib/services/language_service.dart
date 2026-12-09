@@ -2,14 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 enum AppLanguage {
-  english('en', 'English'),
-  bangla('bn', 'বাংলা'),
-  urdu('ur', 'اردو');
+  english('en', 'English (LTR)'),
+  arabic('ar', 'العربية (RTL)');
 
   const AppLanguage(this.code, this.label);
 
   final String code;
   final String label;
+
+  bool get isArabic => this == AppLanguage.arabic;
 
   static AppLanguage fromCode(String? code) {
     return AppLanguage.values.firstWhere(

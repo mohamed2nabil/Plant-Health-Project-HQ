@@ -150,20 +150,15 @@ class DiseaseInfo {
 
   static List<String> _genericRecommendations(AppLanguage language) {
     return switch (language) {
-      AppLanguage.bangla => const [
-        'পরিষ্কার ও পর্যাপ্ত আলোতে পাতার ছবি তুলুন।',
-        'চিকিৎসার আগে মাঠের উপসর্গের সঙ্গে মিলিয়ে দেখুন।',
-        'তীব্র সংক্রমণে স্থানীয় কৃষি বিশেষজ্ঞের পরামর্শ নিন।',
-      ],
-      AppLanguage.urdu => const [
-        'صاف اور مناسب روشنی میں پتے کی تصویر لیں۔',
-        'علاج سے پہلے کھیت کی علامات سے موازنہ کریں۔',
-        'شدید انفیکشن کی صورت میں مقامی زرعی ماہر سے مشورہ کریں۔',
+      AppLanguage.arabic => const [
+        'التقط صورة واضحة للورقة في إضاءة جيدة ومتساوية.',
+        'قارن النتيجة بالأعراض الظاهرة في الحقل قبل العلاج.',
+        'استشر مهندساً زراعياً مختصاً في حالات الإصابة الشديدة.',
       ],
       AppLanguage.english => const [
-        'Capture a clear, well-lit leaf image.',
-        'Compare with symptoms in the field before treatment.',
-        'Consult a local agriculture expert for severe infections.',
+        'Capture a clear leaf photo in bright, even light.',
+        'Cross-check the result with field symptoms before treatment.',
+        'Consult a local agricultural specialist for severe infections.',
       ],
     };
   }

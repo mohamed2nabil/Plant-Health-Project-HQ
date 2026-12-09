@@ -21,7 +21,7 @@ class AppLocalizations {
   }
 
   TextDirection get textDirection {
-    return language == AppLanguage.urdu ? TextDirection.rtl : TextDirection.ltr;
+    return language == AppLanguage.arabic ? TextDirection.rtl : TextDirection.ltr;
   }
 
   String text(String key, {Map<String, String> values = const {}}) {

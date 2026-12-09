@@ -1,150 +1,232 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../services/app_localizations.dart';
 import '../services/language_service.dart';
-import '../services/theme_service.dart';
-import '../utils/dashboard_palette.dart';
-import 'about_screen.dart';
+import '../utils/theme.dart';
 import 'browse_diseases_screen.dart';
 
-/// The dashboard's Settings tab.
-///
-/// Holds the preferences that used to live as header icons (language, theme)
-/// plus the secondary destinations that no longer have their own tab
-/// (the disease library and About).
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key, this.onOpenLibrary});
 
-  /// Invoked for the "Disease Library" row. When null the screen pushes
-  /// [BrowseDiseasesScreen] itself, so the tab works standalone.
   final VoidCallback? onOpenLibrary;
 
   @override
   Widget build(BuildContext context) {
-    final strings = AppLocalizations.of(context);
-    final palette = context.dashboard;
     final languageService = context.watch<LanguageService>();
-    final themeService = context.watch<ThemeService>();
+    final currentLang = languageService.language;
+    final isAr = currentLang.isArabic;
 
-    return ColoredBox(
-      color: palette.backdropBottom,
-      child: SafeArea(
+    return Scaffold(
+      backgroundColor: AppColors.backgroundCream,
+      body: SafeArea(
         bottom: false,
         child: ListView(
           padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
           children: [
             Text(
-              strings.text('settings'),
-              style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+              isAr ? 'الملف الشخصي والإعدادات' : 'Profile & Settings',
+              style: const TextStyle(
+                fontSize: 26,
                 fontWeight: FontWeight.w800,
-                color: palette.ink,
-                letterSpacing: -0.6,
+                color: AppColors.textPrimary,
+                letterSpacing: -0.5,
+              ),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              isAr
+                  ? 'لا يتطلب إنشاء حساب. تبقى جميع الفحوصات محفوظة على هاتفك.'
+                  : 'No account required. All scans stay on your phone.',
+              style: const TextStyle(
+                fontSize: 13.5,
+                color: AppColors.textSecondary,
               ),
             ),
             const SizedBox(height: 20),
-            _SettingsCard(
-              title: strings.text('settings_language'),
-              children: [
-                for (final language in AppLanguage.values)
-                  RadioListTile<AppLanguage>(
-                    value: language,
-                    // ignore: deprecated_member_use
-                    groupValue: languageService.language,
-                    // ignore: deprecated_member_use
-                    onChanged: (selected) {
-                      if (selected != null) {
-                        languageService.setLanguage(selected);
-                      }
-                    },
-                    contentPadding: EdgeInsets.zero,
-                    dense: true,
-                    title: Text(
-                      language.label,
-                      style: TextStyle(color: palette.ink),
-                    ),
-                  ),
-              ],
-            ),
-            const SizedBox(height: 14),
-            _SettingsCard(
-              title: strings.text('settings_appearance'),
-              children: [
-                SwitchListTile.adaptive(
-                  contentPadding: EdgeInsets.zero,
-                  value: themeService.isDarkMode,
-                  onChanged: (_) => themeService.toggleTheme(),
-                  title: Text(
-                    strings.text(
-                      themeService.isDarkMode ? 'dark_mode' : 'light_mode',
-                    ),
-                    style: TextStyle(color: palette.ink),
-                  ),
-                  secondary: Icon(
-                    themeService.isDarkMode
-                        ? Icons.dark_mode_rounded
-                        : Icons.light_mode_rounded,
-                    color: palette.primary,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 14),
-            _SettingsCard(
-              title: strings.text('settings_library'),
-              children: [
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  leading: Icon(
-                    Icons.menu_book_rounded,
-                    color: palette.primary,
-                  ),
-                  title: Text(
-                    strings.text('settings_library'),
-                    style: TextStyle(color: palette.ink),
-                  ),
-                  subtitle: Text(
-                    strings.text('settings_library_hint'),
-                    style: TextStyle(color: palette.inkSoft, fontSize: 12),
-                  ),
-                  trailing: const Icon(Icons.chevron_right_rounded),
-                  onTap: () {
-                    final openLibrary = onOpenLibrary;
-                    if (openLibrary != null) {
-                      openLibrary();
-                      return;
-                    }
-                    Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) => const BrowseDiseasesScreen(),
+
+            // Language Card
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: AppColors.cardSurface,
+                borderRadius: BorderRadius.circular(18),
+                border: Border.all(color: AppColors.cardBorder),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      const Icon(Icons.translate_rounded, size: 20, color: AppColors.textPrimary),
+                      const SizedBox(width: 8),
+                      const Text(
+                        'Language / اللغة',
+                        style: TextStyle(
+                          fontSize: 15.5,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.textPrimary,
+                        ),
                       ),
-                    );
-                  },
-                ),
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  leading: Icon(
-                    Icons.info_outline_rounded,
-                    color: palette.primary,
+                    ],
                   ),
-                  title: Text(
-                    strings.text('about'),
-                    style: TextStyle(color: palette.ink),
+                  const SizedBox(height: 14),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _LanguageToggleButton(
+                          label: 'English (LTR)',
+                          selected: currentLang == AppLanguage.english,
+                          onTap: () => languageService.setLanguage(AppLanguage.english),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: _LanguageToggleButton(
+                          label: 'العربية (RTL)',
+                          selected: currentLang == AppLanguage.arabic,
+                          onTap: () => languageService.setLanguage(AppLanguage.arabic),
+                        ),
+                      ),
+                    ],
                   ),
-                  trailing: const Icon(Icons.chevron_right_rounded),
-                  onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => const AboutScreen(),
+                ],
+              ),
+            ),
+            const SizedBox(height: 14),
+
+            // Supported Crops & Model Card
+            Container(
+              decoration: BoxDecoration(
+                color: AppColors.cardSurface,
+                borderRadius: BorderRadius.circular(18),
+                border: Border.all(color: AppColors.cardBorder),
+              ),
+              child: Column(
+                children: [
+                  ListTile(
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+                    leading: const Icon(Icons.eco_outlined, color: AppColors.primaryEmerald, size: 24),
+                    title: Text(
+                      isAr ? 'المحاصيل المدعومة' : 'Supported Crops',
+                      style: const TextStyle(
+                        fontSize: 15.5,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
+                    subtitle: Text(
+                      isAr
+                          ? 'الطماطم، البطاطس، الفلفل الحلو، العنب'
+                          : 'Tomato, Potato, Bell Pepper, Grape',
+                      style: const TextStyle(fontSize: 12.5, color: AppColors.textSecondary),
+                    ),
+                    trailing: const Icon(Icons.chevron_right_rounded, color: AppColors.textSecondary),
+                    onTap: () {
+                      final openLibrary = onOpenLibrary;
+                      if (openLibrary != null) {
+                        openLibrary();
+                        return;
+                      }
+                      Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const BrowseDiseasesScreen(),
+                        ),
+                      );
+                    },
+                  ),
+                  const Divider(color: AppColors.cardBorder, height: 1),
+                  ListTile(
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+                    leading: const Icon(Icons.memory_rounded, color: AppColors.primaryDark, size: 24),
+                    title: Text(
+                      isAr ? 'نموذج الذكاء الاصطناعي المحلي' : 'On-Device AI Model',
+                      style: const TextStyle(
+                        fontSize: 15.5,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
+                    subtitle: Text(
+                      isAr
+                          ? 'EfficientNet-B0 · يعمل بدون إنترنت'
+                          : 'EfficientNet-B0 · TFLite Offline Ready',
+                      style: const TextStyle(fontSize: 12.5, color: AppColors.textSecondary),
+                    ),
+                    trailing: Text(
+                      isAr ? 'نشط' : 'Active',
+                      style: const TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.primaryEmerald,
+                      ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-            const SizedBox(height: 20),
+            const SizedBox(height: 14),
+
+            // Privacy & AI Limitations Card
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: AppColors.cardSurface,
+                borderRadius: BorderRadius.circular(18),
+                border: Border.all(color: AppColors.cardBorder),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      const Icon(Icons.verified_user_outlined, size: 20, color: AppColors.primaryDark),
+                      const SizedBox(width: 8),
+                      Text(
+                        isAr ? 'الخصوصية وحدود الذكاء الاصطناعي' : 'Privacy & AI Limitations',
+                        style: const TextStyle(
+                          fontSize: 15.5,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  Text(
+                    isAr
+                        ? 'يتم تحليل صور الأوراق محلياً على جهازك وحفظها في سجل هاتفك فقط، ولا يتم رفعها لأي خادم دون إذنك الصريح.'
+                        : 'Leaf photos are analyzed locally and stored only in your device history. Photos are never uploaded without your explicit permission.',
+                    style: const TextStyle(
+                      fontSize: 13.5,
+                      color: AppColors.textSecondary,
+                      height: 1.45,
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  Text(
+                    isAr
+                        ? 'توقعات الذكاء الاصطناعي هي فحص بصري أولي ولا تغني عن الاستشارة الزراعية المتخصصة.'
+                        : 'AI predictions are preliminary visual checks and do not replace professional agricultural advice.',
+                    style: const TextStyle(
+                      fontSize: 13.5,
+                      color: AppColors.textSecondary,
+                      height: 1.45,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 22),
             Center(
               child: Text(
-                '${strings.text('settings_version')} 1.0.0',
-                style: TextStyle(color: palette.inkSoft, fontSize: 12),
+                isAr
+                    ? 'صحة النبات · الإصدار 1.0.0 (أندرويد)'
+                    : 'Plant Health · Version 1.0.0 (Android)',
+                style: const TextStyle(
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.textSecondary,
+                ),
               ),
             ),
           ],
@@ -154,42 +236,39 @@ class SettingsScreen extends StatelessWidget {
   }
 }
 
-class _SettingsCard extends StatelessWidget {
-  const _SettingsCard({required this.title, required this.children});
+class _LanguageToggleButton extends StatelessWidget {
+  const _LanguageToggleButton({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
 
-  final String title;
-  final List<Widget> children;
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final palette = context.dashboard;
-    // Material, not a decorated Container: ListTile paints its background and
-    // ink splash onto the nearest Material ancestor, so a plain coloured box in
-    // between hides them and trips a framework assertion.
-    return Material(
-      color: palette.card,
-      clipBehavior: Clip.antiAlias,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(20),
-        side: BorderSide(color: palette.cardBorder),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              title,
-              style: TextStyle(
-                color: palette.inkSoft,
-                fontSize: 12,
-                fontWeight: FontWeight.w700,
-                letterSpacing: 0.4,
-              ),
-            ),
-            const SizedBox(height: 6),
-            ...children,
-          ],
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(12),
+      child: Container(
+        height: 44,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: selected ? AppColors.primaryDark : AppColors.backgroundCream,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: selected ? AppColors.primaryDark : AppColors.cardBorder,
+          ),
+        ),
+        child: Text(
+          label,
+          style: TextStyle(
+            fontSize: 13.5,
+            fontWeight: FontWeight.w700,
+            color: selected ? Colors.white : AppColors.textPrimary,
+          ),
         ),
       ),
     );
