@@ -111,6 +111,7 @@ class MLService {
   Future<List<Prediction>> classifyImageBytes(
     Uint8List imageBytes, {
     int topK = 3,
+    String? selectedCropPrefix,
   }) async {
     if (!isInitialized) {
       await initialize();
@@ -137,7 +138,12 @@ class MLService {
     interpreter.run(input, output);
 
     final scores = _flattenNumbers(output);
-    return _topPredictions(scores, outputTensor.type, topK);
+    return _topPredictions(
+      scores,
+      outputTensor.type,
+      topK,
+      selectedCropPrefix: selectedCropPrefix,
+    );
   }
 
   Future<List<String>> _loadLabels() async {
@@ -264,12 +270,27 @@ class MLService {
   List<Prediction> _topPredictions(
     List<num> scores,
     TensorType outputType,
-    int topK,
-  ) {
-    final indexedScores = <({int index, num score})>[
-      for (var index = 0; index < scores.length; index++)
-        (index: index, score: scores[index]),
-    ]..sort((a, b) => b.score.compareTo(a.score));
+    int topK, {
+    String? selectedCropPrefix,
+  }) {
+    final normalizedPrefix = selectedCropPrefix?.trim();
+    final hasCropFilter =
+        normalizedPrefix != null && normalizedPrefix.isNotEmpty;
+
+    final indexedScores = <({int index, num score})>[];
+    for (var index = 0; index < scores.length; index++) {
+      final label = index < labels.length ? labels[index] : '';
+      if (hasCropFilter) {
+        final matchesCrop = label.startsWith('${normalizedPrefix}___');
+        final isInvalid = label.toLowerCase() == 'invalid';
+        if (!matchesCrop && !isInvalid) {
+          continue;
+        }
+      }
+      indexedScores.add((index: index, score: scores[index]));
+    }
+
+    indexedScores.sort((a, b) => b.score.compareTo(a.score));
 
     return indexedScores
         .take(topK)
