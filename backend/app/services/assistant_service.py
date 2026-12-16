@@ -8,6 +8,7 @@ instructions) and the mock provider (by parsing) can use.
 """
 
 import logging
+import json
 
 from app.core.exceptions import AppError, ProviderMalformedResponseError, ProviderUnavailableError
 from app.schemas.assistant import (
@@ -130,8 +131,13 @@ def _suggested_questions(request: AssistantChatRequest, language: str) -> list[s
 
 
 class AssistantService:
-    def __init__(self, provider: AIProvider) -> None:
+    def __init__(
+        self,
+        provider: AIProvider,
+        knowledge_base=None,
+    ) -> None:
         self._provider = provider
+        self._knowledge_base = knowledge_base
 
     @property
     def provider(self) -> AIProvider:
@@ -146,7 +152,7 @@ class AssistantService:
         except AppError:
             raise
         except Exception as exc:  # provider bugs must not leak internals
-            logger.warning("AI provider failed unexpectedly: %s", type(exc).__name__)
+            logger.exception("AI provider failed unexpectedly")
             raise ProviderUnavailableError() from None
 
         if not isinstance(reply, str) or not reply.strip():
@@ -169,6 +175,23 @@ class AssistantService:
     ) -> list[ChatMessage]:
         language_name = LANGUAGE_NAMES.get(language, "English")
         context = request.context
+        knowledge_context = ""
+
+        if self._knowledge_base and context:
+            disease_identifier = context.disease_id or context.disease
+
+            if disease_identifier:
+                disease_info = self._knowledge_base.get_disease(
+                    disease_identifier
+                )
+
+                if disease_info:
+                    knowledge_context = (
+                        "\nAgricultural knowledge base information:\n"
+                        + json.dumps(disease_info, ensure_ascii=False, indent=2)
+                        + "\nUse this information as the trusted reference "
+                        "for the detected disease. Do not invent missing facts.\n"
+                    )
 
         context_lines: list[str] = []
         if context is not None:
@@ -208,6 +231,7 @@ class AssistantService:
             "severe or uncertain cases. Be concise, practical, and supportive.\n"
             f"LANGUAGE_CODE={language}\n"
             f"Respond in {language_name}.\n"
+            + knowledge_context
             + (f"Detection context from the app:\n{context_block}\n" if context_block else "")
         )
 

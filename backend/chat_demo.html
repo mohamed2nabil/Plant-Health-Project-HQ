@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Plant Health Assistant</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #eef5ed;
+    color: #243b2b;
+}
+
+.container {
+    max-width: 750px;
+    margin: 35px auto;
+    background: white;
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow: 0 5px 25px #0001;
+}
+
+header {
+    background: #287447;
+    color: white;
+    padding: 24px;
+    text-align: center;
+}
+
+header h2 { margin: 0 0 8px; }
+
+header p { margin: 0; opacity: .9; }
+
+#chat {
+    height: 430px;
+    padding: 20px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.message {
+    padding: 13px 16px;
+    border-radius: 14px;
+    max-width: 85%;
+    line-height: 1.7;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.bot {
+    background: #e8f3e9;
+    align-self: flex-start;
+}
+
+.user {
+    background: #287447;
+    color: white;
+    align-self: flex-end;
+}
+
+.controls {
+    padding: 16px;
+    display: flex;
+    gap: 10px;
+    border-top: 1px solid #eee;
+}
+
+input {
+    flex: 1;
+    padding: 14px;
+    border: 1px solid #ccc;
+    border-radius: 10px;
+    font-size: 16px;
+    outline-color: #287447;
+    min-width: 0;
+}
+
+button {
+    border: none;
+    background: #287447;
+    color: white;
+    padding: 12px 22px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 16px;
+}
+
+button:disabled {
+    opacity: .5;
+    cursor: wait;
+}
+
+.note {
+    text-align: center;
+    color: #777;
+    font-size: 12px;
+    padding: 0 10px 15px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<header>
+    <h2>🌱 Plant Health Assistant</h2>
+    <p>AI Agricultural Chatbot</p>
+</header>
+
+<div id="chat">
+    <div class="message bot">
+        أهلاً بيكي! 🌿 أنا المساعد الزراعي الذكي.
+        اسأليني عن أمراض النباتات وأعراضها وطرق الوقاية منها.
+    </div>
+</div>
+
+<div class="controls">
+    <input id="messageInput"
+           type="text"
+           placeholder="اكتبي سؤالك عن النباتات...">
+    <button id="sendButton" onclick="sendMessage()">إرسال</button>
+</div>
+
+<div class="note">
+    Plant Health Backend · AI Assistant
+</div>
+
+</div>
+
+<script>
+const API_URL = "http://127.0.0.1:8000/api/v1/assistant/chat";
+
+const chat = document.getElementById("chat");
+const input = document.getElementById("messageInput");
+const sendButton = document.getElementById("sendButton");
+
+function addMessage(text, type) {
+    const div = document.createElement("div");
+    div.className = "message " + type;
+    div.textContent = text;
+    chat.appendChild(div);
+    chat.scrollTop = chat.scrollHeight;
+    return div;
+}
+
+async function sendMessage() {
+    const message = input.value.trim();
+
+    if (!message) return;
+
+    addMessage(message, "user");
+    input.value = "";
+    sendButton.disabled = true;
+
+    const loading = addMessage("جاري التفكير... 🌱", "bot");
+
+    try {
+        const response = await fetch(API_URL, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                message: message
+            })
+        });
+
+        const result = await response.json();
+
+        loading.remove();
+
+        if (!response.ok || !result.success) {
+            throw new Error(
+                result.error?.message || "حدث خطأ أثناء الاتصال."
+            );
+        }
+
+        addMessage(result.data.reply, "bot");
+
+    } catch (error) {
+        loading.textContent =
+            "حصلت مشكلة في الاتصال: " + error.message +
+            "\nتأكدي إن السيرفر شغال وجربي تاني.";
+    } finally {
+        sendButton.disabled = false;
+        input.focus();
+    }
+}
+
+input.addEventListener("keydown", function(event) {
+    if (event.key === "Enter") {
+        sendMessage();
+    }
+});
+</script>
+
+</body>
+</html>

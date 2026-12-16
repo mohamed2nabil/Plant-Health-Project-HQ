@@ -13,24 +13,33 @@ history are **unchanged and fully offline** — nothing in this backend replaces
 - Figma-vs-backend gap analysis: [`docs/FIGMA_COMPARISON_REPORT.md`](docs/FIGMA_COMPARISON_REPORT.md)
 
 ## Project structure
-
 ```
 backend/
 ├── app/
-│   ├── main.py                  # app factory, lifespan, CORS, exception handlers
-│   ├── core/                    # config, logging, exceptions, protection middleware
-│   ├── api/v1/                  # versioned routes: health, assistant
-│   ├── schemas/                 # Pydantic request/response models
+│   ├── main.py
+│   ├── core/                       # Configuration, logging, exceptions and protection
+│   ├── api/v1/                     # Versioned API routes
+│   ├── schemas/                    # Request and response validation
 │   ├── services/
-│   │   ├── assistant_service.py # prompt building + provider call
-│   │   ├── health_service.py    # dependency checks (never calls the AI provider)
-│   │   └── ai_provider/         # base interface, mock, OpenAI-compatible, factory
-│   └── utils/                   # language detection, input sanitization
-├── tests/                       # pytest suite (mocked providers, no network)
-├── docs/                        # Flutter integration guide + inspection report
-├── .env.example
-├── requirements.txt             # runtime dependencies
-├── requirements-dev.txt         # + pytest
+│   │   ├── assistant_service.py    # Chatbot logic and AI provider integration
+│   │   ├── knowledge_base_service.py # Disease knowledge lookup
+│   │   ├── health_service.py       # Health checks
+│   │   └── ai_provider/            # Mock and OpenAI-compatible providers
+│   └── utils/                      # Language detection and input sanitization
+├── knowledge_base/
+│   ├── diseases.json               # 26 disease records
+│   ├── assistant_behavior.md
+│   ├── README.md
+│   └── template.json
+├── database/
+│   └── schema.sql                  # Planned chat database schema
+├── tests/                          # Automated backend tests
+├── docs/                           # Integration and handoff documentation
+├── index.py                        # Vercel application entry point
+├── chat_demo.html                  # Chatbot demo interface
+├── .env.example                    # Environment variable template
+├── requirements.txt
+├── requirements-dev.txt
 └── README.md
 ```
 
@@ -180,10 +189,11 @@ set, the backend logs a warning and falls back to the mock provider.
 Example (`.env`):
 
 ```ini
+# OpenRouter configuration
 AI_PROVIDER=openai_compatible
-AI_API_KEY=sk-your-real-key-here
-AI_BASE_URL=https://api.openai.com/v1
-AI_MODEL=gpt-4o-mini
+AI_API_KEY=your_openrouter_api_key
+AI_BASE_URL=https://openrouter.ai/api/v1
+AI_MODEL=nvidia/nemotron-3.5-super-vl:free
 ```
 
 Provider failures are mapped to client-safe errors (see below); provider response
@@ -225,26 +235,27 @@ the app's built-in offline disease/treatment content — detection is never affe
 
 ## Security notes
 
-- All input is validated with Pydantic (strict schemas, length caps, unknown-field
-  rejection) and sanitized (control characters stripped).
-- Per-IP rate limiting and a hard request-size cap protect the assistant endpoint.
-- No authentication is implemented (the existing project requires none); the API is
-  structured so an auth dependency can be added to the assistant router later without
-  changing routes or schemas.
-- Secrets come only from environment variables and are never logged or returned.
-- CORS defaults allow any origin for local development (`CORS_ORIGINS=*`); set explicit
-  origins in production.
+- All API inputs are validated using Pydantic schemas and sanitized.
+- Request-size limits and per-IP rate limiting protect the assistant endpoint.
+- AI provider credentials are stored in backend environment variables only.
+- The .env file must never be committed to Git or included in the Flutter app.
+- The existing project JWT authentication is intended to be integrated into the backend.
+- Chat session ownership and user isolation must be enforced after JWT integration.
+- Supabase Row Level Security (RLS) is enabled in the prepared database schema. Access policies must be configured before production use.
+- Authentication, database persistence, and ownership enforcement are still pending integration and testing with the project team's Supabase and JWT configuration.
+- CORS must be restricted to approved application origins in production.
 
-## Limitations
+## Current limitations and pending integration
 
-- The rate limiter is in-memory per process (correct for a single instance; swap the
-  middleware's store for Redis if ever scaled horizontally).
-- No persistence: the backend stores nothing. The app's scan history remains in its
-  on-device SQLite database.
-- With the mock provider, answers are template-based guidance, not a generative model.
-- The online Figma URL is JavaScript-only and could not be read programmatically;
-  the 15 exported screenshots in `docs/figma-reference/` were later provided and
-  visually inspected 15/15 (see `docs/FIGMA_INSPECTION_CHECKLIST.md`).
+- The backend currently supports local chatbot requests through FastAPI.
+- The disease knowledge base contains 26 disease records and is connected to the assistant service.
+- Chat sessions and messages are not yet persisted in Supabase.
+- The database schema is prepared in database/schema.sql, but it has not yet been applied to the project database.
+- Integration with the existing project JWT authentication is pending the team's configuration details.
+- User ownership checks and conversation isolation must be completed and tested before production use.
+- Automated backend tests currently pass (66 tests).
+- Vercel deployment and production environment configuration are still pending.
+- The existing Flutter on-device disease detection and local SQLite scan history remain unchanged.
 
 ## Flutter integration
 
