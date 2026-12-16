@@ -1,12 +1,12 @@
-"""Pure-ASGI protection middleware for the assistant endpoint.
+"""Pure-ASGI protection middleware for selected POST endpoints.
 
-Two cheap, dependency-free protections applied only to
-``POST /api/v1/assistant/chat``:
+Two cheap, dependency-free protections applied only to configured paths
+(the assistant endpoint and auth POST endpoints):
 
 1. **Request-size limit** — rejects bodies larger than ``max_request_bytes``
    (based on ``Content-Length``) with ``413 REQUEST_TOO_LARGE`` before any
    body parsing happens.
-2. **Per-IP fixed-window rate limiting** — more than
+2. **Per-IP, per-path fixed-window rate limiting** — more than
    ``rate_limit_requests`` requests within ``rate_limit_window_seconds``
    gets ``429 RATE_LIMITED`` with a ``Retry-After`` header.
 
@@ -28,24 +28,30 @@ class RequestProtectionMiddleware:
         self,
         app,
         *,
-        protected_path: str,
+        protected_path: str | None = None,
+        protected_paths: tuple[str, ...] | list[str] | None = None,
         rate_limit_requests: int,
         rate_limit_window_seconds: int,
         max_request_bytes: int,
     ) -> None:
         self.app = app
-        self.protected_path = protected_path
+        paths: list[str] = []
+        if protected_path:
+            paths.append(protected_path)
+        if protected_paths:
+            paths.extend(protected_paths)
+        self.protected_paths = frozenset(paths)
         self.rate_limit_requests = rate_limit_requests
         self.rate_limit_window_seconds = rate_limit_window_seconds
         self.max_request_bytes = max_request_bytes
-        # client_ip -> (window_start_monotonic, request_count)
-        self._clients: dict[str, tuple[float, int]] = {}
+        # (path, client_ip) -> (window_start_monotonic, request_count)
+        self._clients: dict[tuple[str, str], tuple[float, int]] = {}
 
     async def __call__(self, scope, receive, send) -> None:
         if (
             scope.get("type") != "http"
             or scope.get("method") != "POST"
-            or scope.get("path") != self.protected_path
+            or scope.get("path") not in self.protected_paths
         ):
             await self.app(scope, receive, send)
             return
@@ -61,7 +67,7 @@ class RequestProtectionMiddleware:
             )
             return
 
-        # --- per-IP fixed-window rate limit --------------------------------
+        # --- per-IP, per-path fixed-window rate limit ----------------------
         if self.rate_limit_requests > 0:
             retry_after = self._check_rate_limit(scope)
             if retry_after is not None:
@@ -92,13 +98,15 @@ class RequestProtectionMiddleware:
         """Return seconds to retry after if limited, else None (and count)."""
         client = scope.get("client")
         ip = client[0] if client else "unknown"
+        path = scope.get("path", "")
+        key = (path, ip)
         now = time.monotonic()
-        window_start, count = self._clients.get(ip, (now, 0))
+        window_start, count = self._clients.get(key, (now, 0))
         if now - window_start >= self.rate_limit_window_seconds:
             window_start, count = now, 0
         if count >= self.rate_limit_requests:
             return max(1, math.ceil(self.rate_limit_window_seconds - (now - window_start)))
-        self._clients[ip] = (window_start, count + 1)
+        self._clients[key] = (window_start, count + 1)
         return None
 
     @staticmethod
