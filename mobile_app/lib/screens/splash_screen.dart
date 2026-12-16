@@ -3,9 +3,11 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../services/auth_service.dart';
 import '../services/language_service.dart';
 import '../utils/theme.dart';
 import 'home_screen.dart';
+import 'login_screen.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -20,10 +22,13 @@ class _SplashScreenState extends State<SplashScreen> {
   @override
   void initState() {
     super.initState();
-    _navigationTimer = Timer(const Duration(milliseconds: 1200), () {
+    _navigationTimer = Timer(const Duration(milliseconds: 1400), () {
       if (!mounted) return;
+      final canAccess = context.read<AuthService>().canAccessApp;
       Navigator.of(context).pushReplacement(
-        MaterialPageRoute<void>(builder: (_) => const HomeScreen()),
+        MaterialPageRoute<void>(
+          builder: (_) => canAccess ? const HomeScreen() : const LoginScreen(),
+        ),
       );
     });
   }
@@ -47,20 +52,28 @@ class _SplashScreenState extends State<SplashScreen> {
             children: [
               const Spacer(),
               Container(
-                width: 96,
-                height: 96,
+                width: 104,
+                height: 104,
+                padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.12),
+                  color: Colors.white,
                   borderRadius: BorderRadius.circular(28),
-                  border: Border.all(
-                    color: const Color(0xFFA3D5C3).withValues(alpha: 0.35),
-                    width: 1.5,
-                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.18),
+                      blurRadius: 18,
+                      offset: const Offset(0, 8),
+                    ),
+                  ],
                 ),
-                child: const Icon(
-                  Icons.eco_outlined,
-                  size: 46,
-                  color: Color(0xFFA3D5C3),
+                child: Image.asset(
+                  'assets/images/app_logo.png',
+                  fit: BoxFit.contain,
+                  errorBuilder: (_, __, ___) => const Icon(
+                    Icons.eco_outlined,
+                    size: 46,
+                    color: AppColors.primaryDark,
+                  ),
                 ),
               ),
               const SizedBox(height: 22),

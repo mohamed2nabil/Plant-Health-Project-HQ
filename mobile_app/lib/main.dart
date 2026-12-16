@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'services/auth_service.dart';
 import 'services/language_service.dart';
 import 'services/theme_service.dart';
 import 'screens/splash_screen.dart';
@@ -16,6 +17,7 @@ Future<void> main() async {
       providers: [
         ChangeNotifierProvider(create: (_) => LanguageService(preferences)),
         ChangeNotifierProvider(create: (_) => ThemeService(preferences)),
+        ChangeNotifierProvider(create: (_) => AuthService(preferences)),
       ],
       child: const CropDiseaseApp(),
     ),
