@@ -204,10 +204,15 @@ def test_openapi_contains_new_routes_and_security_scheme(client):
 
 def test_production_rejects_weak_jwt_secret():
     with pytest.raises(ValidationError):
-        Settings(environment="production", jwt_secret_key="short-secret")
+        Settings(
+            _env_file=None,
+            environment="production",
+            jwt_secret_key="short-secret",
+        )
     with pytest.raises(ValidationError):
-        Settings(environment="production")
+        Settings(_env_file=None, environment="production")
     settings = Settings(
+        _env_file=None,
         environment="production",
         jwt_secret_key="a-very-strong-production-secret-value-0123456789",
     )

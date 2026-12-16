@@ -123,18 +123,25 @@ def test_empty_content_mapping():
 
 
 def test_factory_mock_default():
-    provider = build_provider(Settings(ai_provider="mock"))
+    provider = build_provider(Settings(_env_file=None, ai_provider="mock"))
     assert isinstance(provider, MockProvider)
 
 
 def test_factory_openai_without_key_falls_back_to_mock():
-    provider = build_provider(Settings(ai_provider="openai_compatible", ai_api_key=None))
+    provider = build_provider(
+        Settings(_env_file=None, ai_provider="openai_compatible", ai_api_key=None)
+    )
     assert isinstance(provider, MockProvider)
 
 
 def test_factory_openai_with_key_builds_http_provider():
     provider = build_provider(
-        Settings(ai_provider="openai_compatible", ai_api_key="sk-test", ai_model="m1")
+        Settings(
+            _env_file=None,
+            ai_provider="openai_compatible",
+            ai_api_key="sk-test",
+            ai_model="m1",
+        )
     )
     assert isinstance(provider, OpenAICompatibleProvider)
     assert provider.provider_name == "openai_compatible"
@@ -142,7 +149,7 @@ def test_factory_openai_with_key_builds_http_provider():
 
 def test_factory_unknown_provider_rejected():
     with pytest.raises(ValueError):
-        build_provider(Settings(ai_provider="carrier-pigeon"))
+        build_provider(Settings(_env_file=None, ai_provider="carrier-pigeon"))
 
 
 def test_mock_provider_direct_context_reply():

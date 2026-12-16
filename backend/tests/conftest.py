@@ -30,7 +30,7 @@ def make_settings(**overrides) -> Settings:
         "max_request_bytes": 262_144,
     }
     defaults.update(overrides)
-    return Settings(**defaults)
+    return Settings(_env_file=None, **defaults)
 
 
 def make_client(provider: AIProvider | None = None, **setting_overrides) -> TestClient:
