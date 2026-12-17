@@ -34,7 +34,7 @@ class OpenAICompatibleProvider(AIProvider):
         base_url: str,
         model: str,
         timeout_seconds: float = 30.0,
-        max_tokens: int = 800,
+        max_tokens: int = 2000,
         temperature: float = 0.3,
         transport: httpx.AsyncBaseTransport | None = None,
     ) -> None:
@@ -89,11 +89,42 @@ class OpenAICompatibleProvider(AIProvider):
 
         try:
             data = response.json()
-            content = data["choices"][0]["message"]["content"]
-        except (ValueError, KeyError, IndexError, TypeError):
-            logger.warning("AI provider returned a malformed response")
+        except ValueError:
+            logger.warning("AI provider returned invalid JSON")
             raise ProviderMalformedResponseError() from None
 
+        content = None
+        choice = None
+        message = None
+
+        if isinstance(data, dict):
+            choices = data.get("choices")
+            if isinstance(choices, list) and choices:
+                choice = choices[0]
+                if isinstance(choice, dict):
+                    message = choice.get("message")
+                    if isinstance(message, dict):
+                        raw_content = message.get("content")
+                        if isinstance(raw_content, str):
+                            content = raw_content
+                        elif isinstance(raw_content, list):
+                            text_parts = [
+                                item.get("text")
+                                for item in raw_content
+                                if isinstance(item, dict)
+                                and isinstance(item.get("text"), str)
+                            ]
+                            content = "\n".join(text_parts)
+
         if not isinstance(content, str) or not content.strip():
-            raise ProviderMalformedResponseError()
+            logger.warning(
+                "AI provider returned malformed response "
+                "(status=%s, model=%s, finish_reason=%s, content_type=%s)",
+                response.status_code,
+                data.get("model") if isinstance(data, dict) else "missing",
+                choice.get("finish_reason") if isinstance(choice, dict) else "missing",
+                str(type(message.get("content"))) if isinstance(message, dict) else "missing",
+            )
+            raise ProviderMalformedResponseError() from None
+
         return content.strip()

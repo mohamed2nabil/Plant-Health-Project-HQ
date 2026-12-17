@@ -63,7 +63,7 @@ class Settings(BaseSettings):
     ai_base_url: str = "https://api.openai.com/v1"
     ai_model: str = "gpt-4o-mini"
     ai_timeout_seconds: float = 30.0
-    ai_max_tokens: int = 800
+    ai_max_tokens: int = 2000
     ai_temperature: float = 0.3
 
     # --- Protection ---

@@ -27,6 +27,7 @@ from app.services.ai_provider.base import AIProvider
 from app.services.ai_provider.factory import build_provider
 from app.services.assistant_service import AssistantService
 from app.services.health_service import HealthService
+from app.services.knowledge_base_service import KnowledgeBaseService
 
 logger = logging.getLogger("app.main")
 
@@ -89,7 +90,9 @@ def create_app(
     )
     app.state.settings = settings
     app.state.ai_provider = provider
-    app.state.assistant_service = AssistantService(provider)
+    knowledge_base = KnowledgeBaseService()
+    app.state.knowledge_base_service = knowledge_base
+    app.state.assistant_service = AssistantService(provider, knowledge_base)
     app.state.db_engine = db_engine
     app.state.db_session_factory = db_session_factory
     app.state.health_service = HealthService(

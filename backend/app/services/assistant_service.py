@@ -7,6 +7,7 @@ stay interchangeable. The structured context is also embedded as
 instructions) and the mock provider (by parsing) can use.
 """
 
+import json
 import logging
 
 from app.core.exceptions import AppError, ProviderMalformedResponseError, ProviderUnavailableError
@@ -130,8 +131,9 @@ def _suggested_questions(request: AssistantChatRequest, language: str) -> list[s
 
 
 class AssistantService:
-    def __init__(self, provider: AIProvider) -> None:
+    def __init__(self, provider: AIProvider, knowledge_base=None) -> None:
         self._provider = provider
+        self._knowledge_base = knowledge_base
 
     @property
     def provider(self) -> AIProvider:
@@ -169,6 +171,27 @@ class AssistantService:
     ) -> list[ChatMessage]:
         language_name = LANGUAGE_NAMES.get(language, "English")
         context = request.context
+        knowledge_context = ""
+
+        if self._knowledge_base and context:
+            disease_identifier = context.disease_id or context.disease
+            if disease_identifier:
+                disease_info = self._knowledge_base.get_disease(disease_identifier)
+                if disease_info:
+                    knowledge_context = (
+                        "\nAgricultural knowledge base information:\n"
+                        + json.dumps(disease_info, ensure_ascii=False, indent=2)
+                        + "\nUse this information as the trusted reference "
+                        "for the detected disease. Do not invent missing facts.\n"
+                    )
+                else:
+                    knowledge_context = (
+                        "\nNo knowledge-base entry matched this detection. "
+                        "Do not invent disease-specific facts, treatments, or "
+                        "product names. Provide only general, non-specific "
+                        "guidance and recommend consulting a local "
+                        "agricultural expert for confirmation.\n"
+                    )
 
         context_lines: list[str] = []
         if context is not None:
@@ -208,6 +231,7 @@ class AssistantService:
             "severe or uncertain cases. Be concise, practical, and supportive.\n"
             f"LANGUAGE_CODE={language}\n"
             f"Respond in {language_name}.\n"
+            + knowledge_context
             + (f"Detection context from the app:\n{context_block}\n" if context_block else "")
         )
 

@@ -50,6 +50,7 @@ def test_successful_completion_parses_content_and_sends_auth_header():
         seen["path"] = request.url.path
         payload = json.loads(request.content)
         seen["model"] = payload["model"]
+        seen["max_tokens"] = payload["max_tokens"]
         seen["messages"] = payload["messages"]
         return httpx.Response(
             200,
@@ -61,6 +62,7 @@ def test_successful_completion_parses_content_and_sends_auth_header():
     assert seen["auth"] == "Bearer test-key-not-real"
     assert seen["path"] == "/v1/chat/completions"
     assert seen["model"] == "test-model"
+    assert seen["max_tokens"] == 2000
     assert seen["messages"][0]["role"] == "system"
 
 
@@ -113,6 +115,39 @@ def test_empty_content_mapping():
     provider = make_provider(
         lambda request: httpx.Response(
             200, json={"choices": [{"message": {"content": "   "}}]}
+        )
+    )
+    with pytest.raises(ProviderMalformedResponseError):
+        run(provider)
+
+
+def test_list_content_parts_are_joined():
+    provider = make_provider(
+        lambda request: httpx.Response(
+            200,
+            json={
+                "choices": [
+                    {
+                        "message": {
+                            "content": [
+                                {"type": "text", "text": "First part."},
+                                {"type": "text", "text": "Second part."},
+                                {"type": "image_url", "image_url": {"url": "x"}},
+                            ]
+                        },
+                        "finish_reason": "stop",
+                    }
+                ]
+            },
+        )
+    )
+    assert run(provider) == "First part.\nSecond part."
+
+
+def test_list_content_without_text_is_malformed():
+    provider = make_provider(
+        lambda request: httpx.Response(
+            200, json={"choices": [{"message": {"content": [{"type": "text"}]}}]}
         )
     )
     with pytest.raises(ProviderMalformedResponseError):
