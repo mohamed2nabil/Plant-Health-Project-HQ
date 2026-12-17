@@ -50,11 +50,13 @@ def test_alembic_upgrade_and_downgrade_on_fresh_sqlite(tmp_path, monkeypatch):
                 "users",
                 "guest_sessions",
                 "scan_records",
+                "chat_sessions",
+                "chat_messages",
             } <= tables
             version = conn.execute(
                 text("SELECT version_num FROM alembic_version")
             ).scalar_one()
-            assert version == "0001_initial"
+            assert version == "0002_chat_persistence"
             seed = conn.execute(
                 text(
                     "SELECT code, name_en, name_ar FROM farming_types "
@@ -70,6 +72,43 @@ def test_alembic_upgrade_and_downgrade_on_fresh_sqlite(tmp_path, monkeypatch):
                 c["name"] == "ck_scan_records_confidence_range"
                 for c in scan_checks
             )
+            chat_session_indexes = {
+                i["name"] for i in inspect(conn).get_indexes("chat_sessions")
+            }
+            assert "idx_chat_sessions_user_id" in chat_session_indexes
+            chat_message_indexes = {
+                i["name"] for i in inspect(conn).get_indexes("chat_messages")
+            }
+            assert {
+                "idx_chat_messages_session_id",
+                "idx_chat_messages_created_at",
+            } <= chat_message_indexes
+            chat_message_columns = {
+                c["name"]: c
+                for c in inspect(conn).get_columns("chat_messages")
+            }
+            assert set(chat_message_columns) == {
+                "id",
+                "session_id",
+                "role",
+                "content",
+                "metadata",
+                "created_at",
+            }
+            chat_checks = inspect(conn).get_check_constraints("chat_messages")
+            assert any(c["name"] == "ck_chat_messages_role" for c in chat_checks)
+            chat_session_fks = inspect(conn).get_foreign_keys("chat_sessions")
+            assert any(
+                fk["referred_table"] == "users"
+                and fk["options"].get("ondelete") == "CASCADE"
+                for fk in chat_session_fks
+            )
+            chat_message_fks = inspect(conn).get_foreign_keys("chat_messages")
+            assert any(
+                fk["referred_table"] == "chat_sessions"
+                and fk["options"].get("ondelete") == "CASCADE"
+                for fk in chat_message_fks
+            )
     finally:
         engine.dispose()
 
@@ -83,6 +122,8 @@ def test_alembic_upgrade_and_downgrade_on_fresh_sqlite(tmp_path, monkeypatch):
                 "users",
                 "guest_sessions",
                 "scan_records",
+                "chat_sessions",
+                "chat_messages",
             } & tables
     finally:
         engine.dispose()
@@ -97,11 +138,13 @@ def test_database_not_configured_returns_safe_503():
             json={"email": "a@example.com", "password": "password123"},
         )
         assert_error(login, 503, "DATABASE_NOT_CONFIGURED")
-        # Existing endpoints still work without a database.
+        # Health remains available; online assistant chat now needs a DB/auth.
         assert client.get("/api/v1/health/live").status_code == 200
-        assert client.post(
-            "/api/v1/assistant/chat", json={"message": "Hello"}
-        ).status_code == 200
+        assert_error(
+            client.post("/api/v1/assistant/chat", json={"message": "Hello"}),
+            503,
+            "DATABASE_NOT_CONFIGURED",
+        )
 
 
 def test_health_reports_configured_database_ok(tmp_path):
@@ -194,6 +237,11 @@ def test_openapi_contains_new_routes_and_security_scheme(client):
         ("get", "/api/v1/scans"),
         ("get", "/api/v1/scans/{scan_id}"),
         ("delete", "/api/v1/scans/{scan_id}"),
+        ("post", "/api/v1/assistant/sessions"),
+        ("get", "/api/v1/assistant/sessions"),
+        ("get", "/api/v1/assistant/sessions/{session_id}"),
+        ("get", "/api/v1/assistant/sessions/{session_id}/messages"),
+        ("delete", "/api/v1/assistant/sessions/{session_id}"),
     ]:
         assert path in paths, path
         assert method in paths[path], (method, path)

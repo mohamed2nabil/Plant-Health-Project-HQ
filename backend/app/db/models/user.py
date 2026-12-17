@@ -12,6 +12,7 @@ from app.db.base import Base
 from app.utils.time import utcnow
 
 if TYPE_CHECKING:  # pragma: no cover
+    from app.db.models.chat_session import ChatSession
     from app.db.models.farming_type import FarmingType
     from app.db.models.scan_record import ScanRecord
 
@@ -60,6 +61,11 @@ class User(Base):
         lazy="joined",
     )
     scans: Mapped[list["ScanRecord"]] = relationship(
+        back_populates="user",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+    )
+    chat_sessions: Mapped[list["ChatSession"]] = relationship(
         back_populates="user",
         cascade="all, delete-orphan",
         passive_deletes=True,

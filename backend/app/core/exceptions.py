@@ -151,3 +151,15 @@ class ScanNotFoundError(AppError):
     code = "SCAN_NOT_FOUND"
     status_code = 404
     message = "The requested scan record was not found."
+
+
+class ChatSessionNotFoundError(AppError):
+    code = "CHAT_SESSION_NOT_FOUND"
+    status_code = 404
+    message = "The requested chat session was not found."
+
+
+class ChatHistoryLimitError(AppError):
+    code = "CHAT_HISTORY_LIMIT_REACHED"
+    status_code = 409
+    message = "This chat session has reached its message limit. Start a new session to continue."

@@ -1,9 +1,10 @@
 """Shared test fixtures.
 
 Tests always inject settings/provider explicitly, so they never require
-real credentials, a ``.env`` file, or internet access. Existing
-health/assistant tests continue to use ``database_url=None`` exactly as
-before; database-backed tests use an isolated temporary SQLite file.
+real credentials, a ``.env`` file, or internet access. Health and
+not-configured tests use ``database_url=None``; database-backed tests use
+an isolated temporary SQLite file. Online assistant chat requires a
+registered user JWT in a configured database.
 """
 
 import pytest
@@ -41,7 +42,7 @@ def make_client(provider: AIProvider | None = None, **setting_overrides) -> Test
     return TestClient(app)
 
 
-def make_db_client(tmp_path, **setting_overrides) -> TestClient:
+def make_db_client(tmp_path, provider: AIProvider | None = None, **setting_overrides) -> TestClient:
     """Build a client backed by a fresh temporary SQLite database."""
     db_path = tmp_path / "plant_health_test.db"
     setting_overrides.setdefault(
@@ -49,12 +50,24 @@ def make_db_client(tmp_path, **setting_overrides) -> TestClient:
     )
     app = create_app(
         settings=make_settings(**setting_overrides),
-        provider=MockProvider(),
+        provider=provider or MockProvider(),
     )
     Base.metadata.create_all(app.state.db_engine)
     with app.state.db_session_factory() as db:
         seed_default_farming_types(db)
     return TestClient(app)
+
+
+def make_authed_db_client(
+    tmp_path, provider: AIProvider | None = None, **setting_overrides
+) -> TestClient:
+    """Fresh SQLite client with a registered user's bearer token applied."""
+    client = make_db_client(
+        tmp_path, provider=provider, **setting_overrides
+    )
+    data = register_and_get_token(client)
+    client.headers.update(bearer(data["access_token"]))
+    return client
 
 
 @pytest.fixture

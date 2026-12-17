@@ -2,7 +2,17 @@
 
 import re
 
-from tests.conftest import CHAT_URL
+import pytest
+
+from tests.conftest import CHAT_URL, bearer, register_and_get_token
+
+
+@pytest.fixture
+def client(db_client):
+    """Authenticated user client; online chat requires a user JWT."""
+    data = register_and_get_token(db_client)
+    db_client.headers.update(bearer(data["access_token"]))
+    return db_client
 
 ARABIC_RE = re.compile(r"[\u0600-\u06FF]")
 BENGALI_RE = re.compile(r"[\u0980-\u09FF]")
@@ -137,7 +147,13 @@ def test_assistant_response_shape(client):
         "language",
         "provider",
         "suggested_questions",
+        "session_id",
+        "user_message_id",
+        "assistant_message_id",
     }
+    assert body["data"]["session_id"]
+    assert body["data"]["user_message_id"]
+    assert body["data"]["assistant_message_id"]
     # No diagnosis context -> general guidance questions.
     assert body["data"]["suggested_questions"]
 
