@@ -56,14 +56,20 @@ def test_alembic_upgrade_and_downgrade_on_fresh_sqlite(tmp_path, monkeypatch):
             version = conn.execute(
                 text("SELECT version_num FROM alembic_version")
             ).scalar_one()
-            assert version == "0002_chat_persistence"
-            seed = conn.execute(
+            assert version == "0003_farming_types"
+            seeds = conn.execute(
                 text(
-                    "SELECT code, name_en, name_ar FROM farming_types "
-                    "WHERE code = 'mixed_crops'"
+                    "SELECT code, name_en, name_ar, is_active FROM farming_types "
+                    "ORDER BY id"
                 )
-            ).one()
-            assert tuple(seed) == ("mixed_crops", "Mixed Crops", "محاصيل متنوعة")
+            ).all()
+            assert [tuple(row[:3]) for row in seeds] == [
+                ("mixed_crops", "Mixed Crops", "محاصيل متنوعة"),
+                ("fruits", "Fruits", "فواكه وبساتين"),
+                ("vegetables", "Vegetables", "خضروات"),
+                ("field_crops", "Field Crops", "محاصيل حقلية"),
+            ]
+            assert all(bool(row[3]) for row in seeds)
 
             user_indexes = {i["name"] for i in inspect(conn).get_indexes("users")}
             assert "ix_users_email" in user_indexes
@@ -112,6 +118,27 @@ def test_alembic_upgrade_and_downgrade_on_fresh_sqlite(tmp_path, monkeypatch):
     finally:
         engine.dispose()
 
+    command.downgrade(cfg, "0002_chat_persistence")
+    engine = create_engine(url)
+    try:
+        with engine.connect() as conn:
+            downgraded_version = conn.execute(
+                text("SELECT version_num FROM alembic_version")
+            ).scalar_one()
+            assert downgraded_version == "0002_chat_persistence"
+            remaining_codes = conn.execute(
+                text("SELECT code FROM farming_types ORDER BY id")
+            ).scalars().all()
+            assert remaining_codes == [
+                "mixed_crops",
+                "fruits",
+                "vegetables",
+                "field_crops",
+            ]
+    finally:
+        engine.dispose()
+
+    command.upgrade(cfg, "head")
     command.downgrade(cfg, "base")
     engine = create_engine(url)
     try:
@@ -129,6 +156,95 @@ def test_alembic_upgrade_and_downgrade_on_fresh_sqlite(tmp_path, monkeypatch):
         engine.dispose()
 
 
+def test_0003_farming_types_non_destructive_with_custom_rows_and_users(
+    tmp_path, monkeypatch
+):
+    db_path = tmp_path / "custom_ft.db"
+    url = f"sqlite:///{db_path.as_posix()}"
+    monkeypatch.setenv("DATABASE_URL", url)
+
+    cfg = Config(str(BACKEND_DIR / "alembic.ini"))
+    command.upgrade(cfg, "0002_chat_persistence")
+
+    from sqlalchemy import create_engine, text
+
+    engine = create_engine(url)
+    try:
+        with engine.begin() as conn:
+            # Pre-existing custom row sharing code 'vegetables' plus a distinct custom type.
+            conn.execute(
+                text(
+                    "INSERT INTO farming_types (code, name_en, name_ar, is_active) "
+                    "VALUES ('vegetables', 'Vegetable Farming', 'زراعة الخضروات', 1)"
+                )
+            )
+            conn.execute(
+                text(
+                    "INSERT INTO farming_types (code, name_en, name_ar, is_active) "
+                    "VALUES ('hydroponics', 'Hydroponics', 'زراعة مائية', 1)"
+                )
+            )
+    finally:
+        engine.dispose()
+
+    command.upgrade(cfg, "head")
+
+    engine = create_engine(url)
+    try:
+        with engine.begin() as conn:
+            conn.execute(
+                text(
+                    "INSERT INTO users (full_name, email, hashed_password, farming_type) "
+                    "VALUES ('Custom Farmer', 'custom@example.com', 'hash', 'fruits')"
+                )
+            )
+            rows = conn.execute(
+                text("SELECT code, name_en, name_ar FROM farming_types ORDER BY code")
+            ).all()
+            by_code = {row[0]: (row[1], row[2]) for row in rows}
+            assert by_code["vegetables"] == ("Vegetable Farming", "زراعة الخضروات")
+            assert by_code["hydroponics"] == ("Hydroponics", "زراعة مائية")
+            assert by_code["fruits"] == ("Fruits", "فواكه وبساتين")
+            assert by_code["field_crops"] == ("Field Crops", "محاصيل حقلية")
+    finally:
+        engine.dispose()
+
+    # Downgrade to 0002 must preserve custom rows, seeded rows, and user FK references.
+    command.downgrade(cfg, "0002_chat_persistence")
+    engine = create_engine(url)
+    try:
+        with engine.connect() as conn:
+            assert (
+                conn.execute(text("SELECT version_num FROM alembic_version")).scalar_one()
+                == "0002_chat_persistence"
+            )
+            rows = conn.execute(
+                text("SELECT code, name_en FROM farming_types ORDER BY code")
+            ).all()
+            by_code = {row[0]: row[1] for row in rows}
+            assert by_code["vegetables"] == "Vegetable Farming"
+            assert by_code["hydroponics"] == "Hydroponics"
+            assert by_code["fruits"] == "Fruits"
+            user_ft = conn.execute(
+                text("SELECT farming_type FROM users WHERE email = 'custom@example.com'")
+            ).scalar_one()
+            assert user_ft == "fruits"
+    finally:
+        engine.dispose()
+
+    # Re-upgrading to head remains idempotent with existing user and custom rows.
+    command.upgrade(cfg, "head")
+    engine = create_engine(url)
+    try:
+        with engine.connect() as conn:
+            assert (
+                conn.execute(text("SELECT version_num FROM alembic_version")).scalar_one()
+                == "0003_farming_types"
+            )
+    finally:
+        engine.dispose()
+
+
 def test_database_not_configured_returns_safe_503():
     with make_client() as client:
         guest = client.post("/api/v1/auth/guest")
@@ -138,6 +254,11 @@ def test_database_not_configured_returns_safe_503():
             json={"email": "a@example.com", "password": "password123"},
         )
         assert_error(login, 503, "DATABASE_NOT_CONFIGURED")
+        assert_error(
+            client.get("/api/v1/farming-types"),
+            503,
+            "DATABASE_NOT_CONFIGURED",
+        )
         # Health remains available; online assistant chat now needs a DB/auth.
         assert client.get("/api/v1/health/live").status_code == 200
         assert_error(
@@ -231,6 +352,7 @@ def test_openapi_contains_new_routes_and_security_scheme(client):
         ("post", "/api/v1/auth/login"),
         ("get", "/api/v1/auth/me"),
         ("post", "/api/v1/auth/guest"),
+        ("get", "/api/v1/farming-types"),
         ("get", "/api/v1/users/me"),
         ("put", "/api/v1/users/me"),
         ("post", "/api/v1/scans"),

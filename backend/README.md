@@ -27,13 +27,13 @@ analyzes images.
 
 ```
 backend/
-├── alembic.ini / alembic/       # migrations (0001_initial: tables, indexes, default farming type)
+├── alembic.ini / alembic/       # migrations (0001_initial, 0002_chat_persistence, 0003_farming_types)
 ├── app/
 │   ├── main.py                  # app factory, lifespan, CORS, exception handlers, DB engine lifecycle
 │   ├── core/                    # config, logging, exceptions, security (Argon2id + JWT), middleware
 │   ├── db/                      # SQLAlchemy 2 base/session, models (users, farming_types,
-│   │                            #   guest_sessions, scan_records), default seed
-│   ├── api/v1/                  # versioned routes: health, assistant, auth, users, scans
+│   │                            #   guest_sessions, scan_records, chat_sessions, chat_messages), seed
+│   ├── api/v1/                  # versioned routes: health, assistant, chat_sessions, auth, farming_types, users, scans
 │   ├── schemas/                 # Pydantic request/response models
 │   ├── services/
 │   │   ├── assistant_service.py # prompt building + provider call
@@ -94,7 +94,7 @@ $env:PYTHONIOENCODING='utf-8'
 
 The suite uses FastAPI's `TestClient`, isolated temporary SQLite files and mocked
 providers — it needs no real credentials and no network access. Current status:
-**120 passed** (the original 60 tests unchanged + 60 new auth/guest/scan/DB tests).
+**158 passed** (1 warning: pre-existing Starlette/httpx deprecation warning).
 
 ## API reference
 
@@ -141,6 +141,10 @@ never affects readiness.
 
 ### POST /api/v1/assistant/chat — AI assistant
 
+Requires a registered user Bearer token (`Authorization: Bearer <access_token>`);
+guests receive `403 REGISTERED_ACCOUNT_REQUIRED`. Successful exchanges persist to the
+supplied `session_id` or a newly created session (see [`docs/CHAT_API.md`](docs/CHAT_API.md)).
+
 ```jsonc
 // Request
 {
@@ -157,7 +161,8 @@ never affects readiness.
       { "disease": "Target Spot", "confidence": 0.03 }
     ]
   },
-  "conversation_history": []           // optional, max 20 turns of {role: user|assistant, content}
+  "conversation_history": [],          // optional, max 20 turns of {role: user|assistant, content}
+  "session_id": null                   // optional owned session UUID; omit to start a new session
 }
 ```
 
@@ -173,7 +178,10 @@ never affects readiness.
       "What causes it?",
       "How can I prevent it?",
       "What symptoms should I look for?"
-    ]
+    ],
+    "session_id": "uuid",
+    "user_message_id": "uuid",
+    "assistant_message_id": "uuid"
   }
 }
 ```
@@ -190,6 +198,7 @@ All new routes use the same success/error envelopes and require
 
 | Method | Path | Auth | Summary |
 |---|---|---|---|
+| `GET` | `/api/v1/farming-types` | Public | List active farming types (`mixed_crops`, `fruits`, `vegetables`, `field_crops`) |
 | `POST` | `/api/v1/auth/register` | Public (rate-limited) | Register (Full Name, Email, Farming Type, Password, Confirm Password); returns JWT + profile (`201`) |
 | `POST` | `/api/v1/auth/login` | Public (rate-limited) | Email/password login; returns JWT + profile (`200`) |
 | `GET` | `/api/v1/auth/me` | User or guest Bearer | Registered profile or guest session info/limits |
@@ -200,6 +209,11 @@ All new routes use the same success/error envelopes and require
 | `GET` | `/api/v1/scans` | Registered user only | List own scans newest-first; filters `crop`, `date_from`/`date_to`; `limit`/`offset` |
 | `GET` | `/api/v1/scans/{scan_id}` | Owner only | Own scan; missing/foreign → `404 SCAN_NOT_FOUND` |
 | `DELETE` | `/api/v1/scans/{scan_id}` | Owner only | Delete own scan; returns `{deleted: true, id}` |
+| `POST` | `/api/v1/assistant/sessions` | Registered user only | Create persistent chat session (`201`); guest → `403` |
+| `GET` | `/api/v1/assistant/sessions` | Registered user only | List own chat sessions |
+| `GET` | `/api/v1/assistant/sessions/{session_id}` | Owner only | Own chat session; missing/foreign → `404 CHAT_SESSION_NOT_FOUND` |
+| `GET` | `/api/v1/assistant/sessions/{session_id}/messages` | Owner only | Own chat session message history (oldest-first) |
+| `DELETE` | `/api/v1/assistant/sessions/{session_id}` | Owner only | Delete own chat session and cascade messages |
 
 Key behaviors:
 
@@ -209,8 +223,10 @@ Key behaviors:
   placeholder or secrets < 32 chars), issuer/expiry validated; user tokens carry an
   integer user id, guest tokens carry a guest session UUID.
 - **Farming types:** extensible `farming_types` table seeded with `mixed_crops` =
-  `Mixed Crops (محاصيل متنوعة)`, the registration default. Clients may send the code or
-  matching display name; canonical codes are stored.
+  `Mixed Crops (محاصيل متنوعة)` (the registration default), `fruits` = `Fruits (فواكه وبساتين)`,
+  `vegetables` = `Vegetables (خضروات)`, and `field_crops` = `Field Crops (محاصيل حقلية)`.
+  Clients can retrieve active choices via `GET /api/v1/farming-types` and may send the code
+  or matching display name; canonical codes are stored.
 - **Registration fields follow the written task spec** (Full Name, Email, Farming Type,
   Password, Confirm Password) because no registration/login/guest Figma screenshots
   exist in the provided 15 reference images.
@@ -227,15 +243,15 @@ Key behaviors:
 
 SQLAlchemy 2 + Alembic. Default local SQLite at `backend/plant_health.db` (ignored by
 Git); PostgreSQL via `DATABASE_URL=postgresql+psycopg://...`. Tables: `users`,
-`farming_types`, `guest_sessions`, `scan_records` with indexes, foreign keys
-(SQLite `PRAGMA foreign_keys=ON`) and a confidence range check constraint. Schema
+`farming_types`, `guest_sessions`, `scan_records`, `chat_sessions`, `chat_messages` with
+indexes, foreign keys (SQLite `PRAGMA foreign_keys=ON`), and check constraints. Schema
 details, setup commands and reset instructions are in
 [`docs/DATABASE_SETUP.md`](docs/DATABASE_SETUP.md).
 
 ```powershell
 # From backend/
 .\.venv\Scripts\python.exe -m alembic upgrade head
-.\.venv\Scripts\python.exe -m alembic current   # 0001_initial (head)
+.\.venv\Scripts\python.exe -m alembic current   # 0003_farming_types (head)
 ```
 
 ## AI provider configuration
@@ -251,7 +267,7 @@ must never contain a provider key.**
 | `AI_BASE_URL` | `https://api.openai.com/v1` | API base URL |
 | `AI_MODEL` | `gpt-4o-mini` | Model name |
 | `AI_TIMEOUT_SECONDS` | `30` | Per-request provider timeout |
-| `AI_MAX_TOKENS` | `800` | Max reply tokens |
+| `AI_MAX_TOKENS` | `2000` | Max reply tokens |
 | `AI_TEMPERATURE` | `0.3` | Sampling temperature |
 
 **Mock provider (default):** deterministic and context-aware; answers in English,
@@ -339,8 +355,10 @@ the app's built-in offline disease/treatment content — detection is never affe
   ones.
 - Secrets (`JWT_SECRET_KEY`, `AI_API_KEY`, database credentials) come only from
   environment variables and are never logged or returned. Health never echoes DB URLs.
-- The assistant remains public for backward compatibility; profile/scan routes require
-  a registered-user token.
+- Online assistant chat (`/assistant/chat`), chat sessions (`/assistant/sessions*`),
+  profile, and scan routes all require a registered-user token (guests receive `403` and
+  continue using on-device/offline guidance). Public lookup `/farming-types` returns only
+  active farming-type definitions.
 - CORS allows `Authorization` and `GET/POST/PUT/DELETE/OPTIONS`; wildcard-origin
   defaults keep credentials off.
 
@@ -373,8 +391,11 @@ see [`docs/HANDOFF_FLUTTER.md`](docs/HANDOFF_FLUTTER.md),
 [`docs/FLUTTER_API_CONTRACT.md`](docs/FLUTTER_API_CONTRACT.md), and the Phase 3 Postman
 files under `docs/` (the earlier assistant-only files in `postman/` remain unchanged).
 
-**Phase 3 verification snapshot:** 120 tests pass; fresh SQLite migrations, persistence
-across restart, duplicate-email rejection, cross-user scan isolation, guest restrictions
-and expired-token rejection were verified live. PostgreSQL live compatibility and Flutter
-device/emulator connectivity were **not tested** in this environment — see
-[`docs/PRODUCTION_READINESS.md`](docs/PRODUCTION_READINESS.md) and the handoff checklist.
+**Phase 9.1 verification snapshot:** **158 passed** in the isolated backend pytest suite;
+Alembic migrations through `0003_farming_types` verified on fresh SQLite (`upgrade`,
+`downgrade`, and offline PostgreSQL SQL generation); `GET /api/v1/farming-types` and all
+four Flutter-aligned farming types (`mixed_crops`, `fruits`, `vegetables`, `field_crops`)
+verified. Remote Supabase `0002_chat_persistence` was verified in Phase 8.3 (`0003_farming_types`
+is pending explicit approval before remote apply), and manual Swagger + Supabase delivery
+verification remains preserved for final delivery. See [`docs/PRODUCTION_READINESS.md`](docs/PRODUCTION_READINESS.md)
+and [`docs/CHAT_API.md`](docs/CHAT_API.md).

@@ -271,6 +271,7 @@ in [`FLUTTER_API_CONTRACT.md`](FLUTTER_API_CONTRACT.md). Copy-paste examples are
 | `GET` | `/api/v1/health/live` | Public | Liveness only — settings/pre-flight indicator |
 | `GET` | `/api/v1/health` | Public | Overall health + checks (`api`, `database`, `ai_provider`); 200 even when degraded |
 | `GET` | `/api/v1/health/ready` | Public | Readiness; 503 when a configured database is unavailable |
+| `GET` | `/api/v1/farming-types` | Public | List active farming types (`mixed_crops`, `fruits`, `vegetables`, `field_crops`) |
 | `POST` | `/api/v1/auth/register` | Public + rate limit | Create account; returns JWT + profile (`201`) |
 | `POST` | `/api/v1/auth/login` | Public + rate limit | Email/password login; returns JWT + profile (`200`) |
 | `GET` | `/api/v1/auth/me` | User **or** guest Bearer | Current user profile or guest session info/limits |
@@ -281,7 +282,12 @@ in [`FLUTTER_API_CONTRACT.md`](FLUTTER_API_CONTRACT.md). Copy-paste examples are
 | `GET` | `/api/v1/scans` | Registered user | List/filter own scans newest-first; guest → 403 |
 | `GET` | `/api/v1/scans/{scan_id}` | Owner (registered) | Own scan; missing/foreign → 404; guest → 403 |
 | `DELETE` | `/api/v1/scans/{scan_id}` | Owner (registered) | Delete own scan; missing/foreign → 404; guest → 403 |
-| `POST` | `/api/v1/assistant/chat` | Public + rate limit | AI Plant Assistant chat |
+| `POST` | `/api/v1/assistant/chat` | Registered user + rate limit | AI Plant Assistant chat (persisted; guest → 403) |
+| `POST` | `/api/v1/assistant/sessions` | Registered user | Create persistent chat session (`201`) |
+| `GET` | `/api/v1/assistant/sessions` | Registered user | List own chat sessions |
+| `GET` | `/api/v1/assistant/sessions/{session_id}` | Owner (registered) | Own chat session; missing/foreign → 404 |
+| `GET` | `/api/v1/assistant/sessions/{session_id}/messages` | Owner (registered) | Own session message history (oldest-first) |
+| `DELETE` | `/api/v1/assistant/sessions/{session_id}` | Owner (registered) | Delete own chat session and cascade messages |
 | `GET` | `/docs`, `/openapi.json`, `/` | Public | Swagger, OpenAPI schema, service info (dev aids) |
 
 Standard success envelope: `{"success": true, "data": ...}`.
@@ -330,59 +336,67 @@ and use it as `Authorization: Bearer <token>`; `auth/register` already logs the 
 
 ### 3.2 Accepted farming type values (exact)
 
-The backend seeds one active row in `farming_types`:
+The backend seeds four active rows in `farming_types` (matching the four options in
+Flutter's registration screen):
 
 | Code (canonical) | `name_en` | `name_ar` | `farming_type_label` |
 |---|---|---|---|
 | `mixed_crops` | `Mixed Crops` | `محاصيل متنوعة` | `Mixed Crops (محاصيل متنوعة)` |
+| `fruits` | `Fruits` | `فواكه وبساتين` | `Fruits (فواكه وبساتين)` |
+| `vegetables` | `Vegetables` | `خضروات` | `Vegetables (خضروات)` |
+| `field_crops` | `Field Crops` | `محاصيل حقلية` | `Field Crops (محاصيل حقلية)` |
 
 For `farming_type` in `POST /auth/register` and `PUT /users/me`, the backend accepts
-(trimmed, case-insensitive) any of:
-
-- `mixed_crops` (recommended canonical code)
-- `Mixed Crops`
-- `محاصيل متنوعة`
-- `Mixed Crops (محاصيل متنوعة)`
+(trimmed, case-insensitive) any active row's canonical `code`, `name_en`, `name_ar`, or
+`"EN (AR)"` `farming_type_label`, plus the Flutter UI alias `Fruits & Orchards` → `fruits`.
 
 Absent, `null`, or blank string → defaults to `mixed_crops` on registration. On
 `PUT /users/me`, omitting `farming_type` keeps the current value; sending blank is a
-validation error (`VALIDATION_ERROR`). Other active rows can be added to the
-`farming_types` table later without schema changes; until then any other value returns
+validation error (`VALIDATION_ERROR`). Any unknown or inactive value returns
 `422 INVALID_FARMING_TYPE` (`"The selected farming type is not available."`). The
-stored canonical value is always `mixed_crops`.
+stored canonical value is always the row's `code`.
 
-### 3.3 Gap: no endpoint to list farming types
+### 3.3 `GET /api/v1/farming-types` (implemented in Phase 9.1)
 
-**There is currently no API endpoint for retrieving the available farming types.**
-`GET /api/v1/...` paths implemented are only those listed in §2; there is no
-`/farming-types` route. The Flutter team should not assume a dynamic list is available.
+Public endpoint returning active `farming_types` rows in display order:
 
-**Proposed minimal solution (not implemented — requires approval, no schema migration
-needed):**
-
-- Add public `GET /api/v1/farming-types` returning active rows:
-  ```json
-  {
-    "success": true,
-    "data": {
-      "items": [
-        {
-          "code": "mixed_crops",
-          "name_en": "Mixed Crops",
-          "name_ar": "محاصيل متنوعة",
-          "label": "Mixed Crops (محاصيل متنوعة)",
-          "is_active": true
-        }
-      ]
-    }
+```json
+{
+  "success": true,
+  "data": {
+    "items": [
+      {
+        "code": "mixed_crops",
+        "name_en": "Mixed Crops",
+        "name_ar": "محاصيل متنوعة",
+        "label": "Mixed Crops (محاصيل متنوعة)",
+        "is_active": true
+      },
+      {
+        "code": "fruits",
+        "name_en": "Fruits",
+        "name_ar": "فواكه وبساتين",
+        "label": "Fruits (فواكه وبساتين)",
+        "is_active": true
+      },
+      {
+        "code": "vegetables",
+        "name_en": "Vegetables",
+        "name_ar": "خضروات",
+        "label": "Vegetables (خضروات)",
+        "is_active": true
+      },
+      {
+        "code": "field_crops",
+        "name_en": "Field Crops",
+        "name_ar": "محاصيل حقلية",
+        "label": "Field Crops (محاصيل حقلية)",
+        "is_active": true
+      }
+    ]
   }
-  ```
-- Implementation would be a small Pydantic schema + read-only query of
-  `farming_types WHERE is_active = true` in a new router, reusing the existing envelope.
-- **Until implemented:** the registration dropdown/list can hardcode the single seeded
-  default (`code: mixed_crops`, label `Mixed Crops (محاصيل متنوعة)`) and always send
-  `"farming_type": "mixed_crops"`. The response's `farming_type_label` already supplies
-  the display label for profile views. No backend code was changed in Phase 3 for this.
+}
+```
 
 ---
 
@@ -580,7 +594,7 @@ the Flutter team.
 
 ## 7. Assistant chat
 
-### 7.1 Request (`POST /api/v1/assistant/chat`, public)
+### 7.1 Request (`POST /api/v1/assistant/chat`, registered user JWT required; see [`CHAT_API.md`](CHAT_API.md))
 
 ```json
 {

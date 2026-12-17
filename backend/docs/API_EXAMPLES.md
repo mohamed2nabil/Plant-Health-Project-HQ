@@ -62,6 +62,52 @@ If `DATABASE_URL` is explicitly empty, `checks.database` is
 `{"status": "not_configured", "detail": "No backend database configured (scan history stays on-device)."}`
 and `/health/ready` stays `200`.
 
+## 0.5 Farming Types — `GET /api/v1/farming-types` (public)
+
+```powershell
+curl.exe -i http://127.0.0.1:8000/api/v1/farming-types
+```
+
+`200 OK`:
+
+```json
+{
+  "success": true,
+  "data": {
+    "items": [
+      {
+        "code": "mixed_crops",
+        "name_en": "Mixed Crops",
+        "name_ar": "محاصيل متنوعة",
+        "label": "Mixed Crops (محاصيل متنوعة)",
+        "is_active": true
+      },
+      {
+        "code": "fruits",
+        "name_en": "Fruits",
+        "name_ar": "فواكه وبساتين",
+        "label": "Fruits (فواكه وبساتين)",
+        "is_active": true
+      },
+      {
+        "code": "vegetables",
+        "name_en": "Vegetables",
+        "name_ar": "خضروات",
+        "label": "Vegetables (خضروات)",
+        "is_active": true
+      },
+      {
+        "code": "field_crops",
+        "name_en": "Field Crops",
+        "name_ar": "محاصيل حقلية",
+        "label": "Field Crops (محاصيل حقلية)",
+        "is_active": true
+      }
+    ]
+  }
+}
+```
+
 ## 1. Register — `POST /api/v1/auth/register`
 
 ```powershell
@@ -496,7 +542,10 @@ Missing/foreign ID → `404 SCAN_NOT_FOUND` (same body as above). No server-side
 detection or idempotency key exists; see duplicate-avoiding sync recommendations in
 [`FLUTTER_INTEGRATION.md`](FLUTTER_INTEGRATION.md).
 
-## 6. AI Assistant — `POST /api/v1/assistant/chat` (public)
+## 6. AI Assistant — `POST /api/v1/assistant/chat` (registered user Bearer token required)
+
+Requires `Authorization: Bearer <TOKEN>` (registered user; guests receive `403 REGISTERED_ACCOUNT_REQUIRED`).
+Responses include additive `session_id`, `user_message_id`, and `assistant_message_id` fields; see [`CHAT_API.md`](CHAT_API.md) for persistent session endpoints.
 
 ### 6.1 Minimal request
 
@@ -504,6 +553,7 @@ detection or idempotency key exists; see duplicate-avoiding sync recommendations
 $chat = '{"message":"Hello","language":"en"}'
 Set-Content -Path chat.json -Value $chat -Encoding utf8
 curl.exe -i -X POST http://127.0.0.1:8000/api/v1/assistant/chat `
+  -H "Authorization: Bearer <TOKEN>" `
   -H "Content-Type: application/json" --data-binary "@chat.json"
 ```
 
@@ -520,7 +570,10 @@ curl.exe -i -X POST http://127.0.0.1:8000/api/v1/assistant/chat `
       "What are common signs of plant disease?",
       "How often should I inspect my crops?",
       "How can I prevent leaf diseases?"
-    ]
+    ],
+    "session_id": "11111111-2222-3333-4444-555555555555",
+    "user_message_id": "22222222-3333-4444-5555-666666666666",
+    "assistant_message_id": "33333333-4444-5555-6666-777777777777"
   }
 }
 ```
@@ -548,6 +601,7 @@ $chat = @'
 '@
 Set-Content -Path chat.json -Value $chat -Encoding utf8
 curl.exe -i -X POST http://127.0.0.1:8000/api/v1/assistant/chat `
+  -H "Authorization: Bearer <TOKEN>" `
   -H "Content-Type: application/json" --data-binary "@chat.json"
 ```
 

@@ -14,7 +14,9 @@ from pydantic import (
     model_validator,
 )
 
+from app.db.models.farming_type import FarmingType
 from app.db.models.user import User
+from app.db.seed import FARMING_TYPE_LABELS
 from app.utils.sanitize import clean_text
 from app.utils.time import ensure_utc
 
@@ -45,10 +47,7 @@ class UserData(BaseModel):
         label = farming_type.display_name if farming_type is not None else None
         if not label:
             code = user.farming_type or "mixed_crops"
-            if code == "mixed_crops":
-                label = "Mixed Crops (محاصيل متنوعة)"
-            else:
-                label = code
+            label = FARMING_TYPE_LABELS.get(code, code)
         return cls(
             id=user.id,
             full_name=user.full_name,
@@ -194,3 +193,31 @@ class GuestMeData(BaseModel):
     @classmethod
     def _utc_times(cls, value: datetime) -> datetime:
         return ensure_utc(value)
+
+
+class FarmingTypeData(BaseModel):
+    """Public farming-type option for registration and profile forms."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    code: str
+    name_en: str
+    name_ar: str
+    label: str
+    is_active: bool
+
+    @classmethod
+    def from_model(cls, farming_type: FarmingType) -> "FarmingTypeData":
+        return cls(
+            code=farming_type.code,
+            name_en=farming_type.name_en,
+            name_ar=farming_type.name_ar,
+            label=farming_type.display_name,
+            is_active=bool(farming_type.is_active),
+        )
+
+
+class FarmingTypeListData(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    items: list[FarmingTypeData]

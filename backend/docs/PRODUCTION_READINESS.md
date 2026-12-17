@@ -11,7 +11,7 @@ or endpoints.
 
 | Area | Status |
 |---|---|
-| Automated test suite (Health, Assistant, Auth, Guest, Profile, Scans, DB/migrations) | **Verified:** `120 passed` |
+| Automated test suite (Health, Assistant, Chat Sessions, Auth, Farming Types, Guest, Profile, Scans, DB/migrations) | **Verified:** `158 passed` (isolated SQLite + mock provider) |
 | Fresh SQLite DB `alembic upgrade head` (+ idempotent re-run, downgrade/upgrade) | **Verified** |
 | Persistence of users/scans/profile across Uvicorn stop + restart | **Verified** (temp SQLite DB) |
 | Duplicate email rejection; cross-user scan isolation; guest 403s; expired token 401; auth/validation error shapes | **Verified** (automated + live server) |
@@ -102,7 +102,7 @@ Read from process environment / `backend/.env` by `app/core/config.py`. Copy
 | `AI_BASE_URL` | `https://api.openai.com/v1` | Upstream OpenAI-compatible endpoint |
 | `AI_MODEL` | `gpt-4o-mini` | Model deployment name |
 | `AI_TIMEOUT_SECONDS` | `30` | Client Flutter receive timeout should stay greater (e.g. 40 s) |
-| `AI_MAX_TOKENS` | `800` | Cost/latency control |
+| `AI_MAX_TOKENS` | `2000` | Cost/latency control |
 | `AI_TEMPERATURE` | `0.3` | Determinism control |
 | `RATE_LIMIT_REQUESTS` | `30` | Per client IP, per protected path, per window (in-memory per process) |
 | `RATE_LIMIT_WINDOW_SECONDS` | `60` | Window length in seconds |
@@ -234,17 +234,15 @@ Not implemented / limitations to plan around:
 
 ## 7. Known product gaps (not implemented; require separate approval)
 
-1. **No endpoint to list farming types.** The only seeded active value is `mixed_crops`
-   (`Mixed Crops (محاصيل متنوعة)`). Clients currently hardcode it / use
-   `farming_type_label`. Proposed minimal `GET /api/v1/farming-types` (public, active
-   rows only) is documented in `FLUTTER_INTEGRATION.md` §3.3 — **not implemented**.
-2. No refresh-token endpoint, password reset, email verification, logout/revocation
+1. No refresh-token endpoint, password reset, email verification, logout/revocation
    endpoint, or account deletion (see §4).
-3. No scan deduplication/idempotency key on the server; no bulk upload endpoint.
-4. No server-side image upload or inference (by design; detection stays on-device).
-5. Rate limiting only on four POST routes and in-memory only.
-6. No PostgreSQL live integration test in CI yet; all automated DB tests use temporary
-   SQLite.
+2. No scan deduplication/idempotency key on the server; no bulk upload endpoint.
+3. No server-side image upload or inference (by design; detection stays on-device).
+4. Rate limiting only on four POST routes and in-memory only.
+5. No PostgreSQL live integration test in CI yet; all automated DB tests use temporary
+   SQLite (manual Supabase checks were run in Phases 6 and 8.3).
+
+*(Note: `GET /api/v1/farming-types` and the 4 Flutter-aligned farming types were added in Phase 9.1 via migration `0003_farming_types`.)*
 
 ## 8. Production deployment checklist
 

@@ -16,6 +16,7 @@ from tests.conftest import (
     register_payload,
 )
 
+FARMING_TYPES_URL = "/api/v1/farming-types"
 REGISTER_URL = "/api/v1/auth/register"
 LOGIN_URL = "/api/v1/auth/login"
 AUTH_ME_URL = "/api/v1/auth/me"
@@ -134,6 +135,89 @@ def test_register_invalid_farming_type_rejected(db_client):
         REGISTER_URL, json=register_payload(farming_type="not_a_real_type")
     )
     assert_error(response, 422, "INVALID_FARMING_TYPE")
+
+
+def test_list_farming_types_public_and_excludes_inactive(db_client):
+    response = db_client.get(FARMING_TYPES_URL)
+    assert response.status_code == 200, response.text
+    body = response.json()
+    assert body["success"] is True
+    items = body["data"]["items"]
+    assert [item["code"] for item in items] == [
+        "mixed_crops",
+        "fruits",
+        "vegetables",
+        "field_crops",
+    ]
+    assert items[0] == {
+        "code": "mixed_crops",
+        "name_en": "Mixed Crops",
+        "name_ar": "محاصيل متنوعة",
+        "label": "Mixed Crops (محاصيل متنوعة)",
+        "is_active": True,
+    }
+    assert all(item["is_active"] is True for item in items)
+
+    with db_client.app.state.db_session_factory() as db:
+        row = db.scalar(select(FarmingType).where(FarmingType.code == "fruits"))
+        row.is_active = False
+        db.commit()
+
+    filtered = db_client.get(FARMING_TYPES_URL)
+    assert filtered.status_code == 200
+    assert [item["code"] for item in filtered.json()["data"]["items"]] == [
+        "mixed_crops",
+        "vegetables",
+        "field_crops",
+    ]
+
+    rejected = db_client.post(
+        REGISTER_URL, json=register_payload(email="inactive@example.com", farming_type="fruits")
+    )
+    assert_error(rejected, 422, "INVALID_FARMING_TYPE")
+
+
+@pytest.mark.parametrize(
+    ("submitted", "expected_code", "expected_label"),
+    [
+        ("mixed_crops", "mixed_crops", "Mixed Crops (محاصيل متنوعة)"),
+        ("Mixed Crops", "mixed_crops", "Mixed Crops (محاصيل متنوعة)"),
+        ("fruits", "fruits", "Fruits (فواكه وبساتين)"),
+        ("Fruits", "fruits", "Fruits (فواكه وبساتين)"),
+        ("Fruits & Orchards", "fruits", "Fruits (فواكه وبساتين)"),
+        ("فواكه وبساتين", "fruits", "Fruits (فواكه وبساتين)"),
+        ("vegetables", "vegetables", "Vegetables (خضروات)"),
+        ("Vegetables", "vegetables", "Vegetables (خضروات)"),
+        ("خضروات", "vegetables", "Vegetables (خضروات)"),
+        ("field_crops", "field_crops", "Field Crops (محاصيل حقلية)"),
+        ("Field Crops", "field_crops", "Field Crops (محاصيل حقلية)"),
+        ("محاصيل حقلية", "field_crops", "Field Crops (محاصيل حقلية)"),
+        ("Field Crops (محاصيل حقلية)", "field_crops", "Field Crops (محاصيل حقلية)"),
+    ],
+)
+def test_register_supports_all_flutter_farming_types(
+    db_client, submitted, expected_code, expected_label
+):
+    response = db_client.post(
+        REGISTER_URL,
+        json=register_payload(
+            email=f"{expected_code}.{abs(hash(submitted))}@example.com",
+            farming_type=submitted,
+        ),
+    )
+    assert response.status_code == 201, response.text
+    user = response.json()["data"]["user"]
+    assert user["farming_type"] == expected_code
+    assert user["farming_type_label"] == expected_label
+
+
+def test_register_blank_farming_type_defaults_to_mixed_crops(db_client):
+    response = db_client.post(
+        REGISTER_URL,
+        json=register_payload(email="blankft@example.com", farming_type="   "),
+    )
+    assert response.status_code == 201, response.text
+    assert response.json()["data"]["user"]["farming_type"] == "mixed_crops"
 
 
 # --- Login -----------------------------------------------------------------
@@ -286,13 +370,13 @@ def test_get_and_update_my_profile(db_client):
     data = register_and_get_token(db_client)
     headers = bearer(data["access_token"])
 
-    # Add an extra farming type to verify the lookup is extensible.
+    # Add an extra farming type to verify the lookup is extensible beyond seeded rows.
     with db_client.app.state.db_session_factory() as db:
         db.add(
             FarmingType(
-                code="vegetables",
-                name_en="Vegetable Farming",
-                name_ar="زراعة الخضروات",
+                code="greenhouse",
+                name_en="Greenhouse Farming",
+                name_ar="الزراعة المحمية",
                 is_active=True,
             )
         )
@@ -306,18 +390,28 @@ def test_get_and_update_my_profile(db_client):
     put_response = db_client.put(
         USERS_ME_URL,
         headers=headers,
-        json={"full_name": "Updated Farmer", "farming_type": "vegetables"},
+        json={"full_name": "Updated Farmer", "farming_type": "greenhouse"},
     )
     assert put_response.status_code == 200, put_response.text
     updated = put_response.json()["data"]
     assert updated["full_name"] == "Updated Farmer"
-    assert updated["farming_type"] == "vegetables"
-    assert updated["farming_type_label"] == "Vegetable Farming (زراعة الخضروات)"
+    assert updated["farming_type"] == "greenhouse"
+    assert updated["farming_type_label"] == "Greenhouse Farming (الزراعة المحمية)"
 
     with db_client.app.state.db_session_factory() as db:
         user = db.scalar(select(User).where(User.email == "farmer@example.com"))
         assert user.full_name == "Updated Farmer"
-        assert user.farming_type == "vegetables"
+        assert user.farming_type == "greenhouse"
+
+    # Also verify updating to one of the newly seeded Flutter farming types.
+    seeded_update = db_client.put(
+        USERS_ME_URL,
+        headers=headers,
+        json={"farming_type": "field_crops"},
+    )
+    assert seeded_update.status_code == 200, seeded_update.text
+    assert seeded_update.json()["data"]["farming_type"] == "field_crops"
+    assert seeded_update.json()["data"]["farming_type_label"] == "Field Crops (محاصيل حقلية)"
 
 
 def test_update_profile_validation_errors(db_client):

@@ -37,6 +37,8 @@ from app.db.models.user import User
 from app.db.seed import DEFAULT_FARMING_TYPE, ensure_default_farming_type
 from app.schemas.auth import (
     AuthTokenData,
+    FarmingTypeData,
+    FarmingTypeListData,
     GuestMeData,
     GuestTokenData,
     LoginRequest,
@@ -105,10 +107,15 @@ class AuthService:
 
         wanted = clean_text(str(requested))
         wanted_lower = wanted.lower()
+        alias_map = {
+            "fruits & orchards": "fruits",
+            "fruits and orchards": "fruits",
+        }
+        lookup_code = alias_map.get(wanted_lower, wanted_lower)
 
-        # Exact code match first (case-insensitive).
+        # Exact code match first (case-insensitive, plus UI label aliases).
         by_code = self.db.scalar(
-            select(FarmingType).where(FarmingType.code == wanted_lower)
+            select(FarmingType).where(FarmingType.code == lookup_code)
         )
         if by_code is not None and by_code.is_active:
             return by_code
@@ -274,4 +281,15 @@ class AuthService:
             created_at=ensure_utc(guest.created_at),
             expires_at=ensure_utc(guest.expires_at),
             limits=guest_limits(self.settings),
+        )
+
+    @staticmethod
+    def list_active_farming_types(db: Session) -> FarmingTypeListData:
+        rows = db.scalars(
+            select(FarmingType)
+            .where(FarmingType.is_active.is_(True))
+            .order_by(FarmingType.id.asc())
+        ).all()
+        return FarmingTypeListData(
+            items=[FarmingTypeData.from_model(row) for row in rows]
         )

@@ -36,13 +36,15 @@ Validation rules:
 - `full_name`: cleaned, at least 2 characters, max 120.
 - `email`: valid email format, max 320, normalized to lowercase, unique
   case-insensitively.
-- `farming_type`: active code from `farming_types` (e.g. `mixed_crops`). For client
-  convenience the backend also accepts the matching English/Arabic display name or
-  full label and stores the canonical code. Currently the only seeded active value is
-  `mixed_crops` (`Mixed Crops`, `محاصيل متنوعة`, `Mixed Crops (محاصيل متنوعة)`).
-- **Gap:** there is no endpoint to list farming types. Until a `GET /api/v1/farming-types`
-  endpoint is approved/implemented, clients should hardcode `mixed_crops`; see
-  `FLUTTER_INTEGRATION.md` §3.3.
+- `farming_type`: active code from `farming_types` (default `mixed_crops`). For client
+  convenience the backend also accepts the matching English/Arabic display name, UI
+  alias (`Fruits & Orchards`), or full `"EN (AR)"` label and stores the canonical code.
+  Seeded active values:
+  - `mixed_crops` — `Mixed Crops (محاصيل متنوعة)` (default)
+  - `fruits` — `Fruits (فواكه وبساتين)`
+  - `vegetables` — `Vegetables (خضروات)`
+  - `field_crops` — `Field Crops (محاصيل حقلية)`
+- Active options can be retrieved publicly before registration via `GET /api/v1/farming-types`.
 - `password`: 8–128 characters; hashed with **Argon2id** (`$argon2id$...`), never
   stored or logged in plaintext.
 - `confirm_password`: must exactly equal `password`; never stored.
@@ -63,6 +65,49 @@ Validation rules:
   immediately even if the token has not expired.
 
 ## Endpoints
+
+### `GET /api/v1/farming-types` — `200` (public)
+
+Returns active farming-type options for registration and profile forms without
+requiring authentication or exposing user data:
+
+```json
+{
+  "success": true,
+  "data": {
+    "items": [
+      {
+        "code": "mixed_crops",
+        "name_en": "Mixed Crops",
+        "name_ar": "محاصيل متنوعة",
+        "label": "Mixed Crops (محاصيل متنوعة)",
+        "is_active": true
+      },
+      {
+        "code": "fruits",
+        "name_en": "Fruits",
+        "name_ar": "فواكه وبساتين",
+        "label": "Fruits (فواكه وبساتين)",
+        "is_active": true
+      },
+      {
+        "code": "vegetables",
+        "name_en": "Vegetables",
+        "name_ar": "خضروات",
+        "label": "Vegetables (خضروات)",
+        "is_active": true
+      },
+      {
+        "code": "field_crops",
+        "name_en": "Field Crops",
+        "name_ar": "محاصيل حقلية",
+        "label": "Field Crops (محاصيل حقلية)",
+        "is_active": true
+      }
+    ]
+  }
+}
+```
 
 ### `POST /api/v1/auth/register` — `201`
 

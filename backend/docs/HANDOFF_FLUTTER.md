@@ -40,7 +40,7 @@
 
 | Item | Result |
 |---|---|
-| Automated tests (`pytest -q`) | **Verified: 120 passed** (60 original + 60 auth/guest/scan/DB tests; 1 Starlette deprecation warning) |
+| Automated tests (`pytest -q`) | **Verified: 158 passed** (isolated SQLite + mock provider; 1 Starlette deprecation warning) |
 | Fresh SQLite migrations | **Verified:** `alembic upgrade head` on new temp DB files twice (idempotent), schema/tables/indexes/seed checked, downgrade/upgrade tested in tests |
 | Persistence across backend restart | **Verified:** live Uvicorn started twice on a temp SQLite DB; registered user, profile update, and scan record survived full stop/restart; login and token validation still worked after restart |
 | Duplicate email rejection | **Verified:** 409 `EMAIL_ALREADY_REGISTERED` (case/whitespace-insensitive) before and after restart |
@@ -98,7 +98,7 @@ Swagger UI: `http://127.0.0.1:8000/docs` · OpenAPI JSON: `http://127.0.0.1:8000
 Run tests (offline, temporary SQLite, no credentials):
 ```powershell
 $env:PYTHONIOENCODING='utf-8'
-.\.venv\Scripts\python.exe -m pytest -q   # 120 passed
+.\.venv\Scripts\python.exe -m pytest -q   # 158 passed
 ```
 
 ## 2. Mobile connectivity (emulator, physical device, firewall)
@@ -197,6 +197,7 @@ a strong `JWT_SECRET_KEY`. See [`PRODUCTION_READINESS.md`](PRODUCTION_READINESS.
 | GET | `/api/v1/health/live` | Public | 200 | Liveness only |
 | GET | `/api/v1/health` | Public | 200 | Overall status + `checks` (`api`, `database`, `ai_provider`); 200 even when degraded |
 | GET | `/api/v1/health/ready` | Public | 200 / 503 | Readiness; 503 when configured DB unavailable |
+| GET | `/api/v1/farming-types` | Public | 200 | List active farming types (`mixed_crops`, `fruits`, `vegetables`, `field_crops`) |
 | POST | `/api/v1/auth/register` | Public + rate limit | 201 | Create account; returns JWT + `UserData` |
 | POST | `/api/v1/auth/login` | Public + rate limit | 200 | Email/password login; returns JWT + `UserData` |
 | GET | `/api/v1/auth/me` | User **or** guest Bearer | 200 | Current user or guest session info/limits |
@@ -207,12 +208,16 @@ a strong `JWT_SECRET_KEY`. See [`PRODUCTION_READINESS.md`](PRODUCTION_READINESS.
 | GET | `/api/v1/scans` | Registered user | 200 | List/filter own scans newest-first |
 | GET | `/api/v1/scans/{scan_id}` | Owner (registered) | 200 | Own scan; missing/foreign → 404 |
 | DELETE | `/api/v1/scans/{scan_id}` | Owner (registered) | 200 | Delete own scan; missing/foreign → 404 |
-| POST | `/api/v1/assistant/chat` | Public + rate limit | 200 | AI Plant Assistant |
+| POST | `/api/v1/assistant/chat` | Registered user + rate limit | 200 | AI Plant Assistant (persisted; guest → 403; see [`CHAT_API.md`](CHAT_API.md)) |
+| POST | `/api/v1/assistant/sessions` | Registered user | 201 | Create persistent chat session |
+| GET | `/api/v1/assistant/sessions` | Registered user | 200 | List own chat sessions |
+| GET | `/api/v1/assistant/sessions/{session_id}` | Owner (registered) | 200 | Own chat session; missing/foreign → 404 |
+| GET | `/api/v1/assistant/sessions/{session_id}/messages` | Owner (registered) | 200 | Own session message history |
+| DELETE | `/api/v1/assistant/sessions/{session_id}` | Owner (registered) | 200 | Delete own chat session and cascade messages |
 | GET | `/`, `/docs`, `/openapi.json` | Public | 200 | Service info / Swagger / OpenAPI (dev aids) |
 
-**No farming-types listing endpoint exists** (see §4.2). **No image upload or inference
-endpoint exists** (detection stays on-device). **No refresh/revoke/delete-account
-endpoints exist.**
+**No image upload or inference endpoint exists** (detection stays on-device). **No
+refresh/revoke/delete-account endpoints exist.**
 
 ### 3.1 Envelopes, errors, and token expiry (summary)
 
@@ -291,28 +296,25 @@ Example request:
 `data` shape. Wrong email/password → generic `401 INVALID_CREDENTIALS`. Disabled account
 → `403 ACCOUNT_DISABLED`.
 
-### 4.2 Accepted farming types and the missing listing endpoint
+### 4.2 Accepted farming types and `GET /api/v1/farming-types`
 
-Only one farming type is seeded currently:
+Four farming types are seeded in `farming_types` (matching Flutter's registration options):
 
 | Canonical code | `name_en` | `name_ar` | `farming_type_label` |
 |---|---|---|---|
 | `mixed_crops` | `Mixed Crops` | `محاصيل متنوعة` | `Mixed Crops (محاصيل متنوعة)` |
+| `fruits` | `Fruits` | `فواكه وبساتين` | `Fruits (فواكه وبساتين)` |
+| `vegetables` | `Vegetables` | `خضروات` | `Vegetables (خضروات)` |
+| `field_crops` | `Field Crops` | `محاصيل حقلية` | `Field Crops (محاصيل حقلية)` |
 
 Accepted values for `farming_type` (trimmed, case-insensitive — matched against active
-`farming_types` rows by code, English name, Arabic name, or `"EN (AR)"` label):
-`mixed_crops`, `Mixed Crops`, `محاصيل متنوعة`, `Mixed Crops (محاصيل متنوعة)`.
-Stored canonical value is always `mixed_crops`. On `PUT /users/me`, omitted keeps current;
-blank/invalid → 422. Adding rows to the `farming_types` table later requires no schema
-change, but there is **no API to retrieve that list**.
+`farming_types` rows by canonical `code`, `name_en`, `name_ar`, `"EN (AR)"` label, or
+UI alias `Fruits & Orchards`): stored canonical value is always the row's `code`.
+`mixed_crops` is the registration default when omitted/null/blank. On `PUT /users/me`,
+omitted keeps current; blank/invalid → 422.
 
-**Gap:** there is no `GET /api/v1/farming-types` endpoint. Do not assume a dynamic list
-exists. **Proposed minimal solution (not implemented — needs approval, no migration
-needed):** public `GET /api/v1/farming-types` returning
-`{"success": true, "data": {"items": [{"code": "mixed_crops", "name_en": "Mixed Crops", "name_ar": "محاصيل متنوعة", "label": "Mixed Crops (محاصيل متنوعة)", "is_active": true}]}}`.
-**Until implemented:** hardcode the single `mixed_crops` option in the registration UI
-and send `"farming_type": "mixed_crops"`; use `farming_type_label` from responses for
-display.
+Public `GET /api/v1/farming-types` returns all active farming types in
+`{"success": true, "data": {"items": [...]}}` order without requiring auth.
 
 ### 4.3 Guest mode and profile
 
@@ -388,7 +390,7 @@ Examples:
   `client_scan_id` inside `diagnosis_result`; mark synced only after `201`; on ambiguous
   timeout reconcile via `GET /scans` before re-posting; serialize per user.
 
-## 6. AI Assistant (`POST /api/v1/assistant/chat`, public)
+## 6. AI Assistant (`POST /api/v1/assistant/chat`, registered user JWT required; see [`CHAT_API.md`](CHAT_API.md))
 
 ### 6.1 Schemas
 

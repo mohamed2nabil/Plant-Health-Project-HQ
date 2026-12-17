@@ -36,10 +36,10 @@ All API routes below are relative to the base URL and include `/api/v1`.
 
 | Request type | Headers |
 |---|---|
-| `GET` health / assistant-independent | No custom headers required |
-| Public `POST` with JSON body (`/assistant/chat`, `/auth/register`, `/auth/login`) | `Content-Type: application/json` |
+| `GET` health / `GET /farming-types` | No custom headers required |
+| Public `POST` with JSON body (`/auth/register`, `/auth/login`) | `Content-Type: application/json` |
 | `POST /auth/guest` | No body required; no headers required |
-| Protected routes (`/auth/me`, `/users/me`, `/scans*`) | `Authorization: Bearer <access_token>`; add `Content-Type: application/json` when sending a JSON body (`PUT /users/me`, `POST /scans`) |
+| Protected routes (`/auth/me`, `/users/me`, `/scans*`, `/assistant/chat`, `/assistant/sessions*`) | `Authorization: Bearer <access_token>`; add `Content-Type: application/json` when sending a JSON body (`PUT /users/me`, `POST /scans`, `POST /assistant/chat`, `POST /assistant/sessions`) |
 
 `Authorization` treats the scheme case-insensitively; send exactly `Bearer <token>`.
 An empty/missing/non-Bearer header returns `401 NOT_AUTHENTICATED`.
@@ -290,7 +290,7 @@ and JSON bodies except `/auth/guest`.
 |---|---|---|---|
 | `full_name` | string | **yes** | Max 120 raw; trimmed/cleaned; must be at least 2 chars after cleaning; control chars stripped; whitespace-only rejected |
 | `email` | string | **yes** | Valid email (`EmailStr`); leading/trailing whitespace stripped; stored lowercase; unique case-insensitively; max 320 |
-| `farming_type` | string \| null | no | Max 120; trimmed; `null`, omitted, or blank → default `mixed_crops`. Accepted if it matches an **active** farming type by canonical `code`, `name_en`, `name_ar`, or `"EN (AR)"` label (case-insensitive). Currently the only seeded active value is `mixed_crops` (`Mixed Crops`, `محاصيل متنوعة`, `Mixed Crops (محاصيل متنوعة)`). Unknown/inactive → `422 INVALID_FARMING_TYPE`. |
+| `farming_type` | string \| null | no | Max 120; trimmed; `null`, omitted, or blank → default `mixed_crops`. Accepted if it matches an **active** farming type by canonical `code`, `name_en`, `name_ar`, `"EN (AR)"` label, or UI alias (`Fruits & Orchards`) (case-insensitive). Seeded active codes: `mixed_crops`, `fruits`, `vegetables`, `field_crops` (queryable via `GET /api/v1/farming-types`). Unknown/inactive → `422 INVALID_FARMING_TYPE`. |
 | `password` | string | **yes** | 8–128 characters; hashed with Argon2id; never stored/returned/logged in plaintext |
 | `confirm_password` | string | **yes** | 1–128 characters; must exactly equal `password` (mismatch → `422 VALIDATION_ERROR`, `loc: "body"`) |
 
@@ -789,12 +789,15 @@ Invalid date value → `422 VALIDATION_ERROR` with `loc: "query.date_from"` (or
 
 ---
 
-## 7. AI assistant endpoint (public)
+## 7. AI assistant endpoint (registered user JWT required)
 
 ### 7.1 `POST /api/v1/assistant/chat`
 
-- **Auth:** none (public, backward-compatible; works without a token and even when
-  `DATABASE_URL` is unset). **Headers:** `Content-Type: application/json`.
+- **Auth:** registered user Bearer token required (`Authorization: Bearer <token>`;
+  guests receive `403 REGISTERED_ACCOUNT_REQUIRED`, missing/invalid token → `401`).
+  Persists exchanges to owned chat sessions; see [`CHAT_API.md`](CHAT_API.md) for
+  `session_id` and `/api/v1/assistant/sessions*`. **Headers:** `Content-Type: application/json`,
+  `Authorization: Bearer <token>`.
 - **Protection:** rate-limited per IP (default 30/60s); body ≤ 256 KiB
   (`413 REQUEST_TOO_LARGE`).
 - **Request body:**
@@ -888,14 +891,12 @@ Diagnosis-context example request:
 | `GET` | `/docs` | none | Swagger UI HTML |
 | `GET` | `/openapi.json` | none | OpenAPI 3 schema |
 
-## 9. Farming types endpoint gap
+## 9. Farming types endpoint (`GET /api/v1/farming-types`, public)
 
-There is **no endpoint** to list available farming types. The backend currently accepts
-the seeded value `mixed_crops` (plus its English/Arabic/display-name forms) and
-internally resolves it against the `farming_types` table. See
-[`FLUTTER_INTEGRATION.md`](FLUTTER_INTEGRATION.md) §"Registration screen and farming
-types" for the exact accepted values and a proposed (not implemented) minimal
-`GET /api/v1/farming-types` endpoint.
+Returns all active farming types (`mixed_crops`, `fruits`, `vegetables`, `field_crops`)
+in `{"success": true, "data": {"items": [...]}}` order without requiring auth. Each
+item contains `code`, `name_en`, `name_ar`, `label`, and `is_active`. See
+[`FLUTTER_INTEGRATION.md`](FLUTTER_INTEGRATION.md) §3.3 for the exact response JSON.
 
 ## 10. Offline behavior summary
 
