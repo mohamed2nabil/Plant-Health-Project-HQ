@@ -159,7 +159,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       ),
                       const SizedBox(height: 16),
                       DropdownButtonFormField<String>(
-                        value: _selectedFarmType,
+                        initialValue: _selectedFarmType,
                         decoration: InputDecoration(
                           labelText: isAr ? 'نوع الزراعة / المحاصيل' : 'Primary Crop Focus',
                           prefixIcon: const Icon(Icons.agriculture_outlined),

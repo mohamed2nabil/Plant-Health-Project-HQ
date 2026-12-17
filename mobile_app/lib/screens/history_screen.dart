@@ -114,15 +114,20 @@ class _HistoryScreenState extends State<HistoryScreen> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text(
-                            isAr ? 'سجل الفحوصات' : 'Scan History',
-                            style: const TextStyle(
-                              fontSize: 26,
-                              fontWeight: FontWeight.w800,
-                              color: AppColors.textPrimary,
-                              letterSpacing: -0.5,
+                          Expanded(
+                            child: Text(
+                              isAr ? 'سجل الفحوصات' : 'Scan History',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontSize: 26,
+                                fontWeight: FontWeight.w800,
+                                color: AppColors.textPrimary,
+                                letterSpacing: -0.5,
+                              ),
                             ),
                           ),
+                          const SizedBox(width: 8),
                           Container(
                             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
                             decoration: BoxDecoration(
@@ -225,7 +230,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                                   child: ListView.separated(
                                     padding: const EdgeInsets.fromLTRB(20, 4, 20, 28),
                                     itemCount: filteredScans.length,
-                                    separatorBuilder: (_, __) => const SizedBox(height: 12),
+                                    separatorBuilder: (_, _) => const SizedBox(height: 12),
                                     itemBuilder: (context, index) {
                                       final scan = filteredScans[index];
                                       return _HistoryCardTile(

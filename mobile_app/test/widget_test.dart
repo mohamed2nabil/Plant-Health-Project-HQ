@@ -3,19 +3,23 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:multi_crop_disease_detector/main.dart';
 import 'package:multi_crop_disease_detector/screens/browse_diseases_screen.dart';
 import 'package:multi_crop_disease_detector/screens/camera_screen.dart';
+import 'package:multi_crop_disease_detector/screens/history_screen.dart';
 import 'package:multi_crop_disease_detector/screens/settings_screen.dart';
-import 'package:multi_crop_disease_detector/screens/statistics_screen.dart';
+import 'package:multi_crop_disease_detector/services/auth_service.dart';
 import 'package:multi_crop_disease_detector/services/language_service.dart';
 import 'package:multi_crop_disease_detector/services/theme_service.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-Future<void> pumpApp(
+Future<SharedPreferences> pumpApp(
   WidgetTester tester, {
   Map<String, Object> preferences = const {},
 }) async {
   SharedPreferences.resetStatic();
-  SharedPreferences.setMockInitialValues(preferences);
+  SharedPreferences.setMockInitialValues({
+    'auth_guest_mode': true,
+    ...preferences,
+  });
   final sharedPreferences = await SharedPreferences.getInstance();
 
   await tester.pumpWidget(
@@ -25,12 +29,14 @@ Future<void> pumpApp(
           create: (_) => LanguageService(sharedPreferences),
         ),
         ChangeNotifierProvider(create: (_) => ThemeService(sharedPreferences)),
+        ChangeNotifierProvider(create: (_) => AuthService(sharedPreferences)),
       ],
       child: const CropDiseaseApp(),
     ),
   );
-  await tester.pump(const Duration(seconds: 1));
+  await tester.pump(const Duration(milliseconds: 1500));
   await tester.pumpAndSettle();
+  return sharedPreferences;
 }
 
 void useSize(WidgetTester tester, Size size) {
@@ -40,69 +46,65 @@ void useSize(WidgetTester tester, Size size) {
   tester.view.devicePixelRatio = 1;
 }
 
+Future<void> pumpFrames(WidgetTester tester) async {
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 500));
+}
+
 void main() {
   testWidgets('home renders the redesigned dashboard', (tester) async {
     useSize(tester, const Size(412, 915));
     await pumpApp(tester);
 
-    // Brand block.
-    expect(find.text('Multi-Crop'), findsOneWidget);
-    expect(find.text('Disease Detector'), findsOneWidget);
+    // Header block.
+    expect(find.text('Plant Health'), findsOneWidget);
+    expect(find.text('On-device leaf check'), findsOneWidget);
+    expect(find.text('Offline Ready'), findsOneWidget);
 
-    // Hero copy, split into a dark lead and a green accent line.
-    // The lead and the accent word are one rich-text run.
-    expect(
-      find.textContaining('Detect Plant', findRichText: true),
-      findsOneWidget,
-    );
-    expect(
-      find.textContaining('Instantly', findRichText: true),
-      findsOneWidget,
-    );
+    // Hero copy and the two full-width actions.
+    expect(find.textContaining('Check your crop'), findsOneWidget);
+    expect(find.textContaining('leaf in seconds'), findsOneWidget);
+    expect(find.text('Scan Plant Leaf'), findsOneWidget);
+    expect(find.text('Choose from Gallery'), findsOneWidget);
 
-    // The two full-width actions.
-    expect(find.text('Scan with Camera'), findsOneWidget);
-    expect(find.text('Upload from Gallery'), findsOneWidget);
-
-    // Crops card.
+    // Supported crops section.
     expect(find.text('Supported Crops'), findsOneWidget);
-    expect(find.text('16+ Crops'), findsOneWidget);
     expect(find.text('Tomato'), findsOneWidget);
-    expect(find.text('More…'), findsOneWidget);
+    expect(find.text('10 classes'), findsOneWidget);
+    expect(find.text('Bell Pepper'), findsOneWidget);
+    expect(find.text('Explore all'), findsOneWidget);
+
+    // Recent scans section.
+    expect(find.text('Recent Scans'), findsOneWidget);
+    expect(find.text('No Saved Scans Yet'), findsOneWidget);
 
     // Four-item taskbar.
     expect(find.text('Home'), findsOneWidget);
     expect(find.text('History'), findsOneWidget);
-    expect(find.text('Stats'), findsOneWidget);
+    expect(find.text('Crops'), findsOneWidget);
     expect(find.text('Settings'), findsOneWidget);
 
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('dashboard uses vertical space above the taskbar', (
+  testWidgets('dashboard keeps actions and crops above the taskbar', (
     tester,
   ) async {
     useSize(tester, const Size(360, 800));
     await pumpApp(tester);
 
-    final leafImage = find.byWidgetPredicate(
-      (widget) =>
-          widget is Image &&
-          widget.image is AssetImage &&
-          (widget.image as AssetImage).assetName ==
-              'assets/images/Leaf_Scan_UI.png',
-    );
-    final headline = find.textContaining('Detect Plant', findRichText: true);
-    final headlineRight = tester.getRect(headline).right;
-    final leafLeft = tester.getRect(leafImage).left;
-    final cropsCardBottom = tester.getRect(find.text('More…')).bottom;
-    final taskbarTop = tester.getRect(find.text('Home')).top;
+    expect(find.byType(SingleChildScrollView), findsOneWidget);
 
-    expect(tester.getSize(leafImage).width, greaterThan(170));
-    expect(tester.getSize(leafImage).height, greaterThanOrEqualTo(200));
-    expect(headlineRight - leafLeft, lessThanOrEqualTo(20));
-    expect(cropsCardBottom, lessThan(taskbarTop));
-    expect(taskbarTop - cropsCardBottom, lessThan(160));
+    final heroTitle = tester.getRect(find.textContaining('Check your crop'));
+    final scanButton = tester.getRect(find.text('Scan Plant Leaf'));
+    final galleryButton = tester.getRect(find.text('Choose from Gallery'));
+    final cropsTitle = tester.getRect(find.text('Supported Crops'));
+    final taskbar = tester.getRect(find.byType(NavigationBar));
+
+    expect(scanButton.top, greaterThan(heroTitle.bottom));
+    expect(galleryButton.top, greaterThan(scanButton.bottom));
+    expect(cropsTitle.top, greaterThan(galleryButton.bottom));
+    expect(cropsTitle.bottom, lessThan(taskbar.top));
     expect(tester.takeException(), isNull);
   });
 
@@ -113,10 +115,12 @@ void main() {
     await pumpApp(tester);
 
     final scrollable = tester.state<ScrollableState>(
-      find.descendant(
-        of: find.byType(SingleChildScrollView),
-        matching: find.byType(Scrollable),
-      ),
+      find
+          .descendant(
+            of: find.byType(SingleChildScrollView),
+            matching: find.byType(Scrollable),
+          )
+          .first,
     );
     expect(scrollable.position.maxScrollExtent, greaterThan(0));
 
@@ -130,24 +134,44 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('scan and upload actions open the camera screen', (tester) async {
+  testWidgets('scan and gallery actions open the camera screen', (tester) async {
     useSize(tester, const Size(412, 915));
     await pumpApp(tester);
 
-    await tester.tap(find.text('Scan with Camera'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
+    await tester.tap(find.text('Scan Plant Leaf'));
+    await pumpFrames(tester);
     expect(find.byType(CameraScreen), findsOneWidget);
-    expect(find.text('Scan Leaf'), findsOneWidget);
+    expect(
+      tester.widget<CameraScreen>(find.byType(CameraScreen)).openGalleryOnStart,
+      isFalse,
+    );
+    expect(
+      find.descendant(
+        of: find.byType(CameraScreen),
+        matching: find.text('Scan Plant Leaf'),
+      ),
+      findsOneWidget,
+    );
 
     await tester.binding.handlePopRoute();
-    await tester.pumpAndSettle();
+    await pumpFrames(tester);
+    expect(find.byType(CameraScreen), findsNothing);
 
-    await tester.tap(find.text('Upload from Gallery'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
+    await tester.tap(find.text('Choose from Gallery'));
+    await pumpFrames(tester);
     expect(find.byType(CameraScreen), findsOneWidget);
+    expect(
+      tester.widget<CameraScreen>(find.byType(CameraScreen)).openGalleryOnStart,
+      isTrue,
+    );
     expect(tester.takeException(), isNull);
+
+    // Let the gallery-mode hint snackbar expire and dismiss. The camera screen
+    // keeps a progress indicator animating in tests, so pumpAndSettle would
+    // never settle.
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
   });
 
   testWidgets('taskbar switches between all four destinations', (tester) async {
@@ -155,25 +179,22 @@ void main() {
     await pumpApp(tester);
 
     await tester.tap(find.text('History'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
+    await pumpFrames(tester);
+    expect(find.byType(HistoryScreen), findsOneWidget);
     expect(find.text('Scan History'), findsWidgets);
 
-    await tester.tap(find.text('Stats'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
-    expect(find.byType(StatisticsScreen), findsOneWidget);
+    await tester.tap(find.text('Crops'));
+    await pumpFrames(tester);
+    expect(find.byType(BrowseDiseasesScreen), findsOneWidget);
 
     await tester.tap(find.text('Settings'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
+    await pumpFrames(tester);
     expect(find.byType(SettingsScreen), findsOneWidget);
-    expect(find.text('Appearance'), findsOneWidget);
+    expect(find.text('Profile & Settings'), findsOneWidget);
 
     await tester.tap(find.text('Home'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
-    expect(find.text('Scan with Camera'), findsOneWidget);
+    await pumpFrames(tester);
+    expect(find.text('Scan Plant Leaf'), findsOneWidget);
 
     expect(tester.takeException(), isNull);
   });
@@ -183,58 +204,81 @@ void main() {
     await pumpApp(tester);
 
     await tester.tap(find.text('Settings'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
+    await pumpFrames(tester);
+    expect(find.byType(SettingsScreen), findsOneWidget);
 
-    await tester.tap(find.text('Disease Library').last);
+    await tester.ensureVisible(find.text('Supported Crops'));
     await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
+    await tester.tap(find.text('Supported Crops'));
+    await pumpFrames(tester);
     expect(find.byType(BrowseDiseasesScreen), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
-  testWidgets('crops card opens the disease browser', (tester) async {
+  testWidgets('dashboard crop shortcuts open the disease browser', (tester) async {
     useSize(tester, const Size(412, 915));
     await pumpApp(tester);
 
-    await tester.tap(find.text('More…'));
+    await tester.ensureVisible(find.text('Tomato'));
     await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
+    await tester.tap(find.text('Tomato'));
+    await pumpFrames(tester);
     expect(find.byType(BrowseDiseasesScreen), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
-  testWidgets('dashboard copy follows Bengali selection', (tester) async {
+  testWidgets('dashboard copy follows Arabic selection and RTL', (tester) async {
     useSize(tester, const Size(412, 915));
-    await pumpApp(tester, preferences: {'selected_language': 'bn'});
+    await pumpApp(tester, preferences: {'selected_language': 'ar'});
 
-    expect(
-      find.textContaining('গাছের রোগ', findRichText: true),
-      findsOneWidget,
-    );
-    expect(find.textContaining('সহজেই', findRichText: true), findsOneWidget);
-    expect(find.text('সমর্থিত ফসল'), findsOneWidget);
-  });
-
-  testWidgets('dashboard copy follows Urdu selection', (tester) async {
-    useSize(tester, const Size(412, 915));
-    await pumpApp(tester, preferences: {'selected_language': 'ur'});
-
-    expect(
-      find.textContaining('پودوں کی بیماریاں', findRichText: true),
-      findsOneWidget,
-    );
-    expect(find.textContaining('فوراً', findRichText: true), findsOneWidget);
-    expect(find.text('معاون فصلیں'), findsOneWidget);
-  });
-
-  testWidgets('theme toggle updates the dashboard theme', (tester) async {
-    useSize(tester, const Size(412, 915));
-    await pumpApp(tester);
-
-    await tester.tap(find.byIcon(Icons.dark_mode_rounded));
-    await tester.pumpAndSettle();
+    expect(find.text('Plant Health'), findsNothing);
+    expect(find.textContaining('Check your crop'), findsNothing);
+    expect(find.text('صحة النبات'), findsOneWidget);
+    expect(find.textContaining('افحص أوراق'), findsOneWidget);
+    expect(find.text('فحص ورقة النبات'), findsOneWidget);
+    expect(find.text('اختيار من المعرض'), findsOneWidget);
+    expect(find.text('المحاصيل المدعومة'), findsOneWidget);
+    expect(find.text('أحدث الفحوصات'), findsOneWidget);
+    expect(find.text('الرئيسية'), findsOneWidget);
+    expect(find.text('الإعدادات'), findsOneWidget);
 
     final app = tester.widget<MaterialApp>(find.byType(MaterialApp));
-    expect(app.themeMode, ThemeMode.dark);
+    expect(app.locale, const Locale('ar'));
+    expect(
+      Directionality.of(tester.element(find.text('صحة النبات'))),
+      TextDirection.rtl,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('theme service updates the app theme', (tester) async {
+    useSize(tester, const Size(412, 915));
+    final preferences = await pumpApp(tester);
+
+    expect(
+      tester.widget<MaterialApp>(find.byType(MaterialApp)).themeMode,
+      ThemeMode.light,
+    );
+
+    final themeService = tester
+        .element(find.byType(NavigationBar))
+        .read<ThemeService>();
+    await themeService.toggleTheme();
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<MaterialApp>(find.byType(MaterialApp)).themeMode,
+      ThemeMode.dark,
+    );
+    expect(preferences.getString('theme_mode'), 'dark');
+
+    await themeService.toggleTheme();
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<MaterialApp>(find.byType(MaterialApp)).themeMode,
+      ThemeMode.light,
+    );
+    expect(preferences.getString('theme_mode'), 'light');
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('dashboard adapts to phone and tablet widths', (tester) async {
@@ -250,8 +294,7 @@ void main() {
 
   for (final entry in const <String, Map<String, Object>>{
     'en': {},
-    'bn': {'selected_language': 'bn'},
-    'ur': {'selected_language': 'ur'},
+    'ar': {'selected_language': 'ar'},
   }.entries) {
     testWidgets('no overflow on a 320dp screen (${entry.key})', (tester) async {
       useSize(tester, const Size(320, 640));

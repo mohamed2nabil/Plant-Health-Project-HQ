@@ -191,12 +191,14 @@ class SettingsScreen extends StatelessWidget {
                     children: [
                       Icon(Icons.translate_rounded, size: 20, color: AppColors.textPrimary),
                       SizedBox(width: 8),
-                      Text(
-                        'Language / اللغة',
-                        style: TextStyle(
-                          fontSize: 15.5,
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.textPrimary,
+                      Expanded(
+                        child: Text(
+                          'Language / اللغة',
+                          style: TextStyle(
+                            fontSize: 15.5,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.textPrimary,
+                          ),
                         ),
                       ),
                     ],
@@ -227,11 +229,12 @@ class SettingsScreen extends StatelessWidget {
             const SizedBox(height: 14),
 
             // Supported Crops & Model Card
-            Container(
-              decoration: BoxDecoration(
-                color: AppColors.cardSurface,
+            Material(
+              color: AppColors.cardSurface,
+              clipBehavior: Clip.antiAlias,
+              shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(18),
-                border: Border.all(color: AppColors.cardBorder),
+                side: const BorderSide(color: AppColors.cardBorder),
               ),
               child: Column(
                 children: [
@@ -313,12 +316,14 @@ class SettingsScreen extends StatelessWidget {
                     children: [
                       const Icon(Icons.verified_user_outlined, size: 20, color: AppColors.primaryDark),
                       const SizedBox(width: 8),
-                      Text(
-                        isAr ? 'الخصوصية وحدود الذكاء الاصطناعي' : 'Privacy & AI Limitations',
-                        style: const TextStyle(
-                          fontSize: 15.5,
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.textPrimary,
+                      Expanded(
+                        child: Text(
+                          isAr ? 'الخصوصية وحدود الذكاء الاصطناعي' : 'Privacy & AI Limitations',
+                          style: const TextStyle(
+                            fontSize: 15.5,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.textPrimary,
+                          ),
                         ),
                       ),
                     ],
