@@ -848,4 +848,501 @@ void main() {
       expect(prefs.getString('selected_language'), 'ar');
     },
   );
+
+  test(
+    'refreshProfile loads the registered profile with the stored JWT',
+    () async {
+      final prefs = await _makePrefs({'selected_language': 'ar'});
+      final secure = _mockSecure({
+        'auth_user_access_token': 'stored-token',
+        'auth_user_expires_at': _futureExpiry,
+        'auth_user_profile': jsonEncode({
+          'name': 'Old Name',
+          'email': 'old@example.com',
+          'farmType': 'Mixed Crops',
+        }),
+      });
+      final requests = <http.Request>[];
+      final auth = _makeService(prefs, (request) async {
+        requests.add(request);
+        if (request.url.path == '/api/v1/auth/me') {
+          return _successResponse(
+            _userJson(
+              fullName: 'Old Name',
+              email: 'old@example.com',
+              farmingType: 'mixed_crops',
+            ),
+          );
+        }
+        if (request.url.path == '/api/v1/users/me' && request.method == 'GET') {
+          return _successResponse(
+            _userJson(
+              fullName: 'Server Farmer',
+              email: 'server@example.com',
+              farmingType: 'vegetables',
+            ),
+          );
+        }
+        fail('Unexpected request: ${request.method} ${request.url}');
+      });
+      addTearDown(auth.dispose);
+      await auth.ready;
+      await auth.validateSession();
+      requests.clear();
+
+      final error = await auth.refreshProfile(isAr: false);
+
+      expect(error, isNull);
+      expect(requests, hasLength(1));
+      final request = requests.single;
+      expect(request.method, 'GET');
+      expect(request.url.toString(), '$_baseUrl/api/v1/users/me');
+      expect(request.headers['Authorization'], 'Bearer stored-token');
+      expect(auth.isLoggedIn, isTrue);
+      expect(auth.currentUser?.name, 'Server Farmer');
+      expect(auth.currentUser?.email, 'server@example.com');
+      expect(auth.currentUser?.farmType, 'Vegetables');
+      expect(secure['auth_user_access_token'], 'stored-token');
+      expect(secure['auth_user_expires_at'], _futureExpiry);
+      expect(secure['auth_user_profile'], contains('Server Farmer'));
+      expect(secure['auth_user_profile'], isNot(contains('Old Name')));
+      expect(prefs.getString('selected_language'), 'ar');
+    },
+  );
+
+  test(
+    'updateProfile sends editable fields and persists the refreshed profile',
+    () async {
+      final prefs = await _makePrefs({'selected_language': 'ar'});
+      final secure = _mockSecure({
+        'auth_user_access_token': 'stored-token',
+        'auth_user_expires_at': _futureExpiry,
+        'auth_user_profile': jsonEncode({
+          'name': 'Old Name',
+          'email': 'old@example.com',
+          'farmType': 'Mixed Crops',
+        }),
+      });
+      final requests = <http.Request>[];
+      final auth = _makeService(prefs, (request) async {
+        requests.add(request);
+        if (request.url.path == '/api/v1/auth/me') {
+          return _successResponse(
+            _userJson(
+              fullName: 'Old Name',
+              email: 'old@example.com',
+              farmingType: 'mixed_crops',
+            ),
+          );
+        }
+        if (request.url.path == '/api/v1/users/me' && request.method == 'PUT') {
+          return _successResponse(
+            _userJson(
+              fullName: 'Updated Farmer',
+              email: 'updated@example.com',
+              farmingType: 'fruits',
+            ),
+          );
+        }
+        fail('Unexpected request: ${request.method} ${request.url}');
+      });
+      addTearDown(auth.dispose);
+      await auth.ready;
+      await auth.validateSession();
+      requests.clear();
+
+      final error = await auth.updateProfile(
+        fullName: ' Updated Farmer ',
+        email: ' Updated@Example.com ',
+        farmingType: 'fruits',
+        isAr: false,
+      );
+
+      expect(error, isNull);
+      expect(requests, hasLength(1));
+      final request = requests.single;
+      expect(request.method, 'PUT');
+      expect(request.url.toString(), '$_baseUrl/api/v1/users/me');
+      expect(request.headers['Authorization'], 'Bearer stored-token');
+      expect(request.headers['Content-Type'], 'application/json');
+      expect(jsonDecode(request.body), {
+        'full_name': 'Updated Farmer',
+        'email': 'Updated@Example.com',
+        'farming_type': 'fruits',
+      });
+      expect(auth.isLoggedIn, isTrue);
+      expect(auth.currentUser?.name, 'Updated Farmer');
+      expect(auth.currentUser?.email, 'updated@example.com');
+      expect(auth.currentUser?.farmType, 'Fruits');
+      expect(secure['auth_user_access_token'], 'stored-token');
+      expect(secure['auth_user_expires_at'], _futureExpiry);
+      expect(secure['auth_user_profile'], contains('Updated Farmer'));
+      expect(secure['auth_user_profile'], isNot(contains('Old Name')));
+      expect(prefs.getString('selected_language'), 'ar');
+    },
+  );
+
+  test(
+    'updateProfile reports duplicate-email errors and keeps cached profile',
+    () async {
+      final prefs = await _makePrefs({'selected_language': 'ar'});
+      final secure = _mockSecure({
+        'auth_user_access_token': 'stored-token',
+        'auth_user_expires_at': _futureExpiry,
+        'auth_user_profile': jsonEncode({
+          'name': 'Old Name',
+          'email': 'old@example.com',
+          'farmType': 'Mixed Crops',
+        }),
+      });
+      final auth = _makeService(prefs, (request) async {
+        if (request.url.path == '/api/v1/auth/me') {
+          return _successResponse(
+            _userJson(
+              fullName: 'Old Name',
+              email: 'old@example.com',
+              farmingType: 'mixed_crops',
+            ),
+          );
+        }
+        if (request.url.path == '/api/v1/users/me' && request.method == 'PUT') {
+          return _errorResponse('EMAIL_ALREADY_REGISTERED', statusCode: 409);
+        }
+        fail('Unexpected request: ${request.method} ${request.url}');
+      });
+      addTearDown(auth.dispose);
+      await auth.ready;
+      await auth.validateSession();
+
+      final error = await auth.updateProfile(
+        fullName: 'Updated Farmer',
+        email: 'taken@example.com',
+        farmingType: 'fruits',
+        isAr: false,
+      );
+
+      expect(error, 'This email is already registered.');
+      expect(auth.isLoggedIn, isTrue);
+      expect(auth.currentUser?.name, 'Old Name');
+      expect(auth.currentUser?.email, 'old@example.com');
+      expect(auth.currentUser?.farmType, 'Mixed Crops');
+      expect(secure['auth_user_access_token'], 'stored-token');
+      expect(secure['auth_user_profile'], contains('Old Name'));
+      expect(secure['auth_user_profile'], isNot(contains('Updated Farmer')));
+      expect(prefs.getString('selected_language'), 'ar');
+    },
+  );
+
+  test('refreshProfile keeps the cached profile usable offline', () async {
+    final prefs = await _makePrefs({'selected_language': 'ar'});
+    final secure = _mockSecure({
+      'auth_user_access_token': 'stored-token',
+      'auth_user_expires_at': _futureExpiry,
+      'auth_user_profile': jsonEncode({
+        'name': 'Amina Farmer',
+        'email': 'amina@example.com',
+        'farmType': 'Mixed Crops',
+      }),
+    });
+    final auth = _makeService(prefs, (request) async {
+      if (request.url.path == '/api/v1/auth/me') {
+        return _successResponse(
+          _userJson(
+            fullName: 'Amina Farmer',
+            email: 'amina@example.com',
+            farmingType: 'mixed_crops',
+          ),
+        );
+      }
+      if (request.url.path == '/api/v1/users/me') {
+        throw http.ClientException('offline');
+      }
+      fail('Unexpected request: ${request.method} ${request.url}');
+    });
+    addTearDown(auth.dispose);
+    await auth.ready;
+    await auth.validateSession();
+
+    final error = await auth.refreshProfile(isAr: false);
+
+    expect(error, contains('No internet connection'));
+    expect(auth.isLoggedIn, isTrue);
+    expect(auth.canAccessApp, isTrue);
+    expect(auth.currentUser?.name, 'Amina Farmer');
+    expect(auth.currentUser?.email, 'amina@example.com');
+    expect(auth.currentUser?.farmType, 'Mixed Crops');
+    expect(secure['auth_user_access_token'], 'stored-token');
+    expect(secure['auth_user_profile'], contains('Amina Farmer'));
+    expect(prefs.getString('selected_language'), 'ar');
+  });
+
+  test(
+    'profile refresh and update reject guest sessions without requests',
+    () async {
+      final prefs = await _makePrefs({'auth_guest_mode': true});
+      _mockSecure();
+      var requests = 0;
+      final auth = _makeService(prefs, (request) async {
+        requests++;
+        fail('Guest profile calls must not reach the backend');
+      });
+      addTearDown(auth.dispose);
+      await auth.ready;
+      expect(auth.isGuest, isTrue);
+
+      final refreshError = await auth.refreshProfile(isAr: false);
+      final updateError = await auth.updateProfile(
+        fullName: 'Guest User',
+        email: 'guest@example.com',
+        farmingType: 'fruits',
+        isAr: false,
+      );
+
+      expect(refreshError, 'This feature requires a registered account.');
+      expect(updateError, 'This feature requires a registered account.');
+      expect(requests, 0);
+      expect(auth.isLoggedIn, isFalse);
+      expect(auth.isGuest, isTrue);
+      expect(auth.canAccessApp, isTrue);
+      expect(prefs.getBool('auth_guest_mode'), isTrue);
+    },
+  );
+
+  test('late profile update cannot alter a newer account session', () async {
+    final prefs = await _makePrefs({'selected_language': 'ar'});
+    final secure = _mockSecure({
+      'auth_user_access_token': 'token-a',
+      'auth_user_expires_at': _futureExpiry,
+      'auth_user_profile': jsonEncode({
+        'name': 'Account A',
+        'email': 'a@example.com',
+        'farmType': 'Mixed Crops',
+      }),
+    });
+    final updateStarted = Completer<void>();
+    final updatePending = Completer<http.Response>();
+    final auth = _makeService(prefs, (request) async {
+      if (request.url.path == '/api/v1/auth/me') {
+        return _successResponse(
+          _userJson(
+            fullName: 'Account A',
+            email: 'a@example.com',
+            farmingType: 'mixed_crops',
+          ),
+        );
+      }
+      if (request.url.path == '/api/v1/users/me' && request.method == 'PUT') {
+        if (!updateStarted.isCompleted) updateStarted.complete();
+        return updatePending.future;
+      }
+      if (request.url.path == '/api/v1/auth/login') {
+        return _successResponse(
+          _authData(
+            token: 'token-b',
+            user: _userJson(
+              fullName: 'Account B',
+              email: 'b@example.com',
+              farmingType: 'fruits',
+            ),
+          ),
+        );
+      }
+      fail('Unexpected request: ${request.method} ${request.url}');
+    });
+    addTearDown(auth.dispose);
+    await auth.ready;
+    await auth.validateSession();
+
+    final updateFuture = auth.updateProfile(
+      fullName: 'A Updated',
+      email: 'a-updated@example.com',
+      farmingType: 'vegetables',
+      isAr: false,
+    );
+    await updateStarted.future;
+
+    await auth.logout();
+    expect(
+      await auth.login(
+        email: 'b@example.com',
+        password: 'StrongPass123!',
+        isAr: false,
+      ),
+      isNull,
+    );
+    expect(auth.currentUser?.email, 'b@example.com');
+
+    updatePending.complete(
+      _successResponse(
+        _userJson(
+          fullName: 'A Updated',
+          email: 'a-updated@example.com',
+          farmingType: 'vegetables',
+        ),
+      ),
+    );
+    final error = await updateFuture;
+
+    expect(error, isNotNull);
+    expect(auth.isLoggedIn, isTrue);
+    expect(auth.isGuest, isFalse);
+    expect(auth.currentUser?.name, 'Account B');
+    expect(auth.currentUser?.email, 'b@example.com');
+    expect(auth.currentUser?.farmType, 'Fruits');
+    expect(secure['auth_user_access_token'], 'token-b');
+    expect(secure['auth_user_profile'], contains('Account B'));
+    expect(secure['auth_user_profile'], isNot(contains('A Updated')));
+    expect(prefs.getBool('auth_guest_mode'), isFalse);
+    expect(prefs.getString('selected_language'), 'ar');
+  });
+
+  test(
+    'stale profile refresh cannot overwrite a completed profile update',
+    () async {
+      final prefs = await _makePrefs({'selected_language': 'ar'});
+      final secure = _mockSecure({
+        'auth_user_access_token': 'stored-token',
+        'auth_user_expires_at': _futureExpiry,
+        'auth_user_profile': jsonEncode({
+          'name': 'Old Name',
+          'email': 'old@example.com',
+          'farmType': 'Mixed Crops',
+        }),
+      });
+      final refreshStarted = Completer<void>();
+      final refreshPending = Completer<http.Response>();
+      final auth = _makeService(prefs, (request) async {
+        if (request.url.path == '/api/v1/auth/me') {
+          return _successResponse(
+            _userJson(
+              fullName: 'Old Name',
+              email: 'old@example.com',
+              farmingType: 'mixed_crops',
+            ),
+          );
+        }
+        if (request.url.path == '/api/v1/users/me' && request.method == 'GET') {
+          if (!refreshStarted.isCompleted) refreshStarted.complete();
+          return refreshPending.future;
+        }
+        if (request.url.path == '/api/v1/users/me' && request.method == 'PUT') {
+          return _successResponse(
+            _userJson(
+              fullName: 'Updated Farmer',
+              email: 'updated@example.com',
+              farmingType: 'vegetables',
+            ),
+          );
+        }
+        fail('Unexpected request: ${request.method} ${request.url}');
+      });
+      addTearDown(auth.dispose);
+      await auth.ready;
+      await auth.validateSession();
+
+      final refreshFuture = auth.refreshProfile(isAr: false);
+      await refreshStarted.future;
+      final updateError = await auth.updateProfile(
+        fullName: 'Updated Farmer',
+        email: 'updated@example.com',
+        farmingType: 'vegetables',
+        isAr: false,
+      );
+      expect(updateError, isNull);
+      expect(auth.currentUser?.name, 'Updated Farmer');
+
+      refreshPending.complete(
+        _successResponse(
+          _userJson(
+            fullName: 'Stale Farmer',
+            email: 'stale@example.com',
+            farmingType: 'fruits',
+          ),
+        ),
+      );
+      final refreshError = await refreshFuture;
+
+      expect(refreshError, isNotNull);
+      expect(auth.currentUser?.name, 'Updated Farmer');
+      expect(auth.currentUser?.email, 'updated@example.com');
+      expect(auth.currentUser?.farmType, 'Vegetables');
+      expect(secure['auth_user_access_token'], 'stored-token');
+      expect(secure['auth_user_profile'], contains('Updated Farmer'));
+      expect(secure['auth_user_profile'], isNot(contains('Stale Farmer')));
+      expect(prefs.getString('selected_language'), 'ar');
+    },
+  );
+
+  test(
+    'logout clears updated profile when it preempts an in-flight profile write',
+    () async {
+      final prefs = await _makePrefs({'selected_language': 'ar'});
+      final storage = _GatedSecureStorage(
+        initial: {
+          'auth_user_access_token': 'stored-token',
+          'auth_user_expires_at': _futureExpiry,
+          'auth_user_profile': jsonEncode({
+            'name': 'Old Name',
+            'email': 'old@example.com',
+            'farmType': 'Mixed Crops',
+          }),
+        },
+      );
+      final auth = AuthService(
+        prefs,
+        secureStorage: storage,
+        apiClient: ApiClient(
+          baseUrl: _baseUrl,
+          httpClient: MockClient((request) async {
+            if (request.url.path == '/api/v1/auth/me') {
+              return _successResponse(
+                _userJson(
+                  fullName: 'Old Name',
+                  email: 'old@example.com',
+                  farmingType: 'mixed_crops',
+                ),
+              );
+            }
+            if (request.url.path == '/api/v1/users/me' &&
+                request.method == 'PUT') {
+              return _successResponse(
+                _userJson(
+                  fullName: 'Updated Farmer',
+                  email: 'updated@example.com',
+                  farmingType: 'vegetables',
+                ),
+              );
+            }
+            fail('Unexpected request: ${request.method} ${request.url}');
+          }),
+        ),
+      );
+      addTearDown(auth.dispose);
+      await auth.ready;
+      await auth.validateSession();
+      storage.holdWrite('auth_user_profile');
+
+      final updateFuture = auth.updateProfile(
+        fullName: 'Updated Farmer',
+        email: 'updated@example.com',
+        farmingType: 'vegetables',
+        isAr: false,
+      );
+      await storage.writeStarted['auth_user_profile']!.future;
+      final logoutFuture = auth.logout();
+      storage.releaseWrite('auth_user_profile');
+      final error = await updateFuture;
+      await logoutFuture;
+
+      expect(error, isNotNull);
+      expect(auth.isLoggedIn, isFalse);
+      expect(auth.isGuest, isFalse);
+      expect(auth.canAccessApp, isFalse);
+      expect(auth.currentUser, isNull);
+      expect(auth.sessionNotice, isNull);
+      expect(storage.values, isEmpty);
+      expect(prefs.getBool('auth_guest_mode'), isFalse);
+      expect(prefs.getString('selected_language'), 'ar');
+    },
+  );
 }

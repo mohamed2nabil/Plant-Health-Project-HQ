@@ -238,6 +238,87 @@ void main() {
       expect(data['id'], 1);
     });
 
+    test('getProfile sends the bearer token to /users/me', () async {
+      late http.Request captured;
+      final client = ApiClient(
+        baseUrl: 'https://api.example.test',
+        httpClient: MockClient((request) async {
+          captured = request;
+          return http.Response(
+            jsonEncode({
+              'success': true,
+              'data': {
+                'id': 1,
+                'full_name': 'Amina Farmer',
+                'email': 'amina@example.com',
+                'farming_type': 'mixed_crops',
+              },
+            }),
+            200,
+          );
+        }),
+      );
+      addTearDown(client.close);
+
+      final data = await client.getProfile('user-jwt');
+
+      expect(captured.method, 'GET');
+      expect(
+        captured.url.toString(),
+        'https://api.example.test/api/v1/users/me',
+      );
+      expect(captured.headers['Accept'], 'application/json');
+      expect(captured.headers['Authorization'], 'Bearer user-jwt');
+      expect(captured.body, isEmpty);
+      expect(data['full_name'], 'Amina Farmer');
+    });
+
+    test('updateProfile sends only approved fields to PUT /users/me', () async {
+      late http.Request captured;
+      final client = ApiClient(
+        baseUrl: 'https://api.example.test',
+        httpClient: MockClient((request) async {
+          captured = request;
+          return http.Response(
+            jsonEncode({
+              'success': true,
+              'data': {
+                'id': 1,
+                'full_name': 'Updated Farmer',
+                'email': 'updated@example.com',
+                'farming_type': 'vegetables',
+              },
+            }),
+            200,
+          );
+        }),
+      );
+      addTearDown(client.close);
+
+      final data = await client.updateProfile(
+        'user-jwt',
+        fullName: 'Updated Farmer',
+        email: 'updated@example.com',
+        farmingType: 'vegetables',
+      );
+
+      expect(captured.method, 'PUT');
+      expect(
+        captured.url.toString(),
+        'https://api.example.test/api/v1/users/me',
+      );
+      expect(captured.headers['Accept'], 'application/json');
+      expect(captured.headers['Content-Type'], 'application/json');
+      expect(captured.headers['Authorization'], 'Bearer user-jwt');
+      expect(jsonDecode(captured.body), {
+        'full_name': 'Updated Farmer',
+        'email': 'updated@example.com',
+        'farming_type': 'vegetables',
+      });
+      expect(data['full_name'], 'Updated Farmer');
+      expect(data['farming_type'], 'vegetables');
+    });
+
     test('maps error envelopes with status and details', () async {
       final client = ApiClient(
         baseUrl: 'https://api.example.test',

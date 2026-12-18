@@ -97,6 +97,7 @@ class AuthService extends ChangeNotifier {
   bool _isGuest = false;
   String? _sessionNotice;
   int _sessionEpoch = 0;
+  int _profileMutationEpoch = 0;
   Future<void>? _validationInFlight;
   bool _disposed = false;
 
@@ -281,6 +282,7 @@ class AuthService extends ChangeNotifier {
           token.isEmpty) {
         return;
       }
+      final profileEpoch = _profileMutationEpoch;
       try {
         final data = await _api.currentPrincipal(token);
         if (_disposed || epoch != _sessionEpoch) return;
@@ -289,27 +291,7 @@ class AuthService extends ChangeNotifier {
           return;
         }
         final account = UserAccount.fromApiUser(data);
-        final refreshed = await _synchronized<bool>(() async {
-          if (_disposed || epoch != _sessionEpoch || _currentUser == null) {
-            return false;
-          }
-          try {
-            await _storage.write(
-              key: _userProfileKey,
-              value: jsonEncode(account.toJson()),
-            );
-          } catch (_) {
-            // Keep the refreshed in-memory profile if caching fails.
-          }
-          if (_disposed || epoch != _sessionEpoch || _currentUser == null) {
-            return false;
-          }
-          _currentUser = account;
-          return true;
-        });
-        if (refreshed && !_disposed && epoch == _sessionEpoch) {
-          _notify();
-        }
+        await _applyProfileRefresh(account, epoch, profileEpoch);
       } on ApiException catch (error) {
         if (_disposed || epoch != _sessionEpoch) return;
         if (_isUserSessionAuthFailure(error)) {
@@ -393,6 +375,179 @@ class AuthService extends ChangeNotifier {
     if (_disposed || expireEpoch != _sessionEpoch) return;
     _sessionNotice = code;
     _notify();
+  }
+
+  String _supersededError(bool isAr) =>
+      authErrorMessage('AUTH_SUPERSEDED', isAr: isAr);
+
+  Future<String?> _readUserTokenForProfile(int epoch) {
+    return _synchronized<String?>(() async {
+      if (_disposed || epoch != _sessionEpoch || _currentUser == null) {
+        return null;
+      }
+      return _readSecure(_userTokenKey);
+    });
+  }
+
+  Future<bool> _applyProfileRefresh(
+    UserAccount account,
+    int epoch,
+    int profileEpoch,
+  ) async {
+    final applied = await _synchronized<bool>(() async {
+      if (_disposed ||
+          epoch != _sessionEpoch ||
+          _currentUser == null ||
+          profileEpoch != _profileMutationEpoch) {
+        return false;
+      }
+      try {
+        await _storage.write(
+          key: _userProfileKey,
+          value: jsonEncode(account.toJson()),
+        );
+      } catch (_) {
+        // Keep the refreshed in-memory profile if caching fails.
+      }
+      if (_disposed ||
+          epoch != _sessionEpoch ||
+          _currentUser == null ||
+          profileEpoch != _profileMutationEpoch) {
+        return false;
+      }
+      _currentUser = account;
+      return true;
+    });
+    if (applied && !_disposed && epoch == _sessionEpoch) {
+      _notify();
+    }
+    return applied;
+  }
+
+  Future<bool> _applyProfileUpdate(
+    UserAccount account,
+    int epoch,
+    int attemptProfileEpoch,
+  ) async {
+    final applied = await _synchronized<bool>(() async {
+      if (_disposed ||
+          epoch != _sessionEpoch ||
+          _currentUser == null ||
+          attemptProfileEpoch != _profileMutationEpoch) {
+        return false;
+      }
+      // Invalidate profile reads started before or during this update.
+      _profileMutationEpoch++;
+      try {
+        await _storage.write(
+          key: _userProfileKey,
+          value: jsonEncode(account.toJson()),
+        );
+      } catch (_) {
+        // Keep the updated in-memory profile if caching fails.
+      }
+      if (_disposed || epoch != _sessionEpoch || _currentUser == null) {
+        return false;
+      }
+      _currentUser = account;
+      return true;
+    });
+    if (applied && !_disposed && epoch == _sessionEpoch) {
+      _notify();
+    }
+    return applied;
+  }
+
+  /// Loads the registered user's profile via `GET /api/v1/users/me`.
+  Future<String?> refreshProfile({required bool isAr}) async {
+    if (_disposed || _currentUser == null || _isGuest) {
+      return authErrorMessage('REGISTERED_ACCOUNT_REQUIRED', isAr: isAr);
+    }
+    final epoch = _sessionEpoch;
+    final profileEpoch = _profileMutationEpoch;
+    final token = await _readUserTokenForProfile(epoch);
+    if (_disposed || epoch != _sessionEpoch || _currentUser == null) {
+      return _supersededError(isAr);
+    }
+    if (token == null || token.isEmpty) {
+      return authErrorMessage('NOT_AUTHENTICATED', isAr: isAr);
+    }
+    try {
+      final data = await _api.getProfile(token);
+      if (_disposed || epoch != _sessionEpoch || _currentUser == null) {
+        return _supersededError(isAr);
+      }
+      final account = UserAccount.fromApiUser(data);
+      final applied = await _applyProfileRefresh(account, epoch, profileEpoch);
+      if (!applied) return _supersededError(isAr);
+      return null;
+    } on ApiException catch (error) {
+      if (_disposed || epoch != _sessionEpoch) {
+        return _supersededError(isAr);
+      }
+      if (_isUserSessionAuthFailure(error)) {
+        await _expireUserSession(epoch, error.code);
+      }
+      return authErrorMessage(error.code, isAr: isAr);
+    } catch (_) {
+      if (_disposed || epoch != _sessionEpoch) {
+        return _supersededError(isAr);
+      }
+      return authErrorMessage('UNKNOWN', isAr: isAr);
+    }
+  }
+
+  /// Updates the registered user's profile via `PUT /api/v1/users/me`.
+  Future<String?> updateProfile({
+    String? fullName,
+    String? email,
+    String? farmingType,
+    required bool isAr,
+  }) async {
+    if (_disposed || _currentUser == null || _isGuest) {
+      return authErrorMessage('REGISTERED_ACCOUNT_REQUIRED', isAr: isAr);
+    }
+    final epoch = _sessionEpoch;
+    final attemptProfileEpoch = ++_profileMutationEpoch;
+    final token = await _readUserTokenForProfile(epoch);
+    if (_disposed || epoch != _sessionEpoch || _currentUser == null) {
+      return _supersededError(isAr);
+    }
+    if (token == null || token.isEmpty) {
+      return authErrorMessage('NOT_AUTHENTICATED', isAr: isAr);
+    }
+    try {
+      final data = await _api.updateProfile(
+        token,
+        fullName: fullName?.trim(),
+        email: email?.trim(),
+        farmingType: farmingType?.trim(),
+      );
+      if (_disposed || epoch != _sessionEpoch || _currentUser == null) {
+        return _supersededError(isAr);
+      }
+      final account = UserAccount.fromApiUser(data);
+      final applied = await _applyProfileUpdate(
+        account,
+        epoch,
+        attemptProfileEpoch,
+      );
+      if (!applied) return _supersededError(isAr);
+      return null;
+    } on ApiException catch (error) {
+      if (_disposed || epoch != _sessionEpoch) {
+        return _supersededError(isAr);
+      }
+      if (_isUserSessionAuthFailure(error)) {
+        await _expireUserSession(epoch, error.code);
+      }
+      return authErrorMessage(error.code, isAr: isAr);
+    } catch (_) {
+      if (_disposed || epoch != _sessionEpoch) {
+        return _supersededError(isAr);
+      }
+      return authErrorMessage('UNKNOWN', isAr: isAr);
+    }
   }
 
   /// Stores a user session only if no session-changing action occurred while

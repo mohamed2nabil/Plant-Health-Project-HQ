@@ -112,6 +112,28 @@ class ApiClient {
     return _send(method: 'GET', path: '/auth/me', accessToken: accessToken);
   }
 
+  Future<Map<String, dynamic>> getProfile(String accessToken) {
+    return _send(method: 'GET', path: '/users/me', accessToken: accessToken);
+  }
+
+  Future<Map<String, dynamic>> updateProfile(
+    String accessToken, {
+    String? fullName,
+    String? email,
+    String? farmingType,
+  }) {
+    final body = <String, dynamic>{};
+    if (fullName != null) body['full_name'] = fullName;
+    if (email != null) body['email'] = email;
+    if (farmingType != null) body['farming_type'] = farmingType;
+    return _send(
+      method: 'PUT',
+      path: '/users/me',
+      accessToken: accessToken,
+      body: body,
+    );
+  }
+
   Future<Map<String, dynamic>> _post(
     String path, {
     Map<String, dynamic>? body,
@@ -142,15 +164,14 @@ class ApiClient {
     }
 
     final uri = Uri.parse('$baseUrl/api/v1$path');
+    final encodedBody = body == null ? null : jsonEncode(body);
     late http.Response response;
     try {
       final request = method == 'GET'
           ? _httpClient.get(uri, headers: headers)
-          : _httpClient.post(
-              uri,
-              headers: headers,
-              body: body == null ? null : jsonEncode(body),
-            );
+          : method == 'PUT'
+          ? _httpClient.put(uri, headers: headers, body: encodedBody)
+          : _httpClient.post(uri, headers: headers, body: encodedBody);
       response = await request.timeout(timeout ?? _timeout);
     } on TimeoutException {
       throw const ApiException('NETWORK_TIMEOUT', 'The request timed out.');
