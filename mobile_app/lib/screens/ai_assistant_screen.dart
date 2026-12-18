@@ -1,9 +1,18 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../models/disease_info.dart';
+import '../models/prediction.dart';
+import '../services/api_client.dart';
+import '../services/auth_service.dart';
 import '../services/language_service.dart';
 import '../utils/theme.dart';
+
+/// Timeout for assistant chat requests. Longer than the default API timeout
+/// because the AI provider may need several seconds to generate a reply.
+const _chatTimeout = Duration(seconds: 30);
 
 class AiAssistantScreen extends StatefulWidget {
   const AiAssistantScreen({
@@ -11,11 +20,21 @@ class AiAssistantScreen extends StatefulWidget {
     required this.cropName,
     required this.diseaseName,
     required this.diseaseInfo,
+    this.confidence,
+    this.topPredictions,
   });
 
   final String cropName;
   final String diseaseName;
   final DiseaseInfo diseaseInfo;
+
+  /// Genuine on-device model confidence (0–1). Only passed when a real scan
+  /// produced it; never fabricated.
+  final double? confidence;
+
+  /// Genuine on-device top predictions from the result screen. Only passed
+  /// when a real scan produced them; never fabricated.
+  final List<Prediction>? topPredictions;
 
   @override
   State<AiAssistantScreen> createState() => _AiAssistantScreenState();
@@ -24,50 +43,331 @@ class AiAssistantScreen extends StatefulWidget {
 class _AiAssistantScreenState extends State<AiAssistantScreen> {
   final TextEditingController _controller = TextEditingController();
   final ScrollController _scrollController = ScrollController();
-  final List<({String text, bool isUser})> _messages = [];
-  bool _initialized = false;
+
+  // Messages displayed in the UI. Each entry records whether it came from the
+  // backend (online AI response) or the local fallback (offline guidance), so
+  // local replies are never mixed into backend-persisted conversation history.
+  final List<({
+    String text,
+    bool isUser,
+    bool online, // true = backend reply, false = local fallback
+    String? provider, // backend provider name for online replies (e.g. "mock")
+  })> _messages = [];
+
+  String? _sessionId;
+  bool _isSending = false;
+  String? _error;
+  bool _onlineCapable = false; // registered user with a usable JWT
+
+  bool _disposed = false;
+  late final AuthService _auth;
+  late final ApiClient _api;
+  late final LanguageService _language;
+
+  /// Epoch of the account whose request is currently active. Used to prevent
+  /// a stale response from a previous account from resetting the loading
+  /// state of a newer account's in-flight request.
+  int? _activeRequestEpoch;
+
+  bool get _isAr => _language.language.isArabic;
+
+  @override
+  void initState() {
+    super.initState();
+    _auth = context.read<AuthService>();
+    _api = context.read<ApiClient>();
+    _language = context.read<LanguageService>();
+    _onlineCapable = _auth.isLoggedIn && !_auth.isGuest;
+    _auth.addListener(_onAuthChanged);
+    _initializeConversation();
+  }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (!_initialized) {
-      _initialized = true;
-      final isAr = context.read<LanguageService>().language.isArabic;
-      final initialQuestion = isAr
-          ? 'اشرح لي هذا التشخيص بلغة بسيطة. هل يجب إزالة الأوراق المصابة؟'
-          : 'Explain this diagnosis in simple language. Should I remove the spotted leaves?';
-      _messages.add((text: initialQuestion, isUser: true));
-      _messages.add((text: _generateReply(initialQuestion, isAr), isUser: false));
+    if (!_disposed) {
+      _onlineCapable = _auth.isLoggedIn && !_auth.isGuest;
     }
   }
 
   @override
   void dispose() {
+    _disposed = true;
+    _auth.removeListener(_onAuthChanged);
     _controller.dispose();
     _scrollController.dispose();
     super.dispose();
   }
 
-  void _sendMessage(String text) {
+  /// Called when the AuthService notifies listeners (e.g. account switch,
+  /// logout, session expiry). Clears all account-specific state so messages,
+  /// session IDs, loading states, and errors from a previous account cannot
+  /// leak into the new account's conversation.
+  void _onAuthChanged() {
+    if (_disposed || !mounted) return;
+    setState(() {
+      _messages.clear();
+      _sessionId = null;
+      _isSending = false;
+      _error = null;
+      _activeRequestEpoch = null;
+    });
+    _initializeConversation();
+  }
+
+  /// Captures the current auth epoch and user id before an asynchronous
+  /// request. Returns null when the user is not a registered user.
+  Future<({String token, int userId, int epoch})?> _captureSession() async {
+    if (_disposed) return null;
+    final session = await _auth.beginRegisteredUserSession();
+    if (session == null) return null;
+    return (
+      token: session.token,
+      userId: session.userId,
+      epoch: session.epoch,
+    );
+  }
+
+  /// Revalidates that the session has not changed since [epoch] was captured.
+  /// Returns false when the account or session has switched.
+  bool _sessionStillCurrent(int epoch, int userId) {
+    if (_disposed) return false;
+    return _auth.isUserSessionCurrent(epoch: epoch, userId: userId);
+  }
+
+  Future<void> _initializeConversation() async {
+    if (_disposed) return;
+
+    final isAr = _isAr;
+    final initialQuestion = isAr
+        ? 'اشرح لي هذا التشخيص بلغة بسيطة. هل يجب إزالة الأوراق المصابة؟'
+        : 'Explain this diagnosis in simple language. Should I remove the spotted leaves?';
+
+    final session = await _captureSession();
+    if (session == null) {
+      // Guest or logged out: use local guidance only.
+      if (!_disposed && mounted) {
+        setState(() {
+          _messages.add((text: initialQuestion, isUser: true, online: false, provider: null));
+          _messages.add((
+            text: _generateReply(initialQuestion, isAr),
+            isUser: false,
+            online: false,
+            provider: null,
+          ));
+        });
+      }
+      return;
+    }
+
+    if (!_sessionStillCurrent(session.epoch, session.userId)) return;
+
+    final context = _buildDiagnosisContext();
+    try {
+      final data = await _api.assistantChat(
+        accessToken: session.token,
+        message: initialQuestion,
+        language: _isAr ? 'ar' : 'en',
+        context: context,
+        timeout: _chatTimeout,
+      );
+
+      if (!_sessionStillCurrent(session.epoch, session.userId)) return;
+      if (_disposed || !mounted) return;
+
+      _sessionId = data['session_id'] as String?;
+      setState(() {
+        _messages.add((text: initialQuestion, isUser: true, online: true, provider: null));
+        _messages.add((
+          text: data['reply'] as String? ?? '',
+          isUser: false,
+          online: true,
+          provider: data['provider'] as String?,
+        ));
+        _error = null;
+      });
+    } on ApiException catch (error) {
+      if (!_sessionStillCurrent(session.epoch, session.userId)) return;
+      if (_disposed || !mounted) return;
+      _auth.handleUserSessionApiFailure(session.epoch, error);
+      setState(() {
+        _messages.add((text: initialQuestion, isUser: true, online: false, provider: null));
+        _messages.add((
+          text: _generateReply(initialQuestion, isAr),
+          isUser: false,
+          online: false,
+          provider: null,
+        ));
+        _error = _errorMessage(error, isAr);
+      });
+    } catch (_) {
+      if (!_sessionStillCurrent(session.epoch, session.userId)) return;
+      if (_disposed || !mounted) return;
+      setState(() {
+        _messages.add((text: initialQuestion, isUser: true, online: false, provider: null));
+        _messages.add((
+          text: _generateReply(initialQuestion, isAr),
+          isUser: false,
+          online: false,
+          provider: null,
+        ));
+        _error = _isAr
+            ? 'تعذر الاتصال بالمساعد الذكي. يتم استخدام الإرشاد المحلي بدلاً منه.'
+            : 'Could not reach the AI assistant. Using local guidance instead.';
+      });
+    }
+  }
+
+  /// Builds the diagnosis context from the widget's DiseaseInfo. Only genuine
+  /// scan data is sent; no image paths, bytes, or fabricated values.
+  Map<String, dynamic>? _buildDiagnosisContext() {
+    final info = widget.diseaseInfo;
+    final context = <String, dynamic>{};
+    if (info.crop.isNotEmpty) context['crop'] = info.crop;
+    if (info.diseaseName.isNotEmpty) context['disease'] = info.diseaseName;
+    if (info.id.isNotEmpty) context['disease_id'] = info.id;
+    if (widget.confidence != null) {
+      context['confidence'] = widget.confidence;
+    }
+    if (widget.topPredictions != null && widget.topPredictions!.isNotEmpty) {
+      context['top_predictions'] = widget.topPredictions!
+          .map((p) => <String, dynamic>{
+            'disease': p.label,
+            if (p.confidence > 0) 'confidence': p.confidence,
+          })
+          .toList();
+    }
+    return context.isNotEmpty ? context : null;
+  }
+
+  Future<void> _sendMessage(String text) async {
     final trimmed = text.trim();
     if (trimmed.isEmpty) return;
-    final isAr = context.read<LanguageService>().language.isArabic;
+    if (_isSending) return; // prevent concurrent sends and duplicates
 
-    setState(() {
-      _messages.add((text: trimmed, isUser: true));
-      _messages.add((text: _generateReply(trimmed, isAr), isUser: false));
-      _controller.clear();
-    });
+    final isAr = _isAr;
 
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (_scrollController.hasClients) {
-        _scrollController.animateTo(
-          _scrollController.position.maxScrollExtent,
-          duration: const Duration(milliseconds: 250),
-          curve: Curves.easeOut,
-        );
+    final session = await _captureSession();
+    final bool online = session != null && _onlineCapable;
+
+    // Track which account's request is active so a stale response from a
+    // previous account cannot reset a newer account's loading state.
+    _activeRequestEpoch = session?.epoch;
+
+    // Optimistically show the user message.
+    if (!_disposed && mounted) {
+      setState(() {
+        _messages.add((text: trimmed, isUser: true, online: online, provider: null));
+        _controller.clear();
+        _isSending = true;
+        _error = null;
+      });
+    }
+
+    _scrollToBottom();
+
+    if (!online) {
+      // Guest or logged out: local guidance only, never sent to backend.
+      final reply = _generateReply(trimmed, isAr);
+      if (!_disposed && mounted) {
+        setState(() {
+          _messages.add((text: reply, isUser: false, online: false, provider: null));
+          _isSending = false;
+        });
       }
+      _scrollToBottom();
+      return;
+    }
+
+    if (!_sessionStillCurrent(session.epoch, session.userId)) {
+      if (!_disposed && mounted) {
+        setState(() => _isSending = false);
+      }
+      return;
+    }
+
+    final context = _buildDiagnosisContext();
+    try {
+      final data = await _api.assistantChat(
+        accessToken: session.token,
+        message: trimmed,
+        language: _isAr ? 'ar' : 'en',
+        context: context,
+        sessionId: _sessionId,
+        timeout: _chatTimeout,
+      );
+
+      if (!_sessionStillCurrent(session.epoch, session.userId)) return;
+      if (_disposed || !mounted) return;
+
+      final newSessionId = data['session_id'] as String?;
+      if (newSessionId != null && newSessionId.isNotEmpty) {
+        _sessionId = newSessionId;
+      }
+
+      setState(() {
+        _messages.add((
+          text: data['reply'] as String? ?? '',
+          isUser: false,
+          online: true,
+          provider: data['provider'] as String?,
+        ));
+        _isSending = false;
+        _error = null;
+      });
+    } on ApiException catch (error) {
+      if (!_sessionStillCurrent(session.epoch, session.userId)) return;
+      if (_disposed || !mounted) return;
+
+      _auth.handleUserSessionApiFailure(session.epoch, error);
+
+      // Session-not-found: clear the stored session so the next message
+      // creates a fresh backend conversation instead of retrying a dead one.
+      if (error.code == 'CHAT_SESSION_NOT_FOUND') {
+        _sessionId = null;
+      }
+
+      // Do not automatically retry ambiguous POSTs. Show a localized error
+      // and fall back to local guidance for this turn only.
+      final localReply = _generateReply(trimmed, isAr);
+      setState(() {
+        _messages.add((text: localReply, isUser: false, online: false, provider: null));
+        _isSending = false;
+        _error = _errorMessage(error, isAr);
+      });
+    } catch (_) {
+      if (!_sessionStillCurrent(session.epoch, session.userId)) return;
+      if (_disposed || !mounted) return;
+
+      final localReply = _generateReply(trimmed, isAr);
+      setState(() {
+        _messages.add((text: localReply, isUser: false, online: false, provider: null));
+        _isSending = false;
+        _error = _isAr
+            ? 'تعذر الاتصال بالمساعد الذكي. يتم استخدام الإرشاد المحلي بدلاً منه.'
+            : 'Could not reach the AI assistant. Using local guidance instead.';
+      });
+    } finally {
+      if (!_disposed && mounted && _activeRequestEpoch == session.epoch) {
+        setState(() => _isSending = false);
+      }
+    }
+    _scrollToBottom();
+  }
+
+  void _scrollToBottom() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (_disposed || !_scrollController.hasClients) return;
+      _scrollController.animateTo(
+        _scrollController.position.maxScrollExtent,
+        duration: const Duration(milliseconds: 250),
+        curve: Curves.easeOut,
+      );
     });
+  }
+
+  String _errorMessage(ApiException error, bool isAr) {
+    return AuthService.authErrorMessage(error.code, isAr: isAr);
   }
 
   String _generateReply(String query, bool isAr) {
@@ -117,7 +417,7 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final isAr = context.watch<LanguageService>().language.isArabic;
+    final isAr = _isAr;
 
     final suggested = isAr
         ? [
@@ -225,6 +525,69 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                   ),
                 ),
                 const SizedBox(height: 16),
+                // Online/offline status banner
+                if (!_onlineCapable)
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                    decoration: BoxDecoration(
+                      color: AppColors.cardSurface,
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(color: AppColors.cardBorder),
+                    ),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Padding(
+                          padding: EdgeInsets.only(top: 2),
+                          child: Icon(Icons.info_outline_rounded, size: 17, color: AppColors.textSecondary),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            isAr
+                                ? 'أنت في وضع الضيف. الإرشادات محلية فقط، لا تُرسل إلى الخادم.'
+                                : 'Guest mode. Local guidance only; nothing is sent to the server.',
+                            style: const TextStyle(
+                              fontSize: 12,
+                              color: AppColors.textSecondary,
+                              height: 1.35,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                if (_error != null)
+                  Container(
+                    margin: const EdgeInsets.only(top: 8),
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                    decoration: BoxDecoration(
+                      color: AppColors.cardSurface,
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(color: AppColors.textSecondary),
+                    ),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Padding(
+                          padding: EdgeInsets.only(top: 2),
+                          child: Icon(Icons.error_outline_rounded, size: 17, color: AppColors.textSecondary),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            _error!,
+                            style: const TextStyle(
+                              fontSize: 12,
+                              color: AppColors.textSecondary,
+                              height: 1.35,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                const SizedBox(height: 16),
                 // Chat Bubbles
                 for (final msg in _messages)
                   Align(
@@ -238,21 +601,81 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                         maxWidth: MediaQuery.sizeOf(context).width * 0.80,
                       ),
                       decoration: BoxDecoration(
-                        color: msg.isUser ? AppColors.primaryDark : AppColors.cardSurface,
+                        color: msg.isUser
+                            ? AppColors.primaryDark
+                            : msg.online
+                                ? AppColors.cardSurface
+                                : AppColors.healthyBg.withValues(alpha: 0.6),
                         borderRadius: BorderRadiusDirectional.only(
                           topStart: const Radius.circular(18),
                           topEnd: const Radius.circular(18),
                           bottomStart: Radius.circular(msg.isUser ? 18 : 4),
                           bottomEnd: Radius.circular(msg.isUser ? 4 : 18),
                         ),
-                        border: msg.isUser ? null : Border.all(color: AppColors.cardBorder),
+                        border: msg.isUser
+                            ? null
+                            : Border.all(color: AppColors.cardBorder),
                       ),
-                      child: Text(
-                        msg.text,
-                        style: TextStyle(
-                          fontSize: 14,
-                          height: 1.45,
-                          color: msg.isUser ? Colors.white : AppColors.textPrimary,
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          if (!msg.isUser)
+                            Padding(
+                              padding: const EdgeInsets.only(top: 2, right: 6),
+                              child: Text(
+                                msg.online
+                                    ? (msg.provider == 'mock'
+                                        ? isAr
+                                            ? 'ذكاء اصطناعي تجريبي'
+                                            : 'Mock AI'
+                                        : isAr
+                                            ? 'المساعد الذكي'
+                                            : 'AI Assistant')
+                                    : isAr
+                                        ? 'محلي'
+                                        : 'Local',
+                                style: const TextStyle(
+                                  fontSize: 10,
+                                  color: AppColors.textSecondary,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                          Expanded(
+                            child: Text(
+                              msg.text,
+                              style: TextStyle(
+                                fontSize: 14,
+                                height: 1.45,
+                                color: msg.isUser ? Colors.white : AppColors.textPrimary,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                if (_isSending)
+                  Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: Container(
+                      margin: const EdgeInsets.only(bottom: 12),
+                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
+                      decoration: BoxDecoration(
+                        color: AppColors.cardSurface,
+                        borderRadius: BorderRadiusDirectional.only(
+                          topStart: const Radius.circular(18),
+                          topEnd: const Radius.circular(18),
+                          bottomEnd: const Radius.circular(18),
+                        ),
+                        border: Border.all(color: AppColors.cardBorder),
+                      ),
+                      child: SizedBox(
+                        width: 20,
+                        height: 20,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          valueColor: AlwaysStoppedAnimation(AppColors.primaryDark),
                         ),
                       ),
                     ),
@@ -287,12 +710,14 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                     runSpacing: 8,
                     children: suggested.map((q) {
                       return InkWell(
-                        onTap: () => _sendMessage(q),
+                        onTap: _isSending ? null : () => _sendMessage(q),
                         borderRadius: BorderRadius.circular(20),
                         child: Container(
                           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
                           decoration: BoxDecoration(
-                            color: AppColors.cardSurface,
+                            color: _isSending
+                                ? AppColors.cardSurface.withValues(alpha: 0.5)
+                                : AppColors.cardSurface,
                             borderRadius: BorderRadius.circular(20),
                             border: Border.all(color: AppColors.cardBorder),
                           ),
@@ -315,10 +740,12 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                         child: TextField(
                           controller: _controller,
                           textInputAction: TextInputAction.send,
-                          onSubmitted: _sendMessage,
+                          onSubmitted: _isSending ? null : _sendMessage,
+                          enabled: !_isSending,
                           decoration: InputDecoration(
                             hintText: isAr ? 'اسأل عن هذا التشخيص...' : 'Ask about this diagnosis...',
                             isDense: true,
+                            enabled: !_isSending,
                           ),
                         ),
                       ),
@@ -327,14 +754,25 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                         height: 48,
                         width: 48,
                         child: FilledButton(
-                          onPressed: () => _sendMessage(_controller.text),
+                          onPressed: _isSending
+                              ? null
+                              : () => _sendMessage(_controller.text),
                           style: FilledButton.styleFrom(
                             padding: EdgeInsets.zero,
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(14),
                             ),
                           ),
-                          child: const Icon(Icons.send_rounded, size: 20),
+                          child: _isSending
+                              ? SizedBox(
+                                  width: 20,
+                                  height: 20,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    valueColor: AlwaysStoppedAnimation(Colors.white),
+                                  ),
+                                )
+                              : const Icon(Icons.send_rounded, size: 20),
                         ),
                       ),
                     ],

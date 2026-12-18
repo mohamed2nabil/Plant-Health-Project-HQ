@@ -3,6 +3,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'services/auth_service.dart';
+import 'services/api_client.dart';
 import 'services/language_service.dart';
 import 'services/scan_sync_service.dart';
 import 'services/theme_service.dart';
@@ -19,6 +20,7 @@ Future<void> main() async {
         ChangeNotifierProvider(create: (_) => LanguageService(preferences)),
         ChangeNotifierProvider(create: (_) => ThemeService(preferences)),
         ChangeNotifierProvider(create: (_) => AuthService(preferences)),
+        Provider<ApiClient>(create: (_) => ApiClient()),
         Provider<ScanSyncService>(
           create: (context) =>
               ScanSyncService(auth: context.read<AuthService>()),

@@ -599,6 +599,8 @@ class _DiseaseResultView extends StatelessWidget {
                     cropName: diseaseInfo.crop,
                     diseaseName: diseaseInfo.displayName,
                     diseaseInfo: diseaseInfo,
+                    confidence: topPrediction.confidence,
+                    topPredictions: predictions,
                   ),
                 ),
               );

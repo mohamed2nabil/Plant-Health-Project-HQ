@@ -688,5 +688,293 @@ void main() {
         ),
       );
     });
+
+    test('assistantChat posts message with bearer auth and diagnosis context', () async {
+      late http.Request captured;
+      final client = ApiClient(
+        baseUrl: 'https://api.example.test',
+        httpClient: MockClient((request) async {
+          captured = request;
+          return http.Response(
+            jsonEncode({
+              'success': true,
+              'data': {
+                'reply': 'Early blight is a fungal disease of tomato.',
+                'language': 'en',
+                'provider': 'mock',
+                'session_id': 'aaaa-1111',
+                'suggested_questions': ['What causes it?'],
+              },
+            }),
+            200,
+            headers: {'content-type': 'application/json'},
+          );
+        }),
+      );
+      addTearDown(client.close);
+
+      final data = await client.assistantChat(
+        accessToken: 'user-jwt',
+        message: 'How do I treat early blight?',
+        language: 'en',
+        context: {
+          'crop': 'Tomato',
+          'disease': 'Early Blight',
+          'disease_id': 'tomato_early_blight',
+          'confidence': 0.84,
+          'top_predictions': [
+            {'disease': 'Early Blight', 'confidence': 0.84},
+          ],
+        },
+        sessionId: 'aaaa-1111',
+      );
+
+      expect(captured.method, 'POST');
+      expect(
+        captured.url.toString(),
+        'https://api.example.test/api/v1/assistant/chat',
+      );
+      expect(captured.headers['Authorization'], 'Bearer user-jwt');
+      expect(captured.headers['Content-Type'], 'application/json');
+      final body = jsonDecode(captured.body) as Map<String, dynamic>;
+      expect(body['message'], 'How do I treat early blight?');
+      expect(body['language'], 'en');
+      expect(body['session_id'], 'aaaa-1111');
+      expect(body['context'], {
+        'crop': 'Tomato',
+        'disease': 'Early Blight',
+        'disease_id': 'tomato_early_blight',
+        'confidence': 0.84,
+        'top_predictions': [
+          {'disease': 'Early Blight', 'confidence': 0.84},
+        ],
+      });
+      expect(body.containsKey('conversation_history'), isFalse);
+      expect(data['reply'], 'Early blight is a fungal disease of tomato.');
+      expect(data['session_id'], 'aaaa-1111');
+    });
+
+    test('assistantChat omits session_id and language when not provided', () async {
+      late http.Request captured;
+      final client = ApiClient(
+        baseUrl: 'https://api.example.test',
+        httpClient: MockClient((request) async {
+          captured = request;
+          return http.Response(
+            jsonEncode({
+              'success': true,
+              'data': {
+                'reply': 'Local guidance available.',
+                'language': 'en',
+                'provider': 'mock',
+              },
+            }),
+            200,
+            headers: {'content-type': 'application/json'},
+          );
+        }),
+      );
+      addTearDown(client.close);
+
+      await client.assistantChat(
+        accessToken: 'user-jwt',
+        message: 'What causes it?',
+      );
+
+      final body = jsonDecode(captured.body) as Map<String, dynamic>;
+      expect(body.containsKey('session_id'), isFalse);
+      expect(body.containsKey('language'), isFalse);
+      expect(body.containsKey('context'), isFalse);
+    });
+
+    test('assistantChat sends no image paths or bytes', () async {
+      late http.Request captured;
+      final client = ApiClient(
+        baseUrl: 'https://api.example.test',
+        httpClient: MockClient((request) async {
+          captured = request;
+          return http.Response(
+            jsonEncode({
+              'success': true,
+              'data': {'reply': 'Reply', 'language': 'en', 'provider': 'mock'},
+            }),
+            200,
+            headers: {'content-type': 'application/json'},
+          );
+        }),
+      );
+      addTearDown(client.close);
+
+      await client.assistantChat(
+        accessToken: 'user-jwt',
+        message: 'Tell me about this.',
+        context: {
+          'crop': 'Tomato',
+          'disease': 'Early Blight',
+          'disease_id': 'tomato_early_blight',
+        },
+      );
+
+      final body = jsonDecode(captured.body) as Map<String, dynamic>;
+      final context = body['context'] as Map<String, dynamic>;
+      expect(context.containsKey('image_path'), isFalse);
+      expect(context.containsKey('image_bytes'), isFalse);
+      expect(context.containsKey('imageBytesBase64'), isFalse);
+    });
+
+    test('assistantChat maps CHAT_SESSION_NOT_FOUND error', () async {
+      final client = ApiClient(
+        baseUrl: 'https://api.example.test',
+        httpClient: MockClient((request) async {
+          return http.Response(
+            jsonEncode({
+              'success': false,
+              'error': {
+                'code': 'CHAT_SESSION_NOT_FOUND',
+                'message': 'Session not found',
+              },
+            }),
+            404,
+            headers: {'content-type': 'application/json'},
+          );
+        }),
+      );
+      addTearDown(client.close);
+
+      await expectLater(
+        client.assistantChat(
+          accessToken: 'user-jwt',
+          message: 'Hello',
+          sessionId: 'dead-session',
+        ),
+        throwsA(
+          isA<ApiException>()
+              .having((error) => error.code, 'code', 'CHAT_SESSION_NOT_FOUND')
+              .having((error) => error.statusCode, 'status', 404),
+        ),
+      );
+    });
+
+    test('assistantChat maps REGISTERED_ACCOUNT_REQUIRED for guests', () async {
+      final client = ApiClient(
+        baseUrl: 'https://api.example.test',
+        httpClient: MockClient((request) async {
+          return http.Response(
+            jsonEncode({
+              'success': false,
+              'error': {
+                'code': 'REGISTERED_ACCOUNT_REQUIRED',
+                'message': 'A registered account is required.',
+              },
+            }),
+            403,
+            headers: {'content-type': 'application/json'},
+          );
+        }),
+      );
+      addTearDown(client.close);
+
+      await expectLater(
+        client.assistantChat(
+          accessToken: 'guest-token',
+          message: 'Hello',
+        ),
+        throwsA(
+          isA<ApiException>()
+              .having(
+                (error) => error.code,
+                'code',
+                'REGISTERED_ACCOUNT_REQUIRED',
+              )
+              .having((error) => error.statusCode, 'status', 403),
+        ),
+      );
+    });
+
+    test('assistantChat maps network timeout without retry', () async {
+      final pending = Completer<http.Response>();
+      final slowClient = ApiClient(
+        baseUrl: 'https://api.example.test',
+        timeout: const Duration(milliseconds: 10),
+        httpClient: MockClient((request) => pending.future),
+      );
+      addTearDown(slowClient.close);
+
+      await expectLater(
+        slowClient.assistantChat(
+          accessToken: 'user-jwt',
+          message: 'Hello',
+        ),
+        throwsA(
+          isA<ApiException>().having(
+            (error) => error.code,
+            'code',
+            'NETWORK_TIMEOUT',
+          ),
+        ),
+      );
+    });
+
+    test('assistantChat maps provider unavailable', () async {
+      final client = ApiClient(
+        baseUrl: 'https://api.example.test',
+        httpClient: MockClient((request) async {
+          return http.Response(
+            jsonEncode({
+              'success': false,
+              'error': {
+                'code': 'AI_PROVIDER_UNAVAILABLE',
+                'message': 'Provider temporarily unavailable',
+              },
+            }),
+            502,
+            headers: {'content-type': 'application/json'},
+          );
+        }),
+      );
+      addTearDown(client.close);
+
+      await expectLater(
+        client.assistantChat(accessToken: 'user-jwt', message: 'Hello'),
+        throwsA(
+          isA<ApiException>()
+              .having((error) => error.code, 'code', 'AI_PROVIDER_UNAVAILABLE')
+              .having((error) => error.statusCode, 'status', 502),
+        ),
+      );
+    });
+
+    test('assistantChat maps history limit reached', () async {
+      final client = ApiClient(
+        baseUrl: 'https://api.example.test',
+        httpClient: MockClient((request) async {
+          return http.Response(
+            jsonEncode({
+              'success': false,
+              'error': {
+                'code': 'CHAT_HISTORY_LIMIT_REACHED',
+                'message': 'Session message limit reached',
+              },
+            }),
+            409,
+            headers: {'content-type': 'application/json'},
+          );
+        }),
+      );
+      addTearDown(client.close);
+
+      await expectLater(
+        client.assistantChat(accessToken: 'user-jwt', message: 'Hello'),
+        throwsA(
+          isA<ApiException>()
+              .having(
+                (error) => error.code,
+                'code',
+                'CHAT_HISTORY_LIMIT_REACHED',
+              )
+              .having((error) => error.statusCode, 'status', 409),
+        ),
+      );
+    });
   });
 }

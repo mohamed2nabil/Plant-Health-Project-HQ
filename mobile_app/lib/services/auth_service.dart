@@ -896,6 +896,22 @@ class AuthService extends ChangeNotifier {
         return isAr
             ? 'عنوان الخادم غير مهيأ.'
             : 'The server address is not configured.';
+      case 'AI_PROVIDER_UNAVAILABLE':
+        return isAr
+            ? 'المساعد الذكي غير متاح مؤقتًا. يرجى المحاولة لاحقًا.'
+            : 'The AI assistant is temporarily unavailable. Please try again later.';
+      case 'AI_PROVIDER_TIMEOUT':
+        return isAr
+            ? 'استغرق المساعد الذكي وقتًا طويلاً للاستجابة. يرجى المحاولة لاحقًا.'
+            : 'The AI assistant took too long to respond. Please try again later.';
+      case 'AI_PROVIDER_RATE_LIMITED':
+        return isAr
+            ? 'المساعد الذكي مشغول حاليًا. يرجى الانتظار قليلاً ثم إعادة المحاولة.'
+            : 'The AI assistant is busy right now. Please try again in a moment.';
+      case 'AI_PROVIDER_MALFORMED_RESPONSE':
+        return isAr
+            ? 'عاد المساعد الذكي بردود غير متوقعة. يرجى المحاولة لاحقًا.'
+            : 'The AI assistant returned an unexpected response. Please try again later.';
       default:
         return isAr
             ? 'تعذر إكمال الطلب. يرجى المحاولة مرة أخرى.'

@@ -177,6 +177,32 @@ class ApiClient {
     );
   }
 
+  /// Sends a chat message to the AI assistant backend.
+  ///
+  /// [sessionId] is optional: when omitted the backend creates a new session.
+  /// [context] carries the optional on-device diagnosis context (crop, disease,
+  /// confidence, top predictions). Local image paths and bytes are never sent.
+  Future<Map<String, dynamic>> assistantChat({
+    required String accessToken,
+    required String message,
+    String? language,
+    Map<String, dynamic>? context,
+    String? sessionId,
+    Duration? timeout,
+  }) {
+    final body = <String, dynamic>{'message': message};
+    if (language != null && language.isNotEmpty) body['language'] = language;
+    if (context != null) body['context'] = context;
+    if (sessionId != null && sessionId.isNotEmpty) body['session_id'] = sessionId;
+    return _send(
+      method: 'POST',
+      path: '/assistant/chat',
+      accessToken: accessToken,
+      body: body,
+      timeout: timeout,
+    );
+  }
+
   Future<Map<String, dynamic>> _post(
     String path, {
     Map<String, dynamic>? body,
