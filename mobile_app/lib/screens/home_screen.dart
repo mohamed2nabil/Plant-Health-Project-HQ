@@ -4,8 +4,8 @@ import 'package:provider/provider.dart';
 
 import '../models/scan_record.dart';
 import '../services/auth_service.dart';
-import '../services/database_service.dart';
 import '../services/language_service.dart';
+import '../services/scan_sync_service.dart';
 import '../utils/theme.dart';
 import 'browse_diseases_screen.dart';
 import 'camera_screen.dart';
@@ -530,12 +530,26 @@ class _RecentScansList extends StatelessWidget {
   final bool isAr;
   final VoidCallback onTapViewAll;
 
+  ScanSyncService _resolveSyncService(BuildContext context, AuthService auth) {
+    try {
+      return context.read<ScanSyncService>();
+    } on ProviderNotFoundException {
+      return ScanSyncService.forAuth(auth);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    return FutureBuilder<List<ScanRecord>>(
-      future: DatabaseService().getAllScans(),
+    final auth = context.watch<AuthService>();
+    final sync = _resolveSyncService(context, auth);
+    final scope = ScanHistoryScopeSnapshot.capture(auth);
+    return FutureBuilder<ScopedScansLoad>(
+      key: ValueKey(scope.key),
+      future: sync.loadScopedHistory(),
       builder: (context, snapshot) {
-        final scans = (snapshot.data ?? []).take(2).toList();
+        final scans = (snapshot.data?.scans ?? const <ScanRecord>[])
+            .take(2)
+            .toList();
 
         if (scans.isEmpty) {
           return Container(

@@ -13,11 +13,12 @@ const _baseUrl = 'https://api.example.test';
 const _futureExpiry = '2099-01-01T00:00:00Z';
 
 Map<String, dynamic> _userJson({
+  int id = 1,
   String fullName = 'Amina Farmer',
   String email = 'amina@example.com',
   String farmingType = 'mixed_crops',
 }) => {
-  'id': 1,
+  'id': id,
   'principal_type': 'user',
   'full_name': fullName,
   'email': email,
@@ -1343,6 +1344,205 @@ void main() {
       expect(storage.values, isEmpty);
       expect(prefs.getBool('auth_guest_mode'), isFalse);
       expect(prefs.getString('selected_language'), 'ar');
+    },
+  );
+
+  test('login binds verified server user id to registered session tokens', () async {
+    final prefs = await _makePrefs();
+    final secure = _mockSecure();
+    final auth = _makeService(prefs, (request) async {
+      if (request.url.path == '/api/v1/auth/login') {
+        return _successResponse(
+          _authData(
+            token: 'user-17-token',
+            user: _userJson(id: 17, email: 'user17@example.com'),
+          ),
+        );
+      }
+      fail('Unexpected request: ${request.method} ${request.url}');
+    });
+    addTearDown(auth.dispose);
+    await auth.ready;
+
+    expect(auth.currentUserId, isNull);
+    expect(await auth.beginRegisteredUserSession(), isNull);
+
+    final error = await auth.login(
+      email: 'user17@example.com',
+      password: 'StrongPass123!',
+      isAr: false,
+    );
+
+    expect(error, isNull);
+    expect(auth.isLoggedIn, isTrue);
+    expect(auth.currentUserId, 17);
+    expect(auth.currentUser?.id, 17);
+    final storedProfile =
+        jsonDecode(secure['auth_user_profile']!) as Map<String, dynamic>;
+    expect(storedProfile['id'], 17);
+
+    final session = await auth.beginRegisteredUserSession();
+    expect(session, isNotNull);
+    expect(session!.token, 'user-17-token');
+    expect(session.userId, 17);
+    expect(session.epoch, auth.sessionEpoch);
+    expect(
+      auth.isUserSessionCurrent(epoch: session.epoch, userId: 17),
+      isTrue,
+    );
+    expect(
+      auth.isUserSessionCurrent(epoch: session.epoch, userId: 18),
+      isFalse,
+    );
+
+    await auth.logout();
+    expect(auth.currentUserId, isNull);
+    expect(await auth.beginRegisteredUserSession(), isNull);
+    expect(
+      auth.isUserSessionCurrent(epoch: session.epoch, userId: 17),
+      isFalse,
+    );
+    expect(secure, isEmpty);
+  });
+
+  test(
+    'cached account without server user id stays blocked until /auth/me verifies it',
+    () async {
+      final prefs = await _makePrefs();
+      final secure = _mockSecure({
+        'auth_user_access_token': 'stored-token',
+        'auth_user_expires_at': _futureExpiry,
+        'auth_user_profile': jsonEncode({
+          'id': 0,
+          'name': 'Cached Farmer',
+          'email': 'cached@example.com',
+          'farmType': 'Mixed Crops',
+        }),
+      });
+      final validationPending = Completer<http.Response>();
+      var requests = 0;
+      final auth = _makeService(prefs, (request) async {
+        requests++;
+        if (request.url.path == '/api/v1/auth/me') {
+          return validationPending.future;
+        }
+        fail('Unexpected request: ${request.method} ${request.url}');
+      });
+      addTearDown(auth.dispose);
+      await auth.ready;
+      await _waitFor(() => requests == 1);
+      expect(requests, 1);
+      expect(auth.isLoggedIn, isTrue);
+      expect(auth.currentUserId, isNull);
+      expect(await auth.beginRegisteredUserSession(), isNull);
+      expect(
+        auth.isUserSessionCurrent(epoch: auth.sessionEpoch, userId: 1),
+        isFalse,
+      );
+
+      validationPending.complete(
+        _successResponse(
+          _userJson(
+            id: 9,
+            fullName: 'Verified Farmer',
+            email: 'cached@example.com',
+          ),
+        ),
+      );
+      await auth.validateSession();
+
+      expect(auth.currentUserId, 9);
+      expect(auth.currentUser?.id, 9);
+      final storedProfile =
+          jsonDecode(secure['auth_user_profile']!) as Map<String, dynamic>;
+      expect(storedProfile['id'], 9);
+      final session = await auth.beginRegisteredUserSession();
+      expect(session, isNotNull);
+      expect(session!.userId, 9);
+      expect(session.token, 'stored-token');
+    },
+  );
+
+  test('guest sessions cannot obtain a registered session snapshot', () async {
+    final prefs = await _makePrefs();
+    final secure = _mockSecure();
+    final auth = _makeService(prefs, (request) async {
+      if (request.url.path == '/api/v1/auth/guest') {
+        return _successResponse(_guestData(), statusCode: 201);
+      }
+      fail('Unexpected request: ${request.method} ${request.url}');
+    });
+    addTearDown(auth.dispose);
+    await auth.ready;
+
+    await auth.continueAsGuest();
+    expect(auth.isGuest, isTrue);
+    expect(auth.currentUserId, isNull);
+    expect(await auth.beginRegisteredUserSession(), isNull);
+    expect(
+      auth.isUserSessionCurrent(epoch: auth.sessionEpoch, userId: 1),
+      isFalse,
+    );
+    await _waitFor(
+      () => secure['auth_guest_access_token'] == 'guest-token',
+    );
+  });
+
+  test(
+    'handleUserSessionApiFailure expires only the current session for auth errors',
+    () async {
+      final prefs = await _makePrefs();
+      final secure = _mockSecure();
+      final auth = _makeService(prefs, (request) async {
+        if (request.url.path == '/api/v1/auth/login') {
+          return _successResponse(
+            _authData(user: _userJson(id: 5, email: 'user5@example.com')),
+          );
+        }
+        fail('Unexpected request: ${request.method} ${request.url}');
+      });
+      addTearDown(auth.dispose);
+      await auth.ready;
+      expect(
+        await auth.login(
+          email: 'user5@example.com',
+          password: 'StrongPass123!',
+          isAr: false,
+        ),
+        isNull,
+      );
+      final session = await auth.beginRegisteredUserSession();
+      expect(session, isNotNull);
+
+      await auth.handleUserSessionApiFailure(
+        session!.epoch,
+        const ApiException('SERVICE_UNAVAILABLE', 'offline', statusCode: 503),
+      );
+      expect(auth.isLoggedIn, isTrue);
+      expect(auth.currentUserId, 5);
+      expect(auth.sessionNotice, isNull);
+      expect(secure['auth_user_access_token'], 'user-token');
+
+      await auth.handleUserSessionApiFailure(
+        session.epoch - 1,
+        const ApiException('TOKEN_EXPIRED', 'expired', statusCode: 401),
+      );
+      expect(auth.isLoggedIn, isTrue);
+      expect(auth.currentUserId, 5);
+
+      await auth.handleUserSessionApiFailure(
+        session.epoch,
+        const ApiException('TOKEN_EXPIRED', 'expired', statusCode: 401),
+      );
+      expect(auth.isLoggedIn, isFalse);
+      expect(auth.currentUserId, isNull);
+      expect(auth.sessionNotice, 'TOKEN_EXPIRED');
+      expect(secure, isEmpty);
+      expect(await auth.beginRegisteredUserSession(), isNull);
+      expect(
+        auth.isUserSessionCurrent(epoch: session.epoch, userId: 5),
+        isFalse,
+      );
     },
   );
 }

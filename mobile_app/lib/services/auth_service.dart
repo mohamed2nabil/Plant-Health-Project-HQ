@@ -9,22 +9,26 @@ import 'api_client.dart';
 
 class UserAccount {
   const UserAccount({
+    this.id,
     required this.name,
     required this.email,
     this.farmType = 'Mixed Crops',
   });
 
+  final int? id;
   final String name;
   final String email;
   final String farmType;
 
   Map<String, dynamic> toJson() => {
+    'id': id,
     'name': name,
     'email': email,
     'farmType': farmType,
   };
 
   factory UserAccount.fromJson(Map<String, dynamic> json) => UserAccount(
+    id: _parseUserId(json['id']),
     name: (json['name'] as String?) ?? 'Farmer',
     email: (json['email'] as String?) ?? '',
     farmType: (json['farmType'] as String?) ?? 'Mixed Crops',
@@ -34,10 +38,17 @@ class UserAccount {
     final fullName = (json['full_name'] as String?)?.trim();
     final email = (json['email'] as String?)?.trim();
     return UserAccount(
+      id: _parseUserId(json['id']),
       name: (fullName == null || fullName.isEmpty) ? 'Farmer' : fullName,
       email: email ?? '',
       farmType: _farmingTypeDisplayName(json['farming_type'] as String?),
     );
+  }
+
+  static int? _parseUserId(Object? raw) {
+    if (raw is! num || !raw.isFinite) return null;
+    final value = raw.toInt();
+    return value > 0 && value == raw ? value : null;
   }
 
   static String _farmingTypeDisplayName(String? code) {
@@ -53,6 +64,18 @@ class UserAccount {
         return 'Mixed Crops';
     }
   }
+}
+
+class RegisteredUserSession {
+  const RegisteredUserSession({
+    required this.token,
+    required this.userId,
+    required this.epoch,
+  });
+
+  final String token;
+  final int userId;
+  final int epoch;
 }
 
 class AuthService extends ChangeNotifier {
@@ -106,9 +129,55 @@ class AuthService extends ChangeNotifier {
   Future<void> _storageQueue = Future<void>.value();
 
   UserAccount? get currentUser => _currentUser;
+  int? get currentUserId => _currentUser?.id;
+  int get sessionEpoch => _sessionEpoch;
   bool get isLoggedIn => _currentUser != null;
   bool get isGuest => _isGuest;
   bool get canAccessApp => isLoggedIn || _isGuest;
+
+  /// Returns a token-bound snapshot only for a registered user whose server
+  /// user ID is already cached. Guest and logged-out sessions return null.
+  Future<RegisteredUserSession?> beginRegisteredUserSession() async {
+    if (_disposed || _currentUser == null || _isGuest) return null;
+    final userId = _currentUser?.id;
+    if (userId == null) return null;
+    final epoch = _sessionEpoch;
+    final token = await _synchronized<String?>(() async {
+      if (_disposed ||
+          epoch != _sessionEpoch ||
+          _isGuest ||
+          _currentUser?.id != userId) {
+        return null;
+      }
+      return _readSecure(_userTokenKey);
+    });
+    if (_disposed ||
+        epoch != _sessionEpoch ||
+        _isGuest ||
+        _currentUser?.id != userId ||
+        token == null ||
+        token.isEmpty) {
+      return null;
+    }
+    return RegisteredUserSession(token: token, userId: userId, epoch: epoch);
+  }
+
+  bool isUserSessionCurrent({required int epoch, required int userId}) {
+    return !_disposed &&
+        epoch == _sessionEpoch &&
+        !_isGuest &&
+        _currentUser?.id == userId;
+  }
+
+  Future<void> handleUserSessionApiFailure(
+    int epoch,
+    ApiException error,
+  ) async {
+    if (_disposed || epoch != _sessionEpoch) return;
+    if (_isUserSessionAuthFailure(error)) {
+      await _expireUserSession(epoch, error.code);
+    }
+  }
 
   /// Error code explaining why a stored session ended, if any.
   String? get sessionNotice => _sessionNotice;
@@ -795,6 +864,14 @@ class AuthService extends ChangeNotifier {
         return isAr
             ? 'هذه الميزة تتطلب حسابًا مسجلًا'
             : 'This feature requires a registered account.';
+      case 'SCAN_NOT_FOUND':
+        return isAr
+            ? 'لم يتم العثور على سجل الفحص.'
+            : 'The scan record was not found.';
+      case 'SYNC_UNRESOLVED':
+        return isAr
+            ? 'تعذر تأكيد حالة هذا الفحص على الخادم بعد. يرجى المحاولة لاحقًا.'
+            : 'This scan could not be confirmed on the server yet. Please try again later.';
       case 'RATE_LIMITED':
         return isAr
             ? 'محاولات كثيرة جدًا. يرجى الانتظار قليلًا ثم إعادة المحاولة.'

@@ -319,6 +319,215 @@ void main() {
       expect(data['farming_type'], 'vegetables');
     });
 
+    test('createScan posts only approved scan fields with bearer auth', () async {
+      late http.Request captured;
+      final client = ApiClient(
+        baseUrl: 'https://api.example.test',
+        httpClient: MockClient((request) async {
+          captured = request;
+          return http.Response(
+            jsonEncode({
+              'success': true,
+              'data': {
+                'id': 42,
+                'user_id': 1,
+                'crop_name': 'Tomato',
+                'disease_name': 'Tomato___Late_blight',
+                'confidence': 0.91,
+                'diagnosis_result': {
+                  'client_scan_id': 'client-123',
+                  'disease_id': 'tomato_late_blight',
+                },
+                'created_at': '2026-12-18T10:00:00Z',
+              },
+            }),
+            201,
+            headers: {'content-type': 'application/json'},
+          );
+        }),
+      );
+      addTearDown(client.close);
+
+      final data = await client.createScan(
+        'user-jwt',
+        cropName: 'Tomato',
+        diseaseName: 'Tomato___Late_blight',
+        confidence: 0.91,
+        diagnosisResult: {
+          'client_scan_id': 'client-123',
+          'disease_id': 'tomato_late_blight',
+        },
+      );
+
+      expect(captured.method, 'POST');
+      expect(captured.url.toString(), 'https://api.example.test/api/v1/scans');
+      expect(captured.headers['Authorization'], 'Bearer user-jwt');
+      expect(captured.headers['Content-Type'], 'application/json');
+      final body = jsonDecode(captured.body) as Map<String, dynamic>;
+      expect(body.keys.toSet(), {
+        'crop_name',
+        'disease_name',
+        'confidence',
+        'diagnosis_result',
+      });
+      expect(body['crop_name'], 'Tomato');
+      expect(body['disease_name'], 'Tomato___Late_blight');
+      expect(body['confidence'], 0.91);
+      expect(body['diagnosis_result'], {
+        'client_scan_id': 'client-123',
+        'disease_id': 'tomato_late_blight',
+      });
+      expect(body.containsKey('image_path'), isFalse);
+      expect(body.containsKey('image_bytes'), isFalse);
+      expect(body.containsKey('user_id'), isFalse);
+      expect(data['id'], 42);
+    });
+
+    test('listScans requests paginated history with bearer auth', () async {
+      late http.Request captured;
+      final client = ApiClient(
+        baseUrl: 'https://api.example.test',
+        httpClient: MockClient((request) async {
+          captured = request;
+          return http.Response(
+            jsonEncode({
+              'success': true,
+              'data': {
+                'items': [
+                  {
+                    'id': 42,
+                    'user_id': 1,
+                    'crop_name': 'Tomato',
+                    'disease_name': 'Tomato___Late_blight',
+                    'confidence': 0.91,
+                    'diagnosis_result': {'client_scan_id': 'client-123'},
+                    'created_at': '2026-12-18T10:00:00Z',
+                  },
+                ],
+                'total': 150,
+                'limit': 100,
+                'offset': 100,
+              },
+            }),
+            200,
+            headers: {'content-type': 'application/json'},
+          );
+        }),
+      );
+      addTearDown(client.close);
+
+      final data = await client.listScans(
+        'user-jwt',
+        limit: 100,
+        offset: 100,
+      );
+
+      expect(captured.method, 'GET');
+      expect(captured.url.path, '/api/v1/scans');
+      expect(captured.url.queryParameters, {
+        'limit': '100',
+        'offset': '100',
+      });
+      expect(captured.headers['Authorization'], 'Bearer user-jwt');
+      expect(captured.body, isEmpty);
+      expect(data['total'], 150);
+      expect(data['items'], hasLength(1));
+    });
+
+    test('deleteScan sends DELETE without a body and parses the result', () async {
+      late http.Request captured;
+      final client = ApiClient(
+        baseUrl: 'https://api.example.test',
+        httpClient: MockClient((request) async {
+          captured = request;
+          return http.Response(
+            jsonEncode({
+              'success': true,
+              'data': {'deleted': true, 'id': 42},
+            }),
+            200,
+            headers: {'content-type': 'application/json'},
+          );
+        }),
+      );
+      addTearDown(client.close);
+
+      final data = await client.deleteScan('user-jwt', 42);
+
+      expect(captured.method, 'DELETE');
+      expect(
+        captured.url.toString(),
+        'https://api.example.test/api/v1/scans/42',
+      );
+      expect(captured.headers['Authorization'], 'Bearer user-jwt');
+      expect(captured.headers.containsKey('Content-Type'), isFalse);
+      expect(captured.body, isEmpty);
+      expect(data['deleted'], isTrue);
+      expect(data['id'], 42);
+    });
+
+    test('maps scan error envelopes such as SCAN_NOT_FOUND and 422', () async {
+      final notFoundClient = ApiClient(
+        baseUrl: 'https://api.example.test',
+        httpClient: MockClient((request) async {
+          return http.Response(
+            jsonEncode({
+              'success': false,
+              'error': {'code': 'SCAN_NOT_FOUND', 'message': 'Not found'},
+            }),
+            404,
+            headers: {'content-type': 'application/json'},
+          );
+        }),
+      );
+      addTearDown(notFoundClient.close);
+
+      await expectLater(
+        notFoundClient.deleteScan('user-jwt', 999),
+        throwsA(
+          isA<ApiException>()
+              .having((error) => error.code, 'code', 'SCAN_NOT_FOUND')
+              .having((error) => error.statusCode, 'status', 404),
+        ),
+      );
+
+      final validationClient = ApiClient(
+        baseUrl: 'https://api.example.test',
+        httpClient: MockClient((request) async {
+          return http.Response(
+            jsonEncode({
+              'success': false,
+              'error': {
+                'code': 'VALIDATION_ERROR',
+                'message': 'Request validation failed.',
+                'details': [
+                  {'loc': 'body.crop_name', 'msg': 'Field required'},
+                ],
+              },
+            }),
+            422,
+            headers: {'content-type': 'application/json'},
+          );
+        }),
+      );
+      addTearDown(validationClient.close);
+
+      await expectLater(
+        validationClient.createScan(
+          'user-jwt',
+          cropName: '',
+          diseaseName: 'Tomato___Late_blight',
+          confidence: 0.9,
+        ),
+        throwsA(
+          isA<ApiException>()
+              .having((error) => error.code, 'code', 'VALIDATION_ERROR')
+              .having((error) => error.statusCode, 'status', 422)
+              .having((error) => error.details, 'details', hasLength(1)),
+        ),
+      );
+    });
+
     test('maps error envelopes with status and details', () async {
       final client = ApiClient(
         baseUrl: 'https://api.example.test',

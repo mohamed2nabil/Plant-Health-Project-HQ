@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:math' as math;
 import 'dart:typed_data';
@@ -10,11 +11,13 @@ import 'package:provider/provider.dart';
 
 import '../models/scan_record.dart';
 import '../services/app_localizations.dart';
+import '../services/auth_service.dart';
 import '../services/database_service.dart';
 import '../services/disease_info_service.dart';
 import '../services/image_storage_service.dart';
 import '../services/language_service.dart';
 import '../services/ml_service.dart';
+import '../services/scan_sync_service.dart';
 import '../utils/theme.dart';
 import 'result_screen.dart';
 
@@ -397,6 +400,12 @@ class _CameraScreenState extends State<CameraScreen>
     }
     final language = context.read<LanguageService>().language;
     final selectedCrop = _selectedCrop;
+    final auth = context.read<AuthService>();
+    final capturedEpoch = auth.sessionEpoch;
+    final capturedOwnerId = auth.isLoggedIn && !auth.isGuest
+        ? auth.currentUser?.id
+        : null;
+    final syncService = _scanSyncFor(context, auth);
 
     setState(() {
       _isProcessing = true;
@@ -414,6 +423,27 @@ class _CameraScreenState extends State<CameraScreen>
           topPrediction.label,
           language: language,
         );
+        final timestamp = DateTime.now();
+        final clientScanId = ScanRecord.generateClientScanId();
+        final ownerIsCurrent =
+            capturedOwnerId != null &&
+            auth.isUserSessionCurrent(
+              epoch: capturedEpoch,
+              userId: capturedOwnerId,
+            );
+        final ownerUserId = ownerIsCurrent ? capturedOwnerId : null;
+        final diagnosisResult = <String, dynamic>{
+          'client_scan_id': clientScanId,
+          if (diseaseInfo.id.isNotEmpty) 'disease_id': diseaseInfo.id,
+          'top_predictions': [
+            for (final prediction in predictions.take(3))
+              {
+                'disease': prediction.label,
+                'confidence': prediction.confidence,
+              },
+          ],
+          'local_created_at': timestamp.toIso8601String(),
+        };
 
         await DatabaseService().insertScan(
           ScanRecord(
@@ -422,12 +452,28 @@ class _CameraScreenState extends State<CameraScreen>
             diseaseName: topPrediction.label,
             diseaseId: diseaseInfo.id,
             confidence: topPrediction.confidence,
-            timestamp: DateTime.now(),
+            timestamp: timestamp,
             cropName: selectedCrop != null
                 ? selectedCrop.nameEn
                 : _cropFromPredictionLabel(topPrediction.label),
+            clientScanId: clientScanId,
+            syncStatus: ownerUserId == null
+                ? ScanSyncStatus.localOnly
+                : ScanSyncStatus.pending,
+            syncUserId: ownerUserId,
+            diagnosisResult: diagnosisResult,
           ),
         );
+        if (ownerUserId != null) {
+          unawaited(
+            syncService.syncCurrentUser().then<void>(
+              (_) {},
+              onError: (_) {
+                // Best-effort upload; the local scan remains saved.
+              },
+            ),
+          );
+        }
       }
 
       if (!mounted) {
@@ -490,6 +536,14 @@ class _CameraScreenState extends State<CameraScreen>
 
   String _cropFromPredictionLabel(String label) {
     return label.split('___').first.replaceAll('_', ' ').trim();
+  }
+
+  ScanSyncService _scanSyncFor(BuildContext context, AuthService auth) {
+    try {
+      return context.read<ScanSyncService>();
+    } on ProviderNotFoundException {
+      return ScanSyncService.forAuth(auth);
+    }
   }
 
   void _showError(String message) {

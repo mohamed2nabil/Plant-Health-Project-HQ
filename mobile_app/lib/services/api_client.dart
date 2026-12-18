@@ -134,6 +134,49 @@ class ApiClient {
     );
   }
 
+  Future<Map<String, dynamic>> createScan(
+    String accessToken, {
+    required String cropName,
+    required String diseaseName,
+    required double confidence,
+    Map<String, dynamic>? diagnosisResult,
+  }) {
+    return _send(
+      method: 'POST',
+      path: '/scans',
+      accessToken: accessToken,
+      body: {
+        'crop_name': cropName,
+        'disease_name': diseaseName,
+        'confidence': confidence,
+        'diagnosis_result': diagnosisResult ?? <String, dynamic>{},
+      },
+    );
+  }
+
+  Future<Map<String, dynamic>> listScans(
+    String accessToken, {
+    int limit = 100,
+    int offset = 0,
+  }) {
+    final query = Uri(
+      queryParameters: {'limit': '$limit', 'offset': '$offset'},
+    ).query;
+    return _send(
+      method: 'GET',
+      path: '/scans?$query',
+      accessToken: accessToken,
+    );
+  }
+
+  Future<Map<String, dynamic>> deleteScan(String accessToken, int scanId) {
+    return _send(
+      method: 'DELETE',
+      path: '/scans/$scanId',
+      accessToken: accessToken,
+    );
+  }
+
   Future<Map<String, dynamic>> _post(
     String path, {
     Map<String, dynamic>? body,
@@ -167,11 +210,12 @@ class ApiClient {
     final encodedBody = body == null ? null : jsonEncode(body);
     late http.Response response;
     try {
-      final request = method == 'GET'
-          ? _httpClient.get(uri, headers: headers)
-          : method == 'PUT'
-          ? _httpClient.put(uri, headers: headers, body: encodedBody)
-          : _httpClient.post(uri, headers: headers, body: encodedBody);
+      final request = switch (method) {
+        'GET' => _httpClient.get(uri, headers: headers),
+        'PUT' => _httpClient.put(uri, headers: headers, body: encodedBody),
+        'DELETE' => _httpClient.delete(uri, headers: headers),
+        _ => _httpClient.post(uri, headers: headers, body: encodedBody),
+      };
       response = await request.timeout(timeout ?? _timeout);
     } on TimeoutException {
       throw const ApiException('NETWORK_TIMEOUT', 'The request timed out.');
