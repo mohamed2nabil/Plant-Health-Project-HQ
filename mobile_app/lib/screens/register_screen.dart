@@ -20,7 +20,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final _passwordController = TextEditingController();
   final _confirmPasswordController = TextEditingController();
 
-  String _selectedFarmType = 'Mixed Crops';
+  String _selectedFarmType = 'mixed_crops';
   bool _obscurePassword = true;
   bool _isLoading = false;
 
@@ -34,31 +34,30 @@ class _RegisterScreenState extends State<RegisterScreen> {
   }
 
   Future<void> _submit() async {
-    if (!_formKey.currentState!.validate()) return;
+    if (_isLoading || !_formKey.currentState!.validate()) return;
 
     final isAr = context.read<LanguageService>().language.isArabic;
+    final auth = context.read<AuthService>();
     setState(() => _isLoading = true);
 
-    final error = await context.read<AuthService>().register(
-          name: _nameController.text,
-          email: _emailController.text,
-          password: _passwordController.text,
-          farmType: _selectedFarmType,
-          isAr: isAr,
-        );
+    final error = await auth.register(
+      name: _nameController.text,
+      email: _emailController.text,
+      password: _passwordController.text,
+      farmType: _selectedFarmType,
+      isAr: isAr,
+    );
 
     if (!mounted) return;
     setState(() => _isLoading = false);
 
     if (error != null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(error),
-          backgroundColor: AppColors.diseaseText,
-        ),
+        SnackBar(content: Text(error), backgroundColor: AppColors.diseaseText),
       );
       return;
     }
+    if (!auth.isLoggedIn) return;
 
     Navigator.of(context).pushAndRemoveUntil(
       MaterialPageRoute<void>(builder: (_) => const HomeScreen()),
@@ -71,10 +70,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
     final isAr = context.watch<LanguageService>().language.isArabic;
 
     final farmTypes = [
-      ('Mixed Crops', isAr ? 'محاصيل متنوعة' : 'Mixed Crops'),
-      ('Fruits', isAr ? 'فواكه وبساتين' : 'Fruits & Orchards'),
-      ('Vegetables', isAr ? 'خضروات' : 'Vegetables'),
-      ('Field Crops', isAr ? 'محاصيل حقلية' : 'Field Crops'),
+      ('mixed_crops', isAr ? 'محاصيل متنوعة' : 'Mixed Crops'),
+      ('fruits', isAr ? 'فواكه وبساتين' : 'Fruits & Orchards'),
+      ('vegetables', isAr ? 'خضروات' : 'Vegetables'),
+      ('field_crops', isAr ? 'محاصيل حقلية' : 'Field Crops'),
     ];
 
     return Scaffold(
@@ -94,9 +93,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(
-                  isAr
-                      ? 'انضم إلى منصة صحة النبات'
-                      : 'Join Plant Health',
+                  isAr ? 'انضم إلى منصة صحة النبات' : 'Join Plant Health',
                   style: const TextStyle(
                     fontSize: 24,
                     fontWeight: FontWeight.w800,
@@ -133,7 +130,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         ),
                         validator: (v) {
                           if (v == null || v.trim().length < 2) {
-                            return isAr ? 'أدخل الاسم الكامل' : 'Enter your full name';
+                            return isAr
+                                ? 'أدخل الاسم الكامل'
+                                : 'Enter your full name';
                           }
                           return null;
                         },
@@ -144,12 +143,20 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         keyboardType: TextInputType.emailAddress,
                         textInputAction: TextInputAction.next,
                         decoration: InputDecoration(
-                          labelText: isAr ? 'البريد الإلكتروني' : 'Email Address',
+                          labelText: isAr
+                              ? 'البريد الإلكتروني'
+                              : 'Email Address',
                           hintText: 'farmer@example.com',
                           prefixIcon: const Icon(Icons.email_outlined),
                         ),
                         validator: (v) {
-                          if (v == null || v.trim().isEmpty || !v.contains('@')) {
+                          final value = v?.trim() ?? '';
+                          if (value.isEmpty) {
+                            return isAr
+                                ? 'أدخل البريد الإلكتروني'
+                                : 'Enter your email';
+                          }
+                          if (!value.contains('@')) {
                             return isAr
                                 ? 'أدخل بريداً إلكترونياً صحيحاً'
                                 : 'Enter a valid email address';
@@ -161,7 +168,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       DropdownButtonFormField<String>(
                         initialValue: _selectedFarmType,
                         decoration: InputDecoration(
-                          labelText: isAr ? 'نوع الزراعة / المحاصيل' : 'Primary Crop Focus',
+                          labelText: isAr
+                              ? 'نوع الزراعة / المحاصيل'
+                              : 'Primary Crop Focus',
                           prefixIcon: const Icon(Icons.agriculture_outlined),
                         ),
                         items: farmTypes
@@ -173,7 +182,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             )
                             .toList(),
                         onChanged: (val) {
-                          if (val != null) setState(() => _selectedFarmType = val);
+                          if (val != null) {
+                            setState(() => _selectedFarmType = val);
+                          }
                         },
                       ),
                       const SizedBox(height: 16),
@@ -185,7 +196,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           labelText: isAr ? 'كلمة المرور' : 'Password',
                           prefixIcon: const Icon(Icons.lock_outline_rounded),
                           suffixIcon: IconButton(
-                            onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
+                            onPressed: () => setState(
+                              () => _obscurePassword = !_obscurePassword,
+                            ),
                             icon: Icon(
                               _obscurePassword
                                   ? Icons.visibility_outlined
@@ -194,10 +207,16 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           ),
                         ),
                         validator: (v) {
-                          if (v == null || v.length < 6) {
+                          final length = v?.length ?? 0;
+                          if (length < 8) {
                             return isAr
-                                ? 'كلمة المرور يجب أن تكون 6 أحرف على الأقل'
-                                : 'Password must be at least 6 characters';
+                                ? 'كلمة المرور يجب أن تكون 8 أحرف على الأقل'
+                                : 'Password must be at least 8 characters';
+                          }
+                          if (length > 128) {
+                            return isAr
+                                ? 'كلمة المرور يجب ألا تتجاوز 128 حرفًا'
+                                : 'Password must be 128 characters or fewer';
                           }
                           return null;
                         },
@@ -209,7 +228,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         textInputAction: TextInputAction.done,
                         onFieldSubmitted: (_) => _submit(),
                         decoration: InputDecoration(
-                          labelText: isAr ? 'تأكيد كلمة المرور' : 'Confirm Password',
+                          labelText: isAr
+                              ? 'تأكيد كلمة المرور'
+                              : 'Confirm Password',
                           prefixIcon: const Icon(Icons.lock_reset_outlined),
                         ),
                         validator: (v) {

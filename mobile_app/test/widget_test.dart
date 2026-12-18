@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:multi_crop_disease_detector/main.dart';
 import 'package:multi_crop_disease_detector/screens/browse_diseases_screen.dart';
 import 'package:multi_crop_disease_detector/screens/camera_screen.dart';
@@ -16,6 +17,7 @@ Future<SharedPreferences> pumpApp(
   Map<String, Object> preferences = const {},
 }) async {
   SharedPreferences.resetStatic();
+  FlutterSecureStorage.setMockInitialValues({});
   SharedPreferences.setMockInitialValues({
     'auth_guest_mode': true,
     ...preferences,

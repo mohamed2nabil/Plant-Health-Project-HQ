@@ -3,12 +3,14 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../models/scan_record.dart';
+import '../services/auth_service.dart';
 import '../services/database_service.dart';
 import '../services/language_service.dart';
 import '../utils/theme.dart';
 import 'browse_diseases_screen.dart';
 import 'camera_screen.dart';
 import 'history_screen.dart';
+import 'login_screen.dart';
 import 'settings_screen.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -21,6 +23,43 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   int _currentIndex = 0;
   bool _openingScanner = false;
+  AuthService? _authService;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final auth = context.read<AuthService>();
+    if (!identical(auth, _authService)) {
+      _authService?.removeListener(_handleAuthChanged);
+      _authService = auth;
+      auth.addListener(_handleAuthChanged);
+    }
+  }
+
+  void _handleAuthChanged() {
+    final auth = _authService;
+    if (!mounted || auth == null) return;
+    if (auth.sessionNotice == null || auth.canAccessApp) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final current = _authService;
+      if (current == null ||
+          current.sessionNotice == null ||
+          current.canAccessApp) {
+        return;
+      }
+      Navigator.of(context).pushAndRemoveUntil(
+        MaterialPageRoute<void>(builder: (_) => const LoginScreen()),
+        (_) => false,
+      );
+    });
+  }
+
+  @override
+  void dispose() {
+    _authService?.removeListener(_handleAuthChanged);
+    super.dispose();
+  }
 
   void _selectTab(int index) {
     if (index == _currentIndex) return;

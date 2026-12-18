@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:multi_crop_disease_detector/main.dart';
 import 'package:multi_crop_disease_detector/screens/settings_screen.dart';
 import 'package:multi_crop_disease_detector/services/auth_service.dart';
@@ -15,6 +16,7 @@ Future<SharedPreferences> _boot(WidgetTester tester, Size size) async {
   tester.view.devicePixelRatio = 1;
 
   SharedPreferences.resetStatic();
+  FlutterSecureStorage.setMockInitialValues({});
   SharedPreferences.setMockInitialValues({'auth_guest_mode': true});
   final preferences = await SharedPreferences.getInstance();
 

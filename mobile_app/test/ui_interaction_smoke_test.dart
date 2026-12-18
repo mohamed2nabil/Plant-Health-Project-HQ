@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:multi_crop_disease_detector/main.dart';
 import 'package:multi_crop_disease_detector/screens/browse_diseases_screen.dart';
 import 'package:multi_crop_disease_detector/screens/camera_screen.dart';
@@ -23,6 +24,7 @@ Future<void> _boot(
   tester.view.devicePixelRatio = 1;
 
   SharedPreferences.resetStatic();
+  FlutterSecureStorage.setMockInitialValues({});
   final initialValues = <String, Object>{'auth_guest_mode': true};
   if (language != null) {
     initialValues['selected_language'] = language;

@@ -22,9 +22,12 @@ class _SplashScreenState extends State<SplashScreen> {
   @override
   void initState() {
     super.initState();
-    _navigationTimer = Timer(const Duration(milliseconds: 1400), () {
+    _navigationTimer = Timer(const Duration(milliseconds: 1400), () async {
       if (!mounted) return;
-      final canAccess = context.read<AuthService>().canAccessApp;
+      final auth = context.read<AuthService>();
+      await auth.ready;
+      if (!mounted) return;
+      final canAccess = auth.canAccessApp;
       Navigator.of(context).pushReplacement(
         MaterialPageRoute<void>(
           builder: (_) => canAccess ? const HomeScreen() : const LoginScreen(),
