@@ -142,6 +142,32 @@ void main() {
       );
     }
   });
+
+  test('all model labels resolve to disease and treatment records', () {
+    final labels = _labels();
+    expect(labels, hasLength(38), reason: 'expected 38 model labels');
+
+    final diseaseIds =
+        diseases.map((d) => d['id'] as String).toSet();
+    final treatmentIds = treatments.map((t) => t['id'] as String).toSet();
+
+    final unresolvedDisease = <String>[];
+    final missingTreatment = <String>[];
+    for (final label in labels) {
+      final diseaseId =
+          DiseaseInfoService().resolveLabelIdForTesting(label);
+      if (!diseaseIds.contains(diseaseId)) {
+        unresolvedDisease.add('$label -> $diseaseId');
+      } else if (!treatmentIds.contains(diseaseId)) {
+        missingTreatment.add('$label -> $diseaseId');
+      }
+    }
+
+    expect(unresolvedDisease, isEmpty,
+        reason: 'labels without a disease record: $unresolvedDisease');
+    expect(missingTreatment, isEmpty,
+        reason: 'disease records without treatment: $missingTreatment');
+  });
 }
 
 List<Map<String, dynamic>> _readJsonList(String path) {

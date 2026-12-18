@@ -75,8 +75,8 @@ class _BrowseDiseasesScreenState extends State<BrowseDiseasesScreen> {
                 const SizedBox(height: 6),
                 Text(
                   isAr
-                      ? 'تصفح الأدلة الإرشادية بدون إنترنت للمحاصيل الأربعة المدعومة و١٩ حالة مرضية.'
-                      : 'Browse offline guides for the 4 supported crops and 19 model classes.',
+                      ? 'تصفح الأدلة الإرشادية بدون إنترنت للمحاصيل الـ١٤ المدعومة و٣٨ حالة مرضية.'
+                      : 'Browse offline guides for the 14 supported crops and 38 model classes.',
                   style: const TextStyle(
                     fontSize: 13.5,
                     color: AppColors.textSecondary,
@@ -177,8 +177,8 @@ class _BrowseDiseasesScreenState extends State<BrowseDiseasesScreen> {
                         Expanded(
                           child: Text(
                             isAr
-                                ? 'المحاصيل الأخرى (مثل القمح أو الزيتون أو الحمضيات) غير مدعومة في الإصدار الأول. فحص نباتات غير مدعومة قد يعطي نتائج غير دقيقة.'
-                                : 'Other crops (such as wheat, olive, or citrus) are not supported in Version 1. Scanning unsupported plants may produce inaccurate results.',
+                                ? 'المحاصيل الأخرى (مثل القمح أو الزيتون) غير مدعومة في الإصدار الأول. فحص نباتات غير مدعومة قد يعطي نتائج غير دقيقة.'
+                                : 'Other crops (such as wheat or olive) are not supported in Version 1. Scanning unsupported plants may produce inaccurate results.',
                             style: const TextStyle(
                               fontSize: 12.5,
                               color: AppColors.textSecondary,
@@ -296,6 +296,76 @@ class _CropsGrid extends StatelessWidget {
         sub: isAr ? '٣ أمراض · سليم' : '3 diseases · Healthy',
         icon: Icons.grass_outlined,
         tint: const Color(0xFF6B4E9B),
+      ),
+      (
+        filterKey: 'Apple',
+        name: isAr ? 'التفاح' : 'Apple',
+        sub: isAr ? '٣ أمراض · سليم' : '3 diseases · Healthy',
+        icon: Icons.apple_outlined,
+        tint: const Color(0xFF8E44AD),
+      ),
+      (
+        filterKey: 'Blueberry',
+        name: isAr ? 'التوت الأزرق' : 'Blueberry',
+        sub: isAr ? 'سليم' : 'Healthy',
+        icon: Icons.local_florist_outlined,
+        tint: const Color(0xFF4A235A),
+      ),
+      (
+        filterKey: 'Cherry',
+        name: isAr ? 'الكرز' : 'Cherry',
+        sub: isAr ? 'مرض واحد · سليم' : '1 disease · Healthy',
+        icon: Icons.local_florist_outlined,
+        tint: const Color(0xFFC62828),
+      ),
+      (
+        filterKey: 'Corn',
+        name: isAr ? 'الذرة' : 'Corn',
+        sub: isAr ? '٣ أمراض · سليم' : '3 diseases · Healthy',
+        icon: Icons.grain_outlined,
+        tint: const Color(0xFFF9A825),
+      ),
+      (
+        filterKey: 'Orange',
+        name: isAr ? 'البرتقال' : 'Orange',
+        sub: isAr ? 'مرض واحد' : '1 disease',
+        icon: Icons.local_florist_outlined,
+        tint: const Color(0xFFF57C00),
+      ),
+      (
+        filterKey: 'Peach',
+        name: isAr ? 'الخوخ' : 'Peach',
+        sub: isAr ? 'مرض واحد · سليم' : '1 disease · Healthy',
+        icon: Icons.local_florist_outlined,
+        tint: const Color(0xFFFB8C00),
+      ),
+      (
+        filterKey: 'Raspberry',
+        name: isAr ? 'التوت الأحمر' : 'Raspberry',
+        sub: isAr ? 'سليم' : 'Healthy',
+        icon: Icons.local_florist_outlined,
+        tint: const Color(0xFFAD1457),
+      ),
+      (
+        filterKey: 'Soybean',
+        name: isAr ? 'فول الصويا' : 'Soybean',
+        sub: isAr ? 'سليم' : 'Healthy',
+        icon: Icons.grain_outlined,
+        tint: const Color(0xFF33691E),
+      ),
+      (
+        filterKey: 'Squash',
+        name: isAr ? 'اليقطين' : 'Squash',
+        sub: isAr ? 'مرض واحد' : '1 disease',
+        icon: Icons.local_florist_outlined,
+        tint: const Color(0xFFF57F17),
+      ),
+      (
+        filterKey: 'Strawberry',
+        name: isAr ? 'الفراولة' : 'Strawberry',
+        sub: isAr ? 'مرض واحد · سليم' : '1 disease · Healthy',
+        icon: Icons.local_florist_outlined,
+        tint: const Color(0xFFD81B60),
       ),
     ];
 

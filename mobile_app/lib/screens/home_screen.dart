@@ -451,6 +451,66 @@ class _SupportedCropsGrid extends StatelessWidget {
         icon: Icons.grass_outlined,
         tint: const Color(0xFF6B4E9B),
       ),
+      (
+        name: isAr ? 'التفاح' : 'Apple',
+        sub: isAr ? '٤ حالات مدعومة' : '4 classes',
+        icon: Icons.apple_outlined,
+        tint: const Color(0xFF8E44AD),
+      ),
+      (
+        name: isAr ? 'التوت الأزرق' : 'Blueberry',
+        sub: isAr ? 'حالة واحدة مدعومة' : '1 class',
+        icon: Icons.local_florist_outlined,
+        tint: const Color(0xFF4A235A),
+      ),
+      (
+        name: isAr ? 'الكرز' : 'Cherry',
+        sub: isAr ? 'حالتان مدعومتان' : '2 classes',
+        icon: Icons.local_florist_outlined,
+        tint: const Color(0xFFC62828),
+      ),
+      (
+        name: isAr ? 'الذرة' : 'Corn',
+        sub: isAr ? '٤ حالات مدعومة' : '4 classes',
+        icon: Icons.grain_outlined,
+        tint: const Color(0xFFF9A825),
+      ),
+      (
+        name: isAr ? 'البرتقال' : 'Orange',
+        sub: isAr ? 'حالة واحدة مدعومة' : '1 class',
+        icon: Icons.local_florist_outlined,
+        tint: const Color(0xFFF57C00),
+      ),
+      (
+        name: isAr ? 'الخوخ' : 'Peach',
+        sub: isAr ? 'حالتان مدعومتان' : '2 classes',
+        icon: Icons.local_florist_outlined,
+        tint: const Color(0xFFFB8C00),
+      ),
+      (
+        name: isAr ? 'التوت الأحمر' : 'Raspberry',
+        sub: isAr ? 'حالة واحدة مدعومة' : '1 class',
+        icon: Icons.local_florist_outlined,
+        tint: const Color(0xFFAD1457),
+      ),
+      (
+        name: isAr ? 'فول الصويا' : 'Soybean',
+        sub: isAr ? 'حالة واحدة مدعومة' : '1 class',
+        icon: Icons.grain_outlined,
+        tint: const Color(0xFF33691E),
+      ),
+      (
+        name: isAr ? 'اليقطين' : 'Squash',
+        sub: isAr ? 'حالة واحدة مدعومة' : '1 class',
+        icon: Icons.local_florist_outlined,
+        tint: const Color(0xFFF57F17),
+      ),
+      (
+        name: isAr ? 'الفراولة' : 'Strawberry',
+        sub: isAr ? 'حالتان مدعومتان' : '2 classes',
+        icon: Icons.local_florist_outlined,
+        tint: const Color(0xFFD81B60),
+      ),
     ];
 
     return GridView.builder(
