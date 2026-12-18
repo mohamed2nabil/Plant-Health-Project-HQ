@@ -1,0 +1,31 @@
+,precision,recall,f1-score,support
+Apple___Apple_scab,0.583,0.538,0.56,13.0
+Apple___Cedar_apple_rust,0.857,0.545,0.667,11.0
+Apple___healthy,0.5,0.9,0.643,10.0
+Blueberry___healthy,0.44,0.5,0.468,22.0
+Cherry_(including_sour)___healthy,0.556,0.263,0.357,19.0
+Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot,0.286,0.5,0.364,4.0
+Corn_(maize)___Common_rust_,0.9,0.9,0.9,10.0
+Corn_(maize)___Northern_Leaf_Blight,0.636,0.583,0.609,12.0
+Grape___Black_rot,0.875,0.933,0.903,15.0
+Grape___healthy,1.0,0.625,0.769,8.0
+Peach___healthy,0.471,0.8,0.593,10.0
+"Pepper,_bell___Bacterial_spot",0.286,0.364,0.32,11.0
+"Pepper,_bell___healthy",0.4,0.533,0.457,15.0
+Potato___Late_blight,0.375,0.375,0.375,16.0
+Potato___healthy,0.118,0.2,0.148,10.0
+Raspberry___healthy,0.586,1.0,0.739,17.0
+Soybean___healthy,0.562,0.45,0.5,20.0
+Squash___Powdery_mildew,0.636,0.875,0.737,8.0
+Strawberry___healthy,0.967,0.967,0.967,30.0
+Tomato___Bacterial_spot,0.357,0.2,0.256,25.0
+Tomato___Early_blight,0.364,0.222,0.276,18.0
+Tomato___Late_blight,0.333,0.214,0.261,14.0
+Tomato___Leaf_Mold,0.208,0.385,0.27,13.0
+Tomato___Septoria_leaf_spot,0.556,0.625,0.588,24.0
+Tomato___Tomato_Yellow_Leaf_Curl_Virus,0.8,0.242,0.372,33.0
+Tomato___Tomato_mosaic_virus,0.438,0.5,0.467,14.0
+Tomato___healthy,0.743,0.684,0.712,38.0
+micro avg,0.546,0.541,0.543,440.0
+macro avg,0.549,0.553,0.529,440.0
+weighted avg,0.578,0.541,0.535,440.0

@@ -1,0 +1,10 @@
+{
+  "tflite_file": "/kaggle/working/plant_model_v3.tflite",
+  "input": "[1, 224, 224, 3] float32, pixels 0-255 (normalization inside the model)",
+  "output": "[1, 38] softmax in labels.txt order",
+  "plantdoc_test_accuracy": 0.541,
+  "plantvillage_test_accuracy_500imgs": 0.948,
+  "tflite_vs_keras_agreement": 0.873,
+  "ms_per_image_kaggle_cpu_mean": 19.1,
+  "calibration_temperature": 2.2
+}
