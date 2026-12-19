@@ -41,6 +41,9 @@ class PlantCropOption {
   String localizedName(bool isAr) => isAr ? nameAr : nameEn;
 }
 
+// Derived from the final 38-class model labels (assets/labels/labels.txt).
+// Every prefix here must exist in the label file and every label crop must
+// have exactly one selectable option.
 const List<PlantCropOption> kSupportedCrops = [
   // Fruits
   PlantCropOption(
@@ -51,10 +54,10 @@ const List<PlantCropOption> kSupportedCrops = [
     category: CropCategory.fruit,
   ),
   PlantCropOption(
-    prefix: 'Banana',
-    nameEn: 'Banana',
-    nameAr: 'موز',
-    icon: '🍌',
+    prefix: 'Blueberry',
+    nameEn: 'Blueberry',
+    nameAr: 'التوت الأزرق',
+    icon: '🫐',
     category: CropCategory.fruit,
   ),
   PlantCropOption(
@@ -72,17 +75,10 @@ const List<PlantCropOption> kSupportedCrops = [
     category: CropCategory.fruit,
   ),
   PlantCropOption(
-    prefix: 'Jackfruit',
-    nameEn: 'Jackfruit',
-    nameAr: 'جاك فروت',
-    icon: '🍈',
-    category: CropCategory.fruit,
-  ),
-  PlantCropOption(
-    prefix: 'Mango',
-    nameEn: 'Mango',
-    nameAr: 'مانجو',
-    icon: '🥭',
+    prefix: 'Orange',
+    nameEn: 'Orange',
+    nameAr: 'البرتقال',
+    icon: '🍊',
     category: CropCategory.fruit,
   ),
   PlantCropOption(
@@ -90,6 +86,13 @@ const List<PlantCropOption> kSupportedCrops = [
     nameEn: 'Peach',
     nameAr: 'خوخ',
     icon: '🍑',
+    category: CropCategory.fruit,
+  ),
+  PlantCropOption(
+    prefix: 'Raspberry',
+    nameEn: 'Raspberry',
+    nameAr: 'التوت الأحمر',
+    icon: '🍓',
     category: CropCategory.fruit,
   ),
   PlantCropOption(
@@ -102,10 +105,10 @@ const List<PlantCropOption> kSupportedCrops = [
 
   // Vegetables
   PlantCropOption(
-    prefix: 'Tomato',
-    nameEn: 'Tomato',
-    nameAr: 'طماطم',
-    icon: '🍅',
+    prefix: 'Pepper,_bell',
+    nameEn: 'Bell Pepper',
+    nameAr: 'فلفل رومي',
+    icon: '🫑',
     category: CropCategory.vegetable,
   ),
   PlantCropOption(
@@ -116,17 +119,17 @@ const List<PlantCropOption> kSupportedCrops = [
     category: CropCategory.vegetable,
   ),
   PlantCropOption(
-    prefix: 'Pepper,_bell',
-    nameEn: 'Bell Pepper',
-    nameAr: 'فلفل رومي',
-    icon: '🫑',
+    prefix: 'Squash',
+    nameEn: 'Squash',
+    nameAr: 'يقطين',
+    icon: '🥒',
     category: CropCategory.vegetable,
   ),
   PlantCropOption(
-    prefix: 'Pumpkin',
-    nameEn: 'Pumpkin',
-    nameAr: 'قرع عسلي',
-    icon: '🎃',
+    prefix: 'Tomato',
+    nameEn: 'Tomato',
+    nameAr: 'طماطم',
+    icon: '🍅',
     category: CropCategory.vegetable,
   ),
 
@@ -139,24 +142,10 @@ const List<PlantCropOption> kSupportedCrops = [
     category: CropCategory.crop,
   ),
   PlantCropOption(
-    prefix: 'Wheat',
-    nameEn: 'Wheat',
-    nameAr: 'قمح',
-    icon: '🌾',
-    category: CropCategory.crop,
-  ),
-  PlantCropOption(
-    prefix: 'Rice',
-    nameEn: 'Rice',
-    nameAr: 'أرز',
+    prefix: 'Soybean',
+    nameEn: 'Soybean',
+    nameAr: 'فول الصويا',
     icon: '🌱',
-    category: CropCategory.crop,
-  ),
-  PlantCropOption(
-    prefix: 'Sugarcane',
-    nameEn: 'Sugarcane',
-    nameAr: 'قصب السكر',
-    icon: '🎋',
     category: CropCategory.crop,
   ),
 ];
