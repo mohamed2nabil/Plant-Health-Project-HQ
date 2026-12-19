@@ -139,6 +139,7 @@ class ApiClient {
     required String cropName,
     required String diseaseName,
     required double confidence,
+    String? clientScanId,
     Map<String, dynamic>? diagnosisResult,
   }) {
     return _send(
@@ -149,6 +150,7 @@ class ApiClient {
         'crop_name': cropName,
         'disease_name': diseaseName,
         'confidence': confidence,
+        'client_scan_id': ?clientScanId,
         'diagnosis_result': diagnosisResult ?? <String, dynamic>{},
       },
     );
@@ -193,7 +195,9 @@ class ApiClient {
     final body = <String, dynamic>{'message': message};
     if (language != null && language.isNotEmpty) body['language'] = language;
     if (context != null) body['context'] = context;
-    if (sessionId != null && sessionId.isNotEmpty) body['session_id'] = sessionId;
+    if (sessionId != null && sessionId.isNotEmpty) {
+      body['session_id'] = sessionId;
+    }
     return _send(
       method: 'POST',
       path: '/assistant/chat',

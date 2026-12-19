@@ -56,7 +56,7 @@ def test_alembic_upgrade_and_downgrade_on_fresh_sqlite(tmp_path, monkeypatch):
             version = conn.execute(
                 text("SELECT version_num FROM alembic_version")
             ).scalar_one()
-            assert version == "0003_farming_types"
+            assert version == "0004_scan_client_scan_id"
             seeds = conn.execute(
                 text(
                     "SELECT code, name_en, name_ar, is_active FROM farming_types "
@@ -239,7 +239,7 @@ def test_0003_farming_types_non_destructive_with_custom_rows_and_users(
         with engine.connect() as conn:
             assert (
                 conn.execute(text("SELECT version_num FROM alembic_version")).scalar_one()
-                == "0003_farming_types"
+                == "0004_scan_client_scan_id"
             )
     finally:
         engine.dispose()

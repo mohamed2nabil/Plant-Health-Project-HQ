@@ -164,10 +164,14 @@ class ScanSyncService {
     required AuthService auth,
     ApiClient? apiClient,
     DatabaseService? database,
+    bool retryInterruptedUploads = const bool.fromEnvironment(
+      'SCAN_IDEMPOTENT_RETRIES',
+    ),
   }) : _auth = auth,
        _api = apiClient ?? ApiClient(),
        _ownsApi = apiClient == null,
-       _db = database ?? DatabaseService();
+       _db = database ?? DatabaseService(),
+       _retryInterruptedUploads = retryInterruptedUploads;
 
   static final Expando<ScanSyncService> _sharedInstances =
       Expando<ScanSyncService>('ScanSyncService');
@@ -192,6 +196,7 @@ class ScanSyncService {
   final ApiClient _api;
   final bool _ownsApi;
   final DatabaseService _db;
+  final bool _retryInterruptedUploads;
 
   final Map<int, Future<void>> _userLocks = {};
   final Map<String, Future<ScanSyncResult>> _activeSyncs = {};
@@ -287,7 +292,13 @@ class ScanSyncService {
     String? firstError;
     var sessionChanged = false;
 
-    final pending = await _db.getPendingScansForUser(session.userId);
+    final pending = [
+      ...await _db.getPendingScansForUser(session.userId),
+      if (_retryInterruptedUploads)
+        ...(await _db.getScansForScope(
+          syncUserId: session.userId,
+        )).where(_isUnresolvedUpload),
+    ];
     if (!_isCurrent(session)) {
       return const ScanSyncResult(sessionChanged: true);
     }
@@ -320,9 +331,8 @@ class ScanSyncService {
       }
 
       final attempts = scan.syncAttempts + 1;
-      // Record the attempt before the network call. If the session changes
-      // while the POST is in flight, the row stays failed under the original
-      // owner instead of looking retryable for whoever signs in next.
+      // Save the attempt under this owner before sending. Both upload and
+      // deletion use the same user lock, so a deleted row cannot be replayed.
       final preflightUpdated = await _db.updateScanSyncState(
         id: localId,
         syncUserId: session.userId,
@@ -342,6 +352,7 @@ class ScanSyncService {
           cropName: scan.cropName.trim(),
           diseaseName: scan.diseaseName.trim(),
           confidence: scan.confidence,
+          clientScanId: _retryInterruptedUploads ? scan.clientScanId : null,
           diagnosisResult: _diagnosisPayload(scan),
         );
         if (!_isCurrent(session)) {
@@ -497,16 +508,7 @@ class ScanSyncService {
         sessionChanged: true,
       );
     }
-    final unresolvedUploads = userScans
-        .where(
-          (scan) =>
-              scan.syncStatus == ScanSyncStatus.failed &&
-              scan.cloudId == null &&
-              scan.clientScanId != null &&
-              scan.clientScanId!.isNotEmpty &&
-              _isAmbiguousFailureCode(scan.lastSyncError),
-        )
-        .length;
+    final unresolvedUploads = userScans.where(_isUnresolvedUpload).length;
 
     return ScanSyncResult(
       syncedUploads: syncedUploads,
@@ -516,18 +518,22 @@ class ScanSyncService {
     );
   }
 
+  bool _isUnresolvedUpload(ScanRecord scan) =>
+      scan.syncStatus == ScanSyncStatus.failed &&
+      scan.cloudId == null &&
+      (scan.clientScanId?.isNotEmpty ?? false) &&
+      _isAmbiguousFailureCode(scan.lastSyncError);
+
   bool _isAmbiguousApiFailure(ApiException error) {
+    final status = error.statusCode;
+    if (status != null && status >= 400) return status == 408 || status >= 500;
     final code = error.code;
-    if (code == 'NETWORK_TIMEOUT' ||
+    return code == 'NETWORK_TIMEOUT' ||
         code == 'NETWORK_ERROR' ||
         code == 'INVALID_RESPONSE' ||
         code == 'SERVICE_UNAVAILABLE' ||
         code == 'DATABASE_NOT_CONFIGURED' ||
-        code == 'HTTP_ERROR') {
-      return true;
-    }
-    final status = error.statusCode;
-    return status == 408 || (status != null && status >= 500);
+        code == 'HTTP_ERROR';
   }
 
   String _normalizedSyncError(ApiException error) {
@@ -671,6 +677,7 @@ class ScanSyncService {
 
       if (local != null) {
         if (local.id == null) continue;
+        if (local.lastSyncError == 'SCAN_CONFLICT') continue;
         if (local.cloudId != null && local.cloudId != parsed.id) {
           continue;
         }

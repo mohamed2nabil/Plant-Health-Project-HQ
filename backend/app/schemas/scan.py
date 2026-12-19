@@ -9,11 +9,34 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Any
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from app.db.models.scan_record import ScanRecord
 from app.utils.sanitize import clean_text
 from app.utils.time import ensure_utc
+
+_MAX_CLIENT_SCAN_ID_LENGTH = 255
+
+
+def _validate_client_scan_id(value: Any) -> str | None:
+    """Validate and normalize a client_scan_id value.
+
+    Returns None when the identifier is absent (not supplied).
+    Raises ValueError for empty, whitespace-only, non-string, or oversized
+    values. Existing diagnosis_result metadata is never modified.
+    """
+    if value is None:
+        return None
+    if not isinstance(value, str):
+        raise ValueError("client_scan_id must be a string")
+    cleaned = clean_text(value)
+    if not cleaned:
+        raise ValueError("client_scan_id must not be empty")
+    if len(cleaned) > _MAX_CLIENT_SCAN_ID_LENGTH:
+        raise ValueError(
+            f"client_scan_id must not exceed {_MAX_CLIENT_SCAN_ID_LENGTH} characters"
+        )
+    return cleaned
 
 
 class ScanCreateRequest(BaseModel):
@@ -23,6 +46,7 @@ class ScanCreateRequest(BaseModel):
     disease_name: str = Field(min_length=1, max_length=120)
     confidence: float = Field(ge=0.0, le=1.0, allow_inf_nan=False)
     image_path: str | None = Field(default=None, max_length=1024)
+    client_scan_id: str | None = Field(default=None, max_length=_MAX_CLIENT_SCAN_ID_LENGTH)
     diagnosis_result: Any = Field(default_factory=dict, validate_default=True)
 
     @field_validator("crop_name", mode="after")
@@ -49,12 +73,51 @@ class ScanCreateRequest(BaseModel):
         cleaned = clean_text(value)
         return cleaned or None
 
+    @field_validator("client_scan_id", mode="after")
+    @classmethod
+    def _validate_client_scan_id_field(cls, value: str | None) -> str | None:
+        return _validate_client_scan_id(value)
+
     @field_validator("diagnosis_result", mode="after")
     @classmethod
     def _default_diagnosis_result(cls, value: Any) -> Any:
         if value is None:
             return {}
         return value
+
+    @model_validator(mode="after")
+    def _normalize_and_match_client_scan_id(self) -> "ScanCreateRequest":
+        """Normalize client_scan_id between top-level and diagnosis_result.
+
+        - If supplied only at top-level, also store it inside diagnosis_result
+          so the response envelope is consistent regardless of client version.
+        - If supplied only inside diagnosis_result, promote it to top-level
+          (the idempotency key used by the storage column).
+        - If supplied in both places, they must match.
+        - Existing diagnosis_result metadata is otherwise preserved.
+        """
+        top_level = self.client_scan_id
+        diagnosis = self.diagnosis_result
+        nested_id = None
+        if isinstance(diagnosis, dict):
+            nested_raw = diagnosis.get("client_scan_id")
+            nested_id = _validate_client_scan_id(nested_raw)
+
+        if top_level is not None and nested_id is not None and top_level != nested_id:
+            raise ValueError(
+                "top-level client_scan_id and diagnosis_result.client_scan_id must match"
+            )
+
+        resolved_id = top_level or nested_id
+        if resolved_id is not None:
+            self.client_scan_id = resolved_id
+            if isinstance(diagnosis, dict):
+                # Work on a copy so the original input dict is not mutated.
+                new_diagnosis = dict(diagnosis)
+                new_diagnosis["client_scan_id"] = resolved_id
+                self.diagnosis_result = new_diagnosis
+
+        return self
 
 
 class ScanData(BaseModel):

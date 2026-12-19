@@ -14,6 +14,7 @@ from sqlalchemy import (
     Index,
     Integer,
     String,
+    UniqueConstraint,
     func,
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -32,6 +33,11 @@ class ScanRecord(Base):
             "confidence >= 0.0 AND confidence <= 1.0",
             name="ck_scan_records_confidence_range",
         ),
+        UniqueConstraint(
+            "user_id",
+            "client_scan_id",
+            name="uq_scan_records_user_client_scan_id",
+        ),
         Index("ix_scan_records_user_created_at", "user_id", "created_at"),
         Index("ix_scan_records_user_crop", "user_id", "crop_name"),
     )
@@ -47,6 +53,9 @@ class ScanRecord(Base):
     disease_name: Mapped[str] = mapped_column(String(120), nullable=False)
     confidence: Mapped[float] = mapped_column(Float, nullable=False)
     image_path: Mapped[str | None] = mapped_column(String(1024), nullable=True)
+    client_scan_id: Mapped[str | None] = mapped_column(
+        String(255), nullable=True
+    )
     diagnosis_result: Mapped[Any] = mapped_column(
         JSON, nullable=False, default=dict
     )

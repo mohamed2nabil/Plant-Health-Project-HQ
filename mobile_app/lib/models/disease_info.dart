@@ -120,9 +120,9 @@ class DiseaseInfo {
       crop: crop,
       diseaseName: disease,
       severity: disease.toLowerCase().contains('healthy') ? 'none' : 'unknown',
-      description:
-          'Detailed disease information is not available for this '
-          'prediction yet.',
+      description: language.isArabic
+          ? 'لا تتوفر معلومات تفصيلية عن نتيجة الفحص هذه حاليًا.'
+          : 'Detailed disease information is not available for this prediction yet.',
       symptoms: const [],
       culturalControl: const [],
       chemicalControl: const [],

@@ -868,6 +868,10 @@ class AuthService extends ChangeNotifier {
         return isAr
             ? 'لم يتم العثور على سجل الفحص.'
             : 'The scan record was not found.';
+      case 'SCAN_CONFLICT':
+        return isAr
+            ? 'يوجد سجل فحص مختلف على الخادم بالمعرّف نفسه.'
+            : 'A different scan on the server already uses this identifier.';
       case 'SYNC_UNRESOLVED':
         return isAr
             ? 'تعذر تأكيد حالة هذا الفحص على الخادم بعد. يرجى المحاولة لاحقًا.'

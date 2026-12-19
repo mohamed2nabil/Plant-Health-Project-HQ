@@ -607,6 +607,9 @@ class DiseaseDetailScreen extends StatelessWidget {
                     cropName: diseaseInfo.crop,
                     diseaseName: diseaseInfo.displayName,
                     diseaseInfo: diseaseInfo,
+                    diseaseInfoLanguage: isAr
+                        ? AppLanguage.arabic
+                        : AppLanguage.english,
                   ),
                 ),
               );

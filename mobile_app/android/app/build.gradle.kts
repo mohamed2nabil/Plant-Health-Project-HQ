@@ -24,11 +24,20 @@ android {
         versionName = flutter.versionName
     }
 
+    val releaseKeystore = providers.environmentVariable("PLANT_HEALTH_RELEASE_KEYSTORE").orNull
+    val releasePassword = providers.environmentVariable("PLANT_HEALTH_RELEASE_STORE_PASSWORD").orNull
+    val releaseSigning = releaseKeystore?.let { keystore ->
+        signingConfigs.create("plantHealthRelease") {
+            storeFile = file(keystore)
+            storePassword = requireNotNull(releasePassword) { "Release signing password is missing." }
+            keyAlias = "plant-health-release"
+            keyPassword = storePassword
+            storeType = "PKCS12"
+        }
+    }
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = releaseSigning
         }
     }
 }

@@ -336,6 +336,55 @@ ScanSyncService _service(
 
 void main() {
   test(
+    'idempotent upload retries the same scan once and stops after deletion',
+    () async {
+      final env = await _makeAuthEnv(loggedInUserId: 1);
+      addTearDown(env.dispose);
+      final db = _FakeDatabase();
+      const clientId = 'retry-stable-id';
+      await db.insertScan(_pendingScan(clientScanId: clientId));
+      final bodies = <Map<String, dynamic>>[];
+      var cloudDeleted = false;
+      final service = ScanSyncService(
+        auth: env.auth,
+        database: db,
+        retryInterruptedUploads: true,
+        apiClient: ApiClient(
+          baseUrl: _baseUrl,
+          httpClient: MockClient((request) async {
+            if (request.method == 'POST') {
+              bodies.add(jsonDecode(request.body) as Map<String, dynamic>);
+              if (bodies.length == 1) {
+                throw http.ClientException('lost response');
+              }
+              return _success(
+                _scanJson(id: 81, userId: 1, clientScanId: clientId),
+              );
+            }
+            if (request.method == 'DELETE') {
+              cloudDeleted = true;
+              return _success({'id': 81, 'deleted': true});
+            }
+            return _listResponse(const [], request);
+          }),
+        ),
+      );
+      addTearDown(service.dispose);
+
+      expect((await service.syncCurrentUser()).unresolvedUploads, 1);
+      expect((await service.syncCurrentUser()).syncedUploads, 1);
+      expect(bodies, hasLength(2));
+      expect(bodies.first, bodies.last);
+      expect(bodies.last['client_scan_id'], clientId);
+      expect((await service.deleteScan(db.rows.single)).deleted, isTrue);
+      await service.syncCurrentUser();
+      expect(db.rows, isEmpty);
+      expect(cloudDeleted, isTrue);
+      expect(bodies, hasLength(2));
+    },
+  );
+
+  test(
     'scopes history by verified owner and keeps legacy rows local-only',
     () async {
       final env = await _makeAuthEnv(loggedInUserId: 1);

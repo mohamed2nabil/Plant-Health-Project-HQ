@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import '../models/scan_record.dart';
 import '../services/auth_service.dart';
+import '../services/connection_status_service.dart';
 import '../services/language_service.dart';
 import '../services/scan_sync_service.dart';
 import '../utils/theme.dart';
@@ -208,6 +209,26 @@ class _TopAppBarHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final status = context.watch<ConnectionStatusService?>()?.status ??
+        ConnectionStatus.checking;
+    final (label, icon, color) = switch (status) {
+      ConnectionStatus.online => (
+        isAr ? 'متصل' : 'Online', Icons.wifi, AppColors.primaryEmerald,
+      ),
+      ConnectionStatus.offline => (
+        isAr ? 'وضع عدم الاتصال' : 'Offline Mode',
+        Icons.wifi_off, Colors.orange,
+      ),
+      ConnectionStatus.serverUnavailable => (
+        isAr ? 'الخادم غير متاح' : 'Server Unavailable',
+        Icons.cloud_off, AppColors.diseaseText,
+      ),
+      ConnectionStatus.checking => (
+        isAr ? 'جارٍ التحقق' : 'Checking…',
+        Icons.sync, AppColors.textSecondary,
+      ),
+    };
+
     return Row(
       children: [
         Container(
@@ -255,18 +276,18 @@ class _TopAppBarHeader extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(
-                Icons.check_circle_outline_rounded,
-                size: 15,
-                color: AppColors.primaryEmerald,
-              ),
+              Icon(icon, size: 15, color: color),
               const SizedBox(width: 5),
-              Text(
-                isAr ? 'يعمل دون إنترنت' : 'Offline Ready',
-                style: const TextStyle(
-                  fontSize: 11.5,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.textPrimary,
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 96),
+                child: Text(
+                  label,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w600,
+                    color: color,
+                  ),
                 ),
               ),
             ],

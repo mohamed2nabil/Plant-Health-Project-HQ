@@ -1,10 +1,13 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../models/disease_info.dart';
+import '../models/prediction.dart';
 import '../models/scan_record.dart';
+import 'result_screen.dart';
 import '../services/auth_service.dart';
 import '../services/disease_info_service.dart';
 import '../services/language_service.dart';
@@ -240,6 +243,26 @@ class _HistoryScreenState extends State<HistoryScreen> {
     _reloadScans();
   }
 
+  Future<void> _viewScan(ScanRecord scan) async {
+    final imageBytes = scan.imageBytes;
+
+    final predictions = <Prediction>[
+      Prediction(label: scan.diseaseName, confidence: scan.confidence),
+    ];
+
+    if (!mounted) return;
+    await Navigator.of(context).push(
+      MaterialPageRoute<ResultScreen>(
+        builder: (_) => ResultScreen(
+          imageBytes: imageBytes ?? Uint8List(0),
+          imagePath: scan.imagePath,
+          predictions: predictions,
+          timestamp: scan.timestamp,
+        ),
+      ),
+    );
+  }
+
   List<ScanRecord> _applyFilters(List<ScanRecord> scans) {
     return scans.where((scan) {
       final isHealthy = scan.diseaseName.toLowerCase().contains('healthy');
@@ -433,6 +456,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                                 language: language,
                                 isAr: isAr,
                                 onDelete: () => _deleteScan(scan, isAr),
+                                onView: () => _viewScan(scan),
                               );
                             },
                           ),
@@ -491,12 +515,14 @@ class _HistoryCardTile extends StatelessWidget {
     required this.language,
     required this.isAr,
     required this.onDelete,
+    required this.onView,
   });
 
   final ScanRecord scan;
   final AppLanguage language;
   final bool isAr;
   final VoidCallback onDelete;
+  final VoidCallback onView;
 
   @override
   Widget build(BuildContext context) {
@@ -515,102 +541,106 @@ class _HistoryCardTile extends StatelessWidget {
             scan.diseaseName.toLowerCase().contains('healthy') ||
             disease.severity.toLowerCase() == 'none';
 
-        return Container(
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(
-            color: AppColors.cardSurface,
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: AppColors.cardBorder),
-          ),
-          child: Row(
-            children: [
-              ClipRRect(
-                borderRadius: BorderRadius.circular(14),
-                child: SizedBox(
-                  width: 68,
-                  height: 68,
-                  child: ScanImageView(
-                    imageBytes: scan.imageBytes,
-                    imagePath: scan.imagePath,
-                    fit: BoxFit.cover,
+        return InkWell(
+          onTap: onView,
+          borderRadius: BorderRadius.circular(18),
+          child: Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: AppColors.cardSurface,
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: AppColors.cardBorder),
+            ),
+            child: Row(
+              children: [
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(14),
+                  child: SizedBox(
+                    width: 68,
+                    height: 68,
+                    child: ScanImageView(
+                      imageBytes: scan.imageBytes,
+                      imagePath: scan.imagePath,
+                      fit: BoxFit.cover,
+                    ),
                   ),
                 ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      '${disease.crop} · ${disease.displayName}',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w800,
-                        color: AppColors.textPrimary,
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        '${disease.crop} · ${disease.displayName}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w800,
+                          color: AppColors.textPrimary,
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 6),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 3,
-                      ),
-                      decoration: BoxDecoration(
-                        color: isHealthy
-                            ? AppColors.healthyBg
-                            : AppColors.diseaseBg,
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            isHealthy
-                                ? Icons.check_circle_outline_rounded
-                                : Icons.warning_amber_rounded,
-                            size: 13,
-                            color: isHealthy
-                                ? AppColors.primaryDark
-                                : AppColors.diseaseText,
-                          ),
-                          const SizedBox(width: 4),
-                          Text(
-                            isHealthy
-                                ? (isAr ? 'ورقة سليمة' : 'Healthy Leaf')
-                                : (isAr ? 'اشتباه مرض' : 'Disease Detected'),
-                            style: TextStyle(
-                              fontSize: 11.5,
-                              fontWeight: FontWeight.w700,
+                      const SizedBox(height: 6),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 3,
+                        ),
+                        decoration: BoxDecoration(
+                          color: isHealthy
+                              ? AppColors.healthyBg
+                              : AppColors.diseaseBg,
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              isHealthy
+                                  ? Icons.check_circle_outline_rounded
+                                  : Icons.warning_amber_rounded,
+                              size: 13,
                               color: isHealthy
                                   ? AppColors.primaryDark
                                   : AppColors.diseaseText,
                             ),
-                          ),
-                        ],
+                            const SizedBox(width: 4),
+                            Text(
+                              isHealthy
+                                  ? (isAr ? 'ورقة سليمة' : 'Healthy Leaf')
+                                  : (isAr ? 'اشتباه مرض' : 'Disease Detected'),
+                              style: TextStyle(
+                                fontSize: 11.5,
+                                fontWeight: FontWeight.w700,
+                                color: isHealthy
+                                    ? AppColors.primaryDark
+                                    : AppColors.diseaseText,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      _formatDateTime(scan.timestamp),
-                      style: const TextStyle(
-                        fontSize: 12,
-                        color: AppColors.textSecondary,
+                      const SizedBox(height: 6),
+                      Text(
+                        _formatDateTime(scan.timestamp),
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: AppColors.textSecondary,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-              IconButton(
-                tooltip: isAr ? 'حذف' : 'Delete',
-                onPressed: onDelete,
-                icon: const Icon(
-                  Icons.delete_outline_rounded,
-                  color: AppColors.textSecondary,
+                IconButton(
+                  tooltip: isAr ? 'حذف' : 'Delete',
+                  onPressed: onDelete,
+                  icon: const Icon(
+                    Icons.delete_outline_rounded,
+                    color: AppColors.textSecondary,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         );
       },

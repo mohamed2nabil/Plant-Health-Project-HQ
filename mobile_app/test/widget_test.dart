@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:multi_crop_disease_detector/main.dart';
@@ -7,6 +8,7 @@ import 'package:multi_crop_disease_detector/screens/camera_screen.dart';
 import 'package:multi_crop_disease_detector/screens/history_screen.dart';
 import 'package:multi_crop_disease_detector/screens/settings_screen.dart';
 import 'package:multi_crop_disease_detector/services/auth_service.dart';
+import 'package:multi_crop_disease_detector/services/connection_status_service.dart';
 import 'package:multi_crop_disease_detector/services/language_service.dart';
 import 'package:multi_crop_disease_detector/services/theme_service.dart';
 import 'package:provider/provider.dart';
@@ -15,6 +17,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 Future<SharedPreferences> pumpApp(
   WidgetTester tester, {
   Map<String, Object> preferences = const {},
+  ConnectionStatusService? connection,
 }) async {
   SharedPreferences.resetStatic();
   FlutterSecureStorage.setMockInitialValues({});
@@ -32,6 +35,8 @@ Future<SharedPreferences> pumpApp(
         ),
         ChangeNotifierProvider(create: (_) => ThemeService(sharedPreferences)),
         ChangeNotifierProvider(create: (_) => AuthService(sharedPreferences)),
+        if (connection != null)
+          ChangeNotifierProvider.value(value: connection),
       ],
       child: const CropDiseaseApp(),
     ),
@@ -61,7 +66,7 @@ void main() {
     // Header block.
     expect(find.text('Plant Health'), findsOneWidget);
     expect(find.text('On-device leaf check'), findsOneWidget);
-    expect(find.text('Offline Ready'), findsOneWidget);
+    expect(find.text('Checking…'), findsOneWidget);
 
     // Hero copy and the two full-width actions.
     expect(find.textContaining('Check your crop'), findsOneWidget);
@@ -86,6 +91,40 @@ void main() {
     expect(find.text('Crops'), findsOneWidget);
     expect(find.text('Settings'), findsOneWidget);
 
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('connection badge changes state and follows app language', (
+    tester,
+  ) async {
+    useSize(tester, const Size(412, 915));
+    var interfaces = [ConnectivityResult.wifi];
+    var ready = true;
+    final service = ConnectionStatusService(
+      monitor: false,
+      checkConnectivity: () async => interfaces,
+      probe: () async => ready,
+    );
+    addTearDown(service.dispose);
+    await service.refresh();
+    await pumpApp(tester, connection: service);
+    expect(find.text('Online'), findsOneWidget);
+
+    ready = false;
+    await service.refresh();
+    await tester.pumpAndSettle();
+    expect(find.text('Server Unavailable'), findsOneWidget);
+
+    interfaces = [ConnectivityResult.none];
+    await service.refresh();
+    await tester.pumpAndSettle();
+    expect(find.text('Offline Mode'), findsOneWidget);
+
+    final language = tester.element(find.byType(NavigationBar))
+        .read<LanguageService>();
+    await language.setLanguage(AppLanguage.arabic);
+    await tester.pumpAndSettle();
+    expect(find.text('وضع عدم الاتصال'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

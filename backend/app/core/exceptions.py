@@ -153,6 +153,12 @@ class ScanNotFoundError(AppError):
     message = "The requested scan record was not found."
 
 
+class ScanConflictError(AppError):
+    code = "SCAN_CONFLICT"
+    status_code = 409
+    message = "A scan with this client_scan_id already exists with different data."
+
+
 class ChatSessionNotFoundError(AppError):
     code = "CHAT_SESSION_NOT_FOUND"
     status_code = 404

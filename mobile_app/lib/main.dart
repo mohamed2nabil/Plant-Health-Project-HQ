@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'services/auth_service.dart';
 import 'services/api_client.dart';
+import 'services/connection_status_service.dart';
 import 'services/language_service.dart';
 import 'services/scan_sync_service.dart';
 import 'services/theme_service.dart';
@@ -21,6 +22,7 @@ Future<void> main() async {
         ChangeNotifierProvider(create: (_) => ThemeService(preferences)),
         ChangeNotifierProvider(create: (_) => AuthService(preferences)),
         Provider<ApiClient>(create: (_) => ApiClient()),
+        ChangeNotifierProvider(create: (_) => ConnectionStatusService()),
         Provider<ScanSyncService>(
           create: (context) =>
               ScanSyncService(auth: context.read<AuthService>()),

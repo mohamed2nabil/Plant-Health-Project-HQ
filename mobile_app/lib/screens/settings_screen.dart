@@ -398,8 +398,8 @@ class SettingsScreen extends StatelessWidget {
                   const SizedBox(height: 10),
                   Text(
                     isAr
-                        ? 'يتم تحليل صور الأوراق محلياً على جهازك وحفظها في سجل هاتفك فقط، ولا يتم رفعها لأي خادم دون إذنك الصريح.'
-                        : 'Leaf photos are analyzed locally and stored only in your device history. Photos are never uploaded without your explicit permission.',
+                        ? 'يتم تحليل صور الأوراق وحفظها محليًا على جهازك دون رفع الصور. عند تسجيل الدخول وتوفر الاتصال، تُزامَن نتائج الفحوصات مع حسابك. تُرسل أسئلة المساعد وسياق التشخيص إلى الخادم ومزود الذكاء الاصطناعي عبر الإنترنت، وقد تُحفظ المحادثات في حسابك. عند تعذر الاتصال تتوفر إرشادات محلية.'
+                        : 'Leaf photos are analyzed and stored locally; photos are not uploaded. When signed in and connected, scan results sync to your account. Assistant questions and diagnosis context are sent to the backend and online AI provider, and conversations may be saved to your account. Local guidance is available when the server cannot be reached.',
                     style: const TextStyle(
                       fontSize: 13.5,
                       color: AppColors.textSecondary,
