@@ -1,4 +1,5 @@
 .env*
+release-*.json
 .venv/
 .pytest_cache/
 alembic/
