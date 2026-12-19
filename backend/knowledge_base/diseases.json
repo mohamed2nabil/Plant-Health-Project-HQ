@@ -1,0 +1,2451 @@
+{
+  "diseases": [
+    {
+      "id": "tomato_early_blight",
+      "class_label": "Tomato___Early_blight",
+      "name_en": "Tomato Early Blight",
+      "name_ar": "اللفحة المبكرة في الطماطم",
+      "scientific_name": "Alternaria solani",
+      "category": "fungal_disease",
+      "affected_crops": [
+        "tomato"
+      ],
+      "severity_default": "medium",
+      "summary_ar": "اللفحة المبكرة مرض فطري يصيب الطماطم، وتظهر أعراضه غالبًا أولًا على الأوراق الأكبر عمرًا في الجزء السفلي من النبات. وقد يمتد إلى السيقان والثمار.",
+      "summary_en": "Early blight is a fungal disease of tomato. Symptoms commonly appear first on older, lower leaves and may also affect stems and fruit.",
+      "causes_ar": [
+        "يسبب المرض فطر Alternaria solani.",
+        "يمكن للفطر البقاء بين المواسم في بقايا النباتات المصابة، وقد ينتقل مع البذور أو الشتلات المصابة.",
+        "تساعد الرطوبة وابتلال الأوراق لفترات طويلة، مع الطقس الدافئ، على حدوث العدوى وانتشارها."
+      ],
+      "causes_en": [
+        "The disease is commonly caused by the fungus Alternaria solani.",
+        "The pathogen can survive between growing seasons in infected plant debris and may be introduced on seed or transplants.",
+        "Warm conditions combined with prolonged leaf wetness or high humidity favor infection and spread."
+      ],
+      "symptoms_ar": [
+        "تظهر بقع صغيرة بنية إلى سوداء على الأوراق القديمة والسفلية غالبًا.",
+        "قد تتسع البقع وتظهر بداخلها حلقات دائرية متداخلة تشبه لوحة التصويب، وقد يحيط بها اصفرار.",
+        "قد تصفر الأوراق المصابة ثم تجف وتتساقط.",
+        "قد تظهر آفات داكنة وغائرة على السيقان أو الثمار."
+      ],
+      "symptoms_en": [
+        "Small dark-brown to black spots commonly appear first on older, lower leaves.",
+        "Spots may enlarge and develop characteristic concentric, target-like rings, sometimes with yellowing around them.",
+        "Affected leaves may yellow, dry out, and drop.",
+        "Dark, sunken lesions may also develop on stems or fruit."
+      ],
+      "favorable_conditions_ar": [
+        "الرطوبة العالية أو الندى والأمطار التي تُبقي الأوراق مبتلة.",
+        "الطقس الدافئ مع ضعف التهوية بين النباتات.",
+        "تناثر التربة أو مياه الري على الأوراق السفلية."
+      ],
+      "favorable_conditions_en": [
+        "High humidity, dew, or rain that keeps foliage wet.",
+        "Warm weather combined with poor air circulation.",
+        "Soil or irrigation-water splash onto lower leaves."
+      ],
+      "immediate_actions_ar": [
+        "فحص الأوراق السفلية وبقية النبات، وعدم اعتبار نتيجة التطبيق وحدها تشخيصًا مؤكدًا.",
+        "إزالة الأوراق شديدة الإصابة عندما يكون ذلك مناسبًا، والتخلص من بقايا النباتات المصابة بعيدًا عن الحقل.",
+        "تحسين المسافات والتهوية بين النباتات.",
+        "الري عند قاعدة النبات وتجنب تبليل الأوراق قدر الإمكان."
+      ],
+      "immediate_actions_en": [
+        "Inspect lower leaves and the rest of the plant; do not treat the app result alone as a confirmed diagnosis.",
+        "Where appropriate, remove severely affected leaves and dispose of infected plant debris away from the crop.",
+        "Improve spacing and air circulation between plants.",
+        "Water at the plant base and avoid wetting foliage where possible."
+      ],
+      "treatment_guidance_ar": [
+        "تبدأ الإدارة بتحسين النظافة الزراعية وتقليل فترات ابتلال الأوراق وإزالة بقايا النباتات المصابة.",
+        "قد يوصي مختص زراعي بمبيد فطري مسجل للطماطم في بلد الاستخدام، وفق بطاقة المبيد والتوصيات المحلية.",
+        "لا تستخدم جرعة أو مادة فعالة اعتمادًا على هذه المعلومات وحدها؛ يجب الالتزام بملصق المنتج وفترة ما قبل الحصاد ومعدات الوقاية."
+      ],
+      "treatment_guidance_en": [
+        "Management should begin with crop sanitation, reducing leaf-wetness periods, and removing infected plant debris.",
+        "A local agricultural professional may recommend a fungicide registered for tomato in the user's country, following local guidance and the product label.",
+        "Do not select an active ingredient or dose from this information alone; follow the product label, pre-harvest interval, and protective-equipment instructions."
+      ],
+      "prevention_ar": [
+        "استخدام بذور وشتلات سليمة.",
+        "ترك مسافات مناسبة بين النباتات لتحسين حركة الهواء.",
+        "الري بالتنقيط أو عند قاعدة النبات بدلًا من رش الأوراق.",
+        "اتباع دورة زراعية مناسبة وتجنب تكرار زراعة الطماطم ومحاصيل العائلة الباذنجانية في المكان نفسه دون إرشاد زراعي.",
+        "إزالة بقايا النباتات المصابة والأعشاب العائلة للمرض."
+      ],
+      "prevention_en": [
+        "Use healthy, disease-free seed and transplants.",
+        "Provide adequate plant spacing to improve air circulation.",
+        "Use drip or base watering instead of overhead irrigation where practical.",
+        "Practice an appropriate crop rotation and avoid repeatedly planting tomato and related susceptible crops in the same area without local guidance.",
+        "Remove infected crop debris and relevant weed hosts."
+      ],
+      "when_to_escalate_ar": "استشر مهندسًا زراعيًا أو مختصًا محليًا إذا انتشرت الأعراض بسرعة، أو ظهرت على السيقان والثمار، أو لم تكن متأكدًا من التشخيص، أو قبل اختيار مبيد.",
+      "when_to_escalate_en": "Consult a local agricultural specialist if symptoms spread rapidly, affect stems or fruit, the diagnosis is uncertain, or before choosing a pesticide.",
+      "disclaimer_ar": "هذه معلومات إرشادية عامة وليست تشخيصًا حقليًا مؤكدًا. قد تتشابه أعراض أمراض الأوراق؛ لذلك يُفضّل تأكيد الحالة بواسطة مختص محلي قبل اتخاذ قرار علاجي.",
+      "disclaimer_en": "This is general guidance, not a confirmed field diagnosis. Leaf-disease symptoms can look similar, so have an agricultural professional confirm the problem before making treatment decisions.",
+      "tags": [
+        "طماطم",
+        "Tomato",
+        "اللفحة المبكرة",
+        "Early blight",
+        "Alternaria",
+        "فطري",
+        "fungal disease"
+      ],
+      "sources": [
+        {
+          "organization": "University of California Statewide Integrated Pest Management Program (UC IPM)",
+          "title": "Early Blight on Tomatoes",
+          "url": "https://ipm.ucanr.edu/home-and-landscape/early-blight-on-tomatoes/",
+          "language": "en",
+          "supports": [
+            "scientific_name",
+            "summary",
+            "symptoms",
+            "favorable_conditions",
+            "management"
+          ]
+        },
+        {
+          "organization": "University of Maryland Extension",
+          "title": "Early Blight of Tomatoes",
+          "url": "https://extension.umd.edu/resource/early-blight-tomatoes",
+          "language": "en",
+          "supports": [
+            "causes",
+            "symptoms",
+            "favorable_conditions",
+            "immediate_actions",
+            "prevention",
+            "management"
+          ]
+        },
+        {
+          "organization": "Bayer Crop Science Egypt",
+          "title": "اللفحة المبكرة",
+          "url": "https://www.cropscience.bayer.eg/ar-eg/pests/diseases/early-blight.html",
+          "language": "ar",
+          "supports": [
+            "scientific_name",
+            "summary",
+            "symptoms",
+            "general_management"
+          ]
+        }
+      ],
+      "updated_at": "2026-12-10"
+    },
+    {
+      "id": "tomato_bacterial_spot",
+      "class_label": "Tomato___Bacterial_spot",
+      "name_en": "Tomato Bacterial Spot",
+      "name_ar": "التبقّع البكتيري في الطماطم",
+      "scientific_name": "Xanthomonas spp.",
+      "category": "bacterial_disease",
+      "affected_crops": [
+        "tomato"
+      ],
+      "severity_default": "medium",
+      "summary_ar": "التبقّع البكتيري مرض تسببه بكتيريا من جنس Xanthomonas. يصيب الأجزاء الموجودة فوق سطح التربة، وقد يسبب بقعًا على الأوراق والثمار والسيقان، وتزداد مشكلته في الأجواء الدافئة الرطبة.",
+      "summary_en": "Bacterial spot is a disease caused by bacteria in the genus Xanthomonas. It affects above-ground plant parts and can cause lesions on leaves, stems, and fruit, especially under warm, wet conditions.",
+      "causes_ar": [
+        "تسببه أنواع متقاربة من بكتيريا Xanthomonas؛ وقد تختلف الأنواع والسلالات الموجودة حسب المنطقة.",
+        "قد تنتقل البكتيريا مع البذور أو الشتلات المصابة، حتى إذا لم تكن أعراض المرض ظاهرة وقت الشراء.",
+        "يمكن أن تنتشر بين النباتات عن طريق رذاذ المطر أو الري العلوي، أو عند التعامل مع النباتات وهي مبتلة، كما قد تبقى في بقايا النباتات المصابة."
+      ],
+      "causes_en": [
+        "The disease is caused by several related Xanthomonas bacterial species; the species and strains present can vary by region.",
+        "The bacteria may be carried on infected seed or transplants, including plants that show no symptoms when purchased.",
+        "They can spread between plants through splashing rain or overhead irrigation, handling wet plants, and infected crop debris."
+      ],
+      "symptoms_ar": [
+        "تظهر على الأوراق بقع صغيرة دائرية أو غير منتظمة، بنية داكنة إلى سوداء، وقد تبدو مائية أو محاطة بهالة صفراء.",
+        "قد تتسع البقع وتتحد، وقد تجف الأنسجة المصابة أو تسقط، مما يسبب ثقوبًا صغيرة أو تساقط الأوراق في الإصابات الشديدة.",
+        "قد تظهر على الثمار الخضراء بقع صغيرة مرتفعة أو فقاعات داكنة، ثم تصبح بنية وخشنة أو شبيهة بالقشور.",
+        "قد تظهر بقع على السيقان وأعناق الأوراق وأجزاء أخرى فوق سطح التربة."
+      ],
+      "symptoms_en": [
+        "Small, circular or irregular dark-brown to black spots develop on leaves; they may look water-soaked and can have a yellow halo.",
+        "Spots may enlarge and merge. Affected tissue may dry or fall out, leaving small holes; severe infections can cause leaf drop.",
+        "Small raised blisters or spots may appear on green fruit and later become brown, rough, or scabby.",
+        "Lesions may also occur on stems, petioles, and other above-ground plant parts."
+      ],
+      "favorable_conditions_ar": [
+        "الطقس الدافئ مع الرطوبة العالية أو الأمطار المتكررة.",
+        "بقاء الأوراق مبتلة لفترات طويلة بسبب الندى أو الري بالرش.",
+        "تزاحم النباتات وضعف حركة الهواء، أو العمل بين النباتات وهي مبتلة."
+      ],
+      "favorable_conditions_en": [
+        "Warm weather combined with high humidity or frequent rain.",
+        "Prolonged leaf wetness from dew or overhead irrigation.",
+        "Crowded plants and poor air circulation, or handling plants while foliage is wet."
+      ],
+      "immediate_actions_ar": [
+        "افحص الأوراق والثمار والسيقان، ولا تعتمد على نتيجة التطبيق وحدها لتأكيد التشخيص؛ فقد تتشابه البقع مع أمراض أخرى.",
+        "تجنب لمس النباتات أو تقليمها وهي مبتلة، ونظّف الأدوات بين النباتات وفق إرشادات التعقيم المناسبة.",
+        "قلل تناثر الماء على الأوراق باستخدام الري بالتنقيط أو الري عند قاعدة النبات.",
+        "أزل الأجزاء شديدة الإصابة أو بقايا النباتات المصابة عندما يكون ذلك مناسبًا، وتخلص منها بطريقة آمنة بعيدًا عن المحصول."
+      ],
+      "immediate_actions_en": [
+        "Inspect leaves, fruit, and stems. Do not rely on the app prediction alone to confirm the diagnosis because other diseases can cause similar spots.",
+        "Avoid handling or pruning plants while they are wet, and clean tools between plants using appropriate sanitation guidance.",
+        "Reduce water splash onto foliage by using drip irrigation or watering at the plant base.",
+        "Where appropriate, remove severely affected material or infected crop debris and dispose of it safely away from the crop."
+      ],
+      "treatment_guidance_ar": [
+        "لا يوجد إجراء يعيد الأنسجة المصابة إلى حالتها السليمة؛ لذلك تركز الإدارة على الحد من انتشار البكتيريا وحماية النمو الجديد.",
+        "قد تُستخدم بعض المنتجات الوقائية المسجلة محليًا لمحصول الطماطم، لكن فعاليتها قد تكون جزئية وقد تختلف حسب مقاومة البكتيريا والظروف المحلية.",
+        "لا توصي قاعدة المعرفة بمادة فعالة أو جرعة محددة. يجب اختيار أي منتج بالتشاور مع مختص زراعي محلي، والتأكد من تسجيله للطماطم واتباع الملصق وفترة ما قبل الحصاد ومعدات الوقاية."
+      ],
+      "treatment_guidance_en": [
+        "Infected tissue does not return to healthy condition; management therefore focuses on limiting bacterial spread and protecting new growth.",
+        "Some locally registered preventive products may be used for tomato, but control can be partial and may vary with bacterial resistance and local conditions.",
+        "This knowledge base does not specify an active ingredient or dose. Select any product with a local agricultural professional, confirm it is registered for tomato, and follow the label, pre-harvest interval, and protective-equipment requirements."
+      ],
+      "prevention_ar": [
+        "استخدم بذورًا وشتلات سليمة ومن مصدر موثوق، وافحص الشتلات قبل نقلها إلى الحقل.",
+        "تجنب الري بالرش قدر الإمكان، ويفضل الري بالتنقيط أو عند قاعدة النبات.",
+        "اسقِ في وقت يسمح بجفاف الأوراق سريعًا، وتجنب العمل في المحصول عندما تكون النباتات مبتلة.",
+        "اترك مسافات مناسبة بين النباتات لتحسين التهوية.",
+        "نظّف الأدوات والمعدات، وأزل بقايا النباتات المصابة والمتطوعات من الطماطم والمحاصيل القريبة الحساسة.",
+        "اتبع دورة زراعية بمحاصيل غير عائلة وفق توصيات الإرشاد الزراعي المحلي."
+      ],
+      "prevention_en": [
+        "Use healthy seed and transplants from a reputable source, and inspect transplants before planting.",
+        "Avoid overhead irrigation where possible; prefer drip irrigation or watering at the plant base.",
+        "Water at a time that allows foliage to dry quickly, and avoid working in the crop while plants are wet.",
+        "Provide adequate spacing to improve air circulation.",
+        "Clean tools and equipment, and remove infected crop debris and volunteer tomato or other susceptible host plants.",
+        "Rotate with non-host crops according to local extension recommendations."
+      ],
+      "when_to_escalate_ar": "استشر مهندسًا زراعيًا أو مختصًا محليًا إذا انتشرت البقع بسرعة، أو ظهرت إصابات واسعة على الثمار والسيقان، أو لم تكن متأكدًا من التشخيص، أو قبل استخدام أي مبيد أو منتج لمكافحة المرض.",
+      "when_to_escalate_en": "Consult a local agricultural specialist if spots spread rapidly, fruit or stems are extensively affected, the diagnosis is uncertain, or before using any pesticide or disease-control product.",
+      "disclaimer_ar": "هذه إرشادات عامة وليست تشخيصًا مؤكدًا. قد تتشابه أعراض التبقّع البكتيري مع أمراض أخرى، كما تختلف أنواع البكتيريا والمنتجات المسجلة من بلد لآخر. اطلب تأكيدًا محليًا قبل اتخاذ قرارات المكافحة.",
+      "disclaimer_en": "This is general guidance, not a confirmed diagnosis. Bacterial spot can resemble other diseases, and bacterial species and registered products vary by region. Obtain local confirmation before making control decisions.",
+      "tags": [
+        "طماطم",
+        "Tomato",
+        "التبقع البكتيري",
+        "Bacterial spot",
+        "Xanthomonas",
+        "بكتيري",
+        "bacterial disease"
+      ],
+      "sources": [
+        {
+          "organization": "University of Minnesota Extension",
+          "title": "Bacterial spot of tomato and pepper",
+          "url": "https://extension.umn.edu/agriculture/specialty-crops/vegetable-farming/disease-management/bacterial-spot-of-tomato-and-pepper",
+          "language": "en",
+          "supports": [
+            "causes",
+            "symptoms",
+            "favorable_conditions",
+            "immediate_actions",
+            "prevention",
+            "management"
+          ]
+        },
+        {
+          "organization": "University of California Statewide Integrated Pest Management Program (UC IPM)",
+          "title": "Bacterial Spot — Tomato Pest Management Guidelines",
+          "url": "https://ipm.ucanr.edu/agriculture/tomato/bacterial-spot/",
+          "language": "en",
+          "supports": [
+            "causes",
+            "symptoms",
+            "favorable_conditions",
+            "prevention",
+            "treatment_guidance"
+          ]
+        },
+        {
+          "organization": "University of Maryland Extension",
+          "title": "Bacterial Diseases of Tomato",
+          "url": "https://extension.umd.edu/resource/bacterial-diseases-tomato",
+          "language": "en",
+          "supports": [
+            "causes",
+            "symptoms",
+            "prevention",
+            "management"
+          ]
+        },
+        {
+          "organization": "University of Florida IFAS Extension",
+          "title": "Integrated Management of Bacterial Spot on Tomato in Florida",
+          "url": "https://ask.ifas.ufl.edu/publication/PP353",
+          "language": "en",
+          "supports": [
+            "prevention",
+            "immediate_actions",
+            "management"
+          ]
+        }
+      ],
+      "updated_at": "2026-12-10"
+    },
+    {
+      "id": "apple_scab",
+      "class_label": "Apple___Apple_scab",
+      "name_en": "Apple Scab",
+      "name_ar": "جرب التفاح",
+      "scientific_name": "Venturia inaequalis",
+      "category": "fungal_disease",
+      "affected_crops": [
+        "apple"
+      ],
+      "severity_default": "medium",
+      "summary_ar": "جرب التفاح مشكلة زراعية تصيب محصول apple، وتختلف شدتها حسب الصنف والظروف البيئية ومرحلة نمو النبات.",
+      "summary_en": "Apple Scab affects apple; severity varies with cultivar, environmental conditions, and plant growth stage.",
+      "causes_ar": [
+        "يرتبط هذا التصنيف بالمسبب المعروف باسم Venturia inaequalis.",
+        "قد تنتقل الإصابة من نباتات أو بقايا مصابة، وتختلف طرق الانتقال حسب المسبب."
+      ],
+      "causes_en": [
+        "This class is associated with Venturia inaequalis.",
+        "Infection may originate from affected plants or crop debris; transmission depends on the causal organism."
+      ],
+      "symptoms_ar": [
+        "بقع زيتونية أو بنية مخملية على الأوراق.",
+        "بقع بنية خشنة على الثمار وقد تتشوه أو تتشقق.",
+        "قد تصفر الأوراق المصابة وتسقط مبكرًا."
+      ],
+      "symptoms_en": [
+        "Olive-green or brown velvety leaf spots.",
+        "Brown corky fruit lesions; fruit may become deformed or cracked.",
+        "Infected leaves may yellow and drop early."
+      ],
+      "favorable_conditions_ar": [
+        "قد تساعد الرطوبة أو ابتلال الأنسجة النباتية على تطور بعض الإصابات.",
+        "تؤثر كثافة النباتات والتهوية والطقس المحلي في شدة الأعراض."
+      ],
+      "favorable_conditions_en": [
+        "Moisture or prolonged wetness may favor development of some infections.",
+        "Canopy density, airflow, and local weather influence symptom severity."
+      ],
+      "immediate_actions_ar": [
+        "افحص النبات كاملًا ولا تعتمد على نتيجة التطبيق وحدها لتأكيد التشخيص.",
+        "أزل الأجزاء شديدة الإصابة عند الحاجة، ونظف الأدوات، واطلب تأكيدًا من مختص إذا كانت الأعراض غير واضحة."
+      ],
+      "immediate_actions_en": [
+        "Inspect the whole plant and do not treat the app result alone as a confirmed diagnosis.",
+        "Remove severely affected material when appropriate, sanitize tools, and seek expert confirmation if symptoms are unclear."
+      ],
+      "treatment_guidance_ar": [
+        "تعتمد الإدارة على التشخيص الصحيح والنظافة الزراعية وتقليل مصادر العدوى ومراقبة الحقل.",
+        "لا تستخدم مبيدًا إلا إذا كان مسجلًا للمحصول والمشكلة في بلدك، وبعد استشارة مختص واتباع الملصق وفترة ما قبل الحصاد."
+      ],
+      "treatment_guidance_en": [
+        "Management depends on correct diagnosis, sanitation, reducing inoculum, and field monitoring.",
+        "Use a pesticide only if locally registered for the crop and problem, after expert advice and in accordance with the label and pre-harvest interval."
+      ],
+      "prevention_ar": [
+        "استخدم بذورًا أو شتلات سليمة ومن مصدر موثوق.",
+        "أزل بقايا النباتات المصابة واتبع دورة زراعية مناسبة عندما تنطبق.",
+        "حافظ على تهوية جيدة وتجنب نقل التربة أو العصارة الملوثة بالأدوات."
+      ],
+      "prevention_en": [
+        "Use healthy seed or transplants from a reputable source.",
+        "Remove infected plant debris and rotate crops where applicable.",
+        "Maintain good airflow and avoid moving contaminated soil or sap on tools."
+      ],
+      "when_to_escalate_ar": "استشر مهندسًا زراعيًا أو مختصًا محليًا إذا انتشرت الأعراض بسرعة، أو كانت الإصابة شديدة، أو لم تكن متأكدًا من التشخيص، وقبل استخدام أي منتج مكافحة.",
+      "when_to_escalate_en": "Consult a local agricultural specialist if symptoms spread rapidly, the problem is severe, the diagnosis is uncertain, or before using any control product.",
+      "disclaimer_ar": "هذه معلومات إرشادية عامة وليست تشخيصًا حقليًا مؤكدًا. قد تتشابه الأعراض مع مشكلات أخرى؛ اطلب تأكيدًا محليًا قبل اتخاذ قرارات المكافحة.",
+      "disclaimer_en": "This is general guidance, not a confirmed field diagnosis. Symptoms may resemble other problems; obtain local confirmation before making control decisions.",
+      "tags": [
+        "جرب التفاح",
+        "Apple Scab",
+        "Venturia inaequalis",
+        "apple"
+      ],
+      "sources": [
+        {
+          "organization": "University Extension / Official Plant Health Resource",
+          "title": "Apple scab of apples and crabapples",
+          "url": "https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-in-minnesota/yard-and-garden-problems/apple-scab",
+          "language": "en",
+          "supports": [
+            "causes",
+            "symptoms",
+            "management"
+          ]
+        }
+      ],
+      "updated_at": "2026-12-10"
+    },
+    {
+      "id": "apple_black_rot",
+      "class_label": "Apple___Black_rot",
+      "name_en": "Apple Black Rot",
+      "name_ar": "العفن الأسود في التفاح",
+      "scientific_name": "Botryosphaeria obtusa",
+      "category": "fungal_disease",
+      "affected_crops": [
+        "apple"
+      ],
+      "severity_default": "medium",
+      "summary_ar": "العفن الأسود في التفاح مشكلة زراعية تصيب محصول apple، وتختلف شدتها حسب الصنف والظروف البيئية ومرحلة نمو النبات.",
+      "summary_en": "Apple Black Rot affects apple; severity varies with cultivar, environmental conditions, and plant growth stage.",
+      "causes_ar": [
+        "يرتبط هذا التصنيف بالمسبب المعروف باسم Botryosphaeria obtusa.",
+        "قد تنتقل الإصابة من نباتات أو بقايا مصابة، وتختلف طرق الانتقال حسب المسبب."
+      ],
+      "causes_en": [
+        "This class is associated with Botryosphaeria obtusa.",
+        "Infection may originate from affected plants or crop debris; transmission depends on the causal organism."
+      ],
+      "symptoms_ar": [
+        "بقع ورقية دائرية ذات مركز فاتح وحافة أرجوانية.",
+        "تعفن بني بالثمار قد يظهر في حلقات، ثم تجف الثمرة وتتحنط.",
+        "تقرحات غائرة أو متشققة على الأفرع."
+      ],
+      "symptoms_en": [
+        "Circular leaf spots with tan centers and purple margins.",
+        "Brown fruit rot may form rings; fruit can shrivel into mummies.",
+        "Sunken or cracked branch cankers."
+      ],
+      "favorable_conditions_ar": [
+        "قد تساعد الرطوبة أو ابتلال الأنسجة النباتية على تطور بعض الإصابات.",
+        "تؤثر كثافة النباتات والتهوية والطقس المحلي في شدة الأعراض."
+      ],
+      "favorable_conditions_en": [
+        "Moisture or prolonged wetness may favor development of some infections.",
+        "Canopy density, airflow, and local weather influence symptom severity."
+      ],
+      "immediate_actions_ar": [
+        "افحص النبات كاملًا ولا تعتمد على نتيجة التطبيق وحدها لتأكيد التشخيص.",
+        "أزل الأجزاء شديدة الإصابة عند الحاجة، ونظف الأدوات، واطلب تأكيدًا من مختص إذا كانت الأعراض غير واضحة."
+      ],
+      "immediate_actions_en": [
+        "Inspect the whole plant and do not treat the app result alone as a confirmed diagnosis.",
+        "Remove severely affected material when appropriate, sanitize tools, and seek expert confirmation if symptoms are unclear."
+      ],
+      "treatment_guidance_ar": [
+        "تعتمد الإدارة على التشخيص الصحيح والنظافة الزراعية وتقليل مصادر العدوى ومراقبة الحقل.",
+        "لا تستخدم مبيدًا إلا إذا كان مسجلًا للمحصول والمشكلة في بلدك، وبعد استشارة مختص واتباع الملصق وفترة ما قبل الحصاد."
+      ],
+      "treatment_guidance_en": [
+        "Management depends on correct diagnosis, sanitation, reducing inoculum, and field monitoring.",
+        "Use a pesticide only if locally registered for the crop and problem, after expert advice and in accordance with the label and pre-harvest interval."
+      ],
+      "prevention_ar": [
+        "استخدم بذورًا أو شتلات سليمة ومن مصدر موثوق.",
+        "أزل بقايا النباتات المصابة واتبع دورة زراعية مناسبة عندما تنطبق.",
+        "حافظ على تهوية جيدة وتجنب نقل التربة أو العصارة الملوثة بالأدوات."
+      ],
+      "prevention_en": [
+        "Use healthy seed or transplants from a reputable source.",
+        "Remove infected plant debris and rotate crops where applicable.",
+        "Maintain good airflow and avoid moving contaminated soil or sap on tools."
+      ],
+      "when_to_escalate_ar": "استشر مهندسًا زراعيًا أو مختصًا محليًا إذا انتشرت الأعراض بسرعة، أو كانت الإصابة شديدة، أو لم تكن متأكدًا من التشخيص، وقبل استخدام أي منتج مكافحة.",
+      "when_to_escalate_en": "Consult a local agricultural specialist if symptoms spread rapidly, the problem is severe, the diagnosis is uncertain, or before using any control product.",
+      "disclaimer_ar": "هذه معلومات إرشادية عامة وليست تشخيصًا حقليًا مؤكدًا. قد تتشابه الأعراض مع مشكلات أخرى؛ اطلب تأكيدًا محليًا قبل اتخاذ قرارات المكافحة.",
+      "disclaimer_en": "This is general guidance, not a confirmed field diagnosis. Symptoms may resemble other problems; obtain local confirmation before making control decisions.",
+      "tags": [
+        "العفن الأسود في التفاح",
+        "Apple Black Rot",
+        "Botryosphaeria obtusa",
+        "apple"
+      ],
+      "sources": [
+        {
+          "organization": "University Extension / Official Plant Health Resource",
+          "title": "Black rot – apple diagnostic guide",
+          "url": "https://apps.extension.umn.edu/garden/diagnose/plant/fruit/apple/leavesspots.html",
+          "language": "en",
+          "supports": [
+            "causes",
+            "symptoms",
+            "management"
+          ]
+        }
+      ],
+      "updated_at": "2026-12-10"
+    },
+    {
+      "id": "apple_cedar_apple_rust",
+      "class_label": "Apple___Cedar_apple_rust",
+      "name_en": "Cedar Apple Rust",
+      "name_ar": "صدأ التفاح والأرز",
+      "scientific_name": "Gymnosporangium juniperi-virginianae",
+      "category": "fungal_disease",
+      "affected_crops": [
+        "apple"
+      ],
+      "severity_default": "medium",
+      "summary_ar": "صدأ التفاح والأرز مشكلة زراعية تصيب محصول apple، وتختلف شدتها حسب الصنف والظروف البيئية ومرحلة نمو النبات.",
+      "summary_en": "Cedar Apple Rust affects apple; severity varies with cultivar, environmental conditions, and plant growth stage.",
+      "causes_ar": [
+        "يرتبط هذا التصنيف بالمسبب المعروف باسم Gymnosporangium juniperi-virginianae.",
+        "قد تنتقل الإصابة من نباتات أو بقايا مصابة، وتختلف طرق الانتقال حسب المسبب."
+      ],
+      "causes_en": [
+        "This class is associated with Gymnosporangium juniperi-virginianae.",
+        "Infection may originate from affected plants or crop debris; transmission depends on the causal organism."
+      ],
+      "symptoms_ar": [
+        "بقع صفراء تتحول إلى برتقالية زاهية على الأوراق.",
+        "قد تظهر زوائد أنبوبية أسفل الورقة وبقع خشنة على الثمار.",
+        "توجد عفص بنية على العرعر القريب وقد تظهر عليها زوائد برتقالية هلامية."
+      ],
+      "symptoms_en": [
+        "Yellow leaf spots turn bright orange.",
+        "Fringed tubes may form beneath leaves and rough spots may occur on fruit.",
+        "Brown galls on nearby junipers may produce orange gelatinous structures."
+      ],
+      "favorable_conditions_ar": [
+        "قد تساعد الرطوبة أو ابتلال الأنسجة النباتية على تطور بعض الإصابات.",
+        "تؤثر كثافة النباتات والتهوية والطقس المحلي في شدة الأعراض."
+      ],
+      "favorable_conditions_en": [
+        "Moisture or prolonged wetness may favor development of some infections.",
+        "Canopy density, airflow, and local weather influence symptom severity."
+      ],
+      "immediate_actions_ar": [
+        "افحص النبات كاملًا ولا تعتمد على نتيجة التطبيق وحدها لتأكيد التشخيص.",
+        "أزل الأجزاء شديدة الإصابة عند الحاجة، ونظف الأدوات، واطلب تأكيدًا من مختص إذا كانت الأعراض غير واضحة."
+      ],
+      "immediate_actions_en": [
+        "Inspect the whole plant and do not treat the app result alone as a confirmed diagnosis.",
+        "Remove severely affected material when appropriate, sanitize tools, and seek expert confirmation if symptoms are unclear."
+      ],
+      "treatment_guidance_ar": [
+        "تعتمد الإدارة على التشخيص الصحيح والنظافة الزراعية وتقليل مصادر العدوى ومراقبة الحقل.",
+        "لا تستخدم مبيدًا إلا إذا كان مسجلًا للمحصول والمشكلة في بلدك، وبعد استشارة مختص واتباع الملصق وفترة ما قبل الحصاد."
+      ],
+      "treatment_guidance_en": [
+        "Management depends on correct diagnosis, sanitation, reducing inoculum, and field monitoring.",
+        "Use a pesticide only if locally registered for the crop and problem, after expert advice and in accordance with the label and pre-harvest interval."
+      ],
+      "prevention_ar": [
+        "استخدم بذورًا أو شتلات سليمة ومن مصدر موثوق.",
+        "أزل بقايا النباتات المصابة واتبع دورة زراعية مناسبة عندما تنطبق.",
+        "حافظ على تهوية جيدة وتجنب نقل التربة أو العصارة الملوثة بالأدوات."
+      ],
+      "prevention_en": [
+        "Use healthy seed or transplants from a reputable source.",
+        "Remove infected plant debris and rotate crops where applicable.",
+        "Maintain good airflow and avoid moving contaminated soil or sap on tools."
+      ],
+      "when_to_escalate_ar": "استشر مهندسًا زراعيًا أو مختصًا محليًا إذا انتشرت الأعراض بسرعة، أو كانت الإصابة شديدة، أو لم تكن متأكدًا من التشخيص، وقبل استخدام أي منتج مكافحة.",
+      "when_to_escalate_en": "Consult a local agricultural specialist if symptoms spread rapidly, the problem is severe, the diagnosis is uncertain, or before using any control product.",
+      "disclaimer_ar": "هذه معلومات إرشادية عامة وليست تشخيصًا حقليًا مؤكدًا. قد تتشابه الأعراض مع مشكلات أخرى؛ اطلب تأكيدًا محليًا قبل اتخاذ قرارات المكافحة.",
+      "disclaimer_en": "This is general guidance, not a confirmed field diagnosis. Symptoms may resemble other problems; obtain local confirmation before making control decisions.",
+      "tags": [
+        "صدأ التفاح والأرز",
+        "Cedar Apple Rust",
+        "Gymnosporangium juniperi-virginianae",
+        "apple"
+      ],
+      "sources": [
+        {
+          "organization": "University Extension / Official Plant Health Resource",
+          "title": "Cedar-apple rust – apple diagnostic guide",
+          "url": "https://apps.extension.umn.edu/garden/diagnose/plant/fruit/apple/leavesspots.html",
+          "language": "en",
+          "supports": [
+            "causes",
+            "symptoms",
+            "management"
+          ]
+        }
+      ],
+      "updated_at": "2026-12-10"
+    },
+    {
+      "id": "cherry_powdery_mildew",
+      "class_label": "Cherry_(including_sour)___Powdery_mildew",
+      "name_en": "Cherry Powdery Mildew",
+      "name_ar": "البياض الدقيقي على الكرز",
+      "scientific_name": "Podosphaera clandestina",
+      "category": "fungal_disease",
+      "affected_crops": [
+        "cherry"
+      ],
+      "severity_default": "medium",
+      "summary_ar": "البياض الدقيقي على الكرز مشكلة زراعية تصيب محصول cherry، وتختلف شدتها حسب الصنف والظروف البيئية ومرحلة نمو النبات.",
+      "summary_en": "Cherry Powdery Mildew affects cherry; severity varies with cultivar, environmental conditions, and plant growth stage.",
+      "causes_ar": [
+        "يرتبط هذا التصنيف بالمسبب المعروف باسم Podosphaera clandestina.",
+        "قد تنتقل الإصابة من نباتات أو بقايا مصابة، وتختلف طرق الانتقال حسب المسبب."
+      ],
+      "causes_en": [
+        "This class is associated with Podosphaera clandestina.",
+        "Infection may originate from affected plants or crop debris; transmission depends on the causal organism."
+      ],
+      "symptoms_ar": [
+        "طبقة بيضاء مسحوقية على الأوراق أو النموات الحديثة.",
+        "قد تلتف الأوراق أو تتجعد وتتشوه.",
+        "قد يضعف نمو الأفرع الصغيرة."
+      ],
+      "symptoms_en": [
+        "White powdery patches on leaves or young shoots.",
+        "Leaves may curl, crinkle, or become distorted.",
+        "Young shoot growth may be reduced."
+      ],
+      "favorable_conditions_ar": [
+        "قد تساعد الرطوبة أو ابتلال الأنسجة النباتية على تطور بعض الإصابات.",
+        "تؤثر كثافة النباتات والتهوية والطقس المحلي في شدة الأعراض."
+      ],
+      "favorable_conditions_en": [
+        "Moisture or prolonged wetness may favor development of some infections.",
+        "Canopy density, airflow, and local weather influence symptom severity."
+      ],
+      "immediate_actions_ar": [
+        "افحص النبات كاملًا ولا تعتمد على نتيجة التطبيق وحدها لتأكيد التشخيص.",
+        "أزل الأجزاء شديدة الإصابة عند الحاجة، ونظف الأدوات، واطلب تأكيدًا من مختص إذا كانت الأعراض غير واضحة."
+      ],
+      "immediate_actions_en": [
+        "Inspect the whole plant and do not treat the app result alone as a confirmed diagnosis.",
+        "Remove severely affected material when appropriate, sanitize tools, and seek expert confirmation if symptoms are unclear."
+      ],
+      "treatment_guidance_ar": [
+        "تعتمد الإدارة على التشخيص الصحيح والنظافة الزراعية وتقليل مصادر العدوى ومراقبة الحقل.",
+        "لا تستخدم مبيدًا إلا إذا كان مسجلًا للمحصول والمشكلة في بلدك، وبعد استشارة مختص واتباع الملصق وفترة ما قبل الحصاد."
+      ],
+      "treatment_guidance_en": [
+        "Management depends on correct diagnosis, sanitation, reducing inoculum, and field monitoring.",
+        "Use a pesticide only if locally registered for the crop and problem, after expert advice and in accordance with the label and pre-harvest interval."
+      ],
+      "prevention_ar": [
+        "استخدم بذورًا أو شتلات سليمة ومن مصدر موثوق.",
+        "أزل بقايا النباتات المصابة واتبع دورة زراعية مناسبة عندما تنطبق.",
+        "حافظ على تهوية جيدة وتجنب نقل التربة أو العصارة الملوثة بالأدوات."
+      ],
+      "prevention_en": [
+        "Use healthy seed or transplants from a reputable source.",
+        "Remove infected plant debris and rotate crops where applicable.",
+        "Maintain good airflow and avoid moving contaminated soil or sap on tools."
+      ],
+      "when_to_escalate_ar": "استشر مهندسًا زراعيًا أو مختصًا محليًا إذا انتشرت الأعراض بسرعة، أو كانت الإصابة شديدة، أو لم تكن متأكدًا من التشخيص، وقبل استخدام أي منتج مكافحة.",
+      "when_to_escalate_en": "Consult a local agricultural specialist if symptoms spread rapidly, the problem is severe, the diagnosis is uncertain, or before using any control product.",
+      "disclaimer_ar": "هذه معلومات إرشادية عامة وليست تشخيصًا حقليًا مؤكدًا. قد تتشابه الأعراض مع مشكلات أخرى؛ اطلب تأكيدًا محليًا قبل اتخاذ قرارات المكافحة.",
+      "disclaimer_en": "This is general guidance, not a confirmed field diagnosis. Symptoms may resemble other problems; obtain local confirmation before making control decisions.",
+      "tags": [
+        "البياض الدقيقي على الكرز",
+        "Cherry Powdery Mildew",
+        "Podosphaera clandestina",
+        "cherry"
+      ],
+      "sources": [
+        {
+          "organization": "University Extension / Official Plant Health Resource",
+          "title": "Powdery mildew – extension diagnostic resources",
+          "url": "https://extension.umn.edu/garden-and-home/yard-and-garden/yard-and-garden-problems",
+          "language": "en",
+          "supports": [
+            "causes",
+            "symptoms",
+            "management"
+          ]
+        }
+      ],
+      "updated_at": "2026-12-10"
+    },
+    {
+      "id": "corn_gray_leaf_spot",
+      "class_label": "Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot",
+      "name_en": "Corn Gray Leaf Spot",
+      "name_ar": "تبقع الأوراق الرمادي في الذرة",
+      "scientific_name": "Cercospora zeae-maydis species complex",
+      "category": "fungal_disease",
+      "affected_crops": [
+        "corn"
+      ],
+      "severity_default": "medium",
+      "summary_ar": "تبقع الأوراق الرمادي في الذرة مشكلة زراعية تصيب محصول corn، وتختلف شدتها حسب الصنف والظروف البيئية ومرحلة نمو النبات.",
+      "summary_en": "Corn Gray Leaf Spot affects corn; severity varies with cultivar, environmental conditions, and plant growth stage.",
+      "causes_ar": [
+        "يرتبط هذا التصنيف بالمسبب المعروف باسم Cercospora zeae-maydis species complex.",
+        "قد تنتقل الإصابة من نباتات أو بقايا مصابة، وتختلف طرق الانتقال حسب المسبب."
+      ],
+      "causes_en": [
+        "This class is associated with Cercospora zeae-maydis species complex.",
+        "Infection may originate from affected plants or crop debris; transmission depends on the causal organism."
+      ],
+      "symptoms_ar": [
+        "آفات مستطيلة رمادية أو بنية تحدها عروق الورقة.",
+        "قد تتسع البقع وتتحد وتجف مساحات من الورقة.",
+        "تبدأ غالبًا في الأوراق السفلية."
+      ],
+      "symptoms_en": [
+        "Rectangular gray or brown lesions bounded by leaf veins.",
+        "Lesions may enlarge and merge, blighting leaf areas.",
+        "Symptoms often begin on lower leaves."
+      ],
+      "favorable_conditions_ar": [
+        "قد تساعد الرطوبة أو ابتلال الأنسجة النباتية على تطور بعض الإصابات.",
+        "تؤثر كثافة النباتات والتهوية والطقس المحلي في شدة الأعراض."
+      ],
+      "favorable_conditions_en": [
+        "Moisture or prolonged wetness may favor development of some infections.",
+        "Canopy density, airflow, and local weather influence symptom severity."
+      ],
+      "immediate_actions_ar": [
+        "افحص النبات كاملًا ولا تعتمد على نتيجة التطبيق وحدها لتأكيد التشخيص.",
+        "أزل الأجزاء شديدة الإصابة عند الحاجة، ونظف الأدوات، واطلب تأكيدًا من مختص إذا كانت الأعراض غير واضحة."
+      ],
+      "immediate_actions_en": [
+        "Inspect the whole plant and do not treat the app result alone as a confirmed diagnosis.",
+        "Remove severely affected material when appropriate, sanitize tools, and seek expert confirmation if symptoms are unclear."
+      ],
+      "treatment_guidance_ar": [
+        "تعتمد الإدارة على التشخيص الصحيح والنظافة الزراعية وتقليل مصادر العدوى ومراقبة الحقل.",
+        "لا تستخدم مبيدًا إلا إذا كان مسجلًا للمحصول والمشكلة في بلدك، وبعد استشارة مختص واتباع الملصق وفترة ما قبل الحصاد."
+      ],
+      "treatment_guidance_en": [
+        "Management depends on correct diagnosis, sanitation, reducing inoculum, and field monitoring.",
+        "Use a pesticide only if locally registered for the crop and problem, after expert advice and in accordance with the label and pre-harvest interval."
+      ],
+      "prevention_ar": [
+        "استخدم بذورًا أو شتلات سليمة ومن مصدر موثوق.",
+        "أزل بقايا النباتات المصابة واتبع دورة زراعية مناسبة عندما تنطبق.",
+        "حافظ على تهوية جيدة وتجنب نقل التربة أو العصارة الملوثة بالأدوات."
+      ],
+      "prevention_en": [
+        "Use healthy seed or transplants from a reputable source.",
+        "Remove infected plant debris and rotate crops where applicable.",
+        "Maintain good airflow and avoid moving contaminated soil or sap on tools."
+      ],
+      "when_to_escalate_ar": "استشر مهندسًا زراعيًا أو مختصًا محليًا إذا انتشرت الأعراض بسرعة، أو كانت الإصابة شديدة، أو لم تكن متأكدًا من التشخيص، وقبل استخدام أي منتج مكافحة.",
+      "when_to_escalate_en": "Consult a local agricultural specialist if symptoms spread rapidly, the problem is severe, the diagnosis is uncertain, or before using any control product.",
+      "disclaimer_ar": "هذه معلومات إرشادية عامة وليست تشخيصًا حقليًا مؤكدًا. قد تتشابه الأعراض مع مشكلات أخرى؛ اطلب تأكيدًا محليًا قبل اتخاذ قرارات المكافحة.",
+      "disclaimer_en": "This is general guidance, not a confirmed field diagnosis. Symptoms may resemble other problems; obtain local confirmation before making control decisions.",
+      "tags": [
+        "تبقع الأوراق الرمادي في الذرة",
+        "Corn Gray Leaf Spot",
+        "Cercospora zeae-maydis species complex",
+        "corn"
+      ],
+      "sources": [
+        {
+          "organization": "University Extension / Official Plant Health Resource",
+          "title": "Gray leaf spot on corn",
+          "url": "https://extension.umn.edu/agriculture/crop-production/corn/gray-leaf-spot-on-corn",
+          "language": "en",
+          "supports": [
+            "causes",
+            "symptoms",
+            "management"
+          ]
+        }
+      ],
+      "updated_at": "2026-12-10"
+    },
+    {
+      "id": "corn_common_rust",
+      "class_label": "Corn_(maize)___Common_rust_",
+      "name_en": "Corn Common Rust",
+      "name_ar": "الصدأ الشائع في الذرة",
+      "scientific_name": "Puccinia sorghi",
+      "category": "fungal_disease",
+      "affected_crops": [
+        "corn"
+      ],
+      "severity_default": "medium",
+      "summary_ar": "الصدأ الشائع في الذرة مشكلة زراعية تصيب محصول corn، وتختلف شدتها حسب الصنف والظروف البيئية ومرحلة نمو النبات.",
+      "summary_en": "Corn Common Rust affects corn; severity varies with cultivar, environmental conditions, and plant growth stage.",
+      "causes_ar": [
+        "يرتبط هذا التصنيف بالمسبب المعروف باسم Puccinia sorghi.",
+        "قد تنتقل الإصابة من نباتات أو بقايا مصابة، وتختلف طرق الانتقال حسب المسبب."
+      ],
+      "causes_en": [
+        "This class is associated with Puccinia sorghi.",
+        "Infection may originate from affected plants or crop debris; transmission depends on the causal organism."
+      ],
+      "symptoms_ar": [
+        "بثرات طويلة برتقالية بنية أو بنية داكنة على سطحي الورقة.",
+        "قد تترك البثرات مسحوقًا ملونًا عند لمسها.",
+        "قد تصفر الأوراق في الإصابات الشديدة."
+      ],
+      "symptoms_en": [
+        "Elongated orange-brown to dark brown pustules on both leaf surfaces.",
+        "Pustules may leave colored spores when rubbed.",
+        "Severe infections may cause leaf yellowing."
+      ],
+      "favorable_conditions_ar": [
+        "قد تساعد الرطوبة أو ابتلال الأنسجة النباتية على تطور بعض الإصابات.",
+        "تؤثر كثافة النباتات والتهوية والطقس المحلي في شدة الأعراض."
+      ],
+      "favorable_conditions_en": [
+        "Moisture or prolonged wetness may favor development of some infections.",
+        "Canopy density, airflow, and local weather influence symptom severity."
+      ],
+      "immediate_actions_ar": [
+        "افحص النبات كاملًا ولا تعتمد على نتيجة التطبيق وحدها لتأكيد التشخيص.",
+        "أزل الأجزاء شديدة الإصابة عند الحاجة، ونظف الأدوات، واطلب تأكيدًا من مختص إذا كانت الأعراض غير واضحة."
+      ],
+      "immediate_actions_en": [
+        "Inspect the whole plant and do not treat the app result alone as a confirmed diagnosis.",
+        "Remove severely affected material when appropriate, sanitize tools, and seek expert confirmation if symptoms are unclear."
+      ],
+      "treatment_guidance_ar": [
+        "تعتمد الإدارة على التشخيص الصحيح والنظافة الزراعية وتقليل مصادر العدوى ومراقبة الحقل.",
+        "لا تستخدم مبيدًا إلا إذا كان مسجلًا للمحصول والمشكلة في بلدك، وبعد استشارة مختص واتباع الملصق وفترة ما قبل الحصاد."
+      ],
+      "treatment_guidance_en": [
+        "Management depends on correct diagnosis, sanitation, reducing inoculum, and field monitoring.",
+        "Use a pesticide only if locally registered for the crop and problem, after expert advice and in accordance with the label and pre-harvest interval."
+      ],
+      "prevention_ar": [
+        "استخدم بذورًا أو شتلات سليمة ومن مصدر موثوق.",
+        "أزل بقايا النباتات المصابة واتبع دورة زراعية مناسبة عندما تنطبق.",
+        "حافظ على تهوية جيدة وتجنب نقل التربة أو العصارة الملوثة بالأدوات."
+      ],
+      "prevention_en": [
+        "Use healthy seed or transplants from a reputable source.",
+        "Remove infected plant debris and rotate crops where applicable.",
+        "Maintain good airflow and avoid moving contaminated soil or sap on tools."
+      ],
+      "when_to_escalate_ar": "استشر مهندسًا زراعيًا أو مختصًا محليًا إذا انتشرت الأعراض بسرعة، أو كانت الإصابة شديدة، أو لم تكن متأكدًا من التشخيص، وقبل استخدام أي منتج مكافحة.",
+      "when_to_escalate_en": "Consult a local agricultural specialist if symptoms spread rapidly, the problem is severe, the diagnosis is uncertain, or before using any control product.",
+      "disclaimer_ar": "هذه معلومات إرشادية عامة وليست تشخيصًا حقليًا مؤكدًا. قد تتشابه الأعراض مع مشكلات أخرى؛ اطلب تأكيدًا محليًا قبل اتخاذ قرارات المكافحة.",
+      "disclaimer_en": "This is general guidance, not a confirmed field diagnosis. Symptoms may resemble other problems; obtain local confirmation before making control decisions.",
+      "tags": [
+        "الصدأ الشائع في الذرة",
+        "Corn Common Rust",
+        "Puccinia sorghi",
+        "corn"
+      ],
+      "sources": [
+        {
+          "organization": "University Extension / Official Plant Health Resource",
+          "title": "Common rust on corn",
+          "url": "https://extension.umn.edu/agriculture/crop-production/corn/common-rust-on-corn",
+          "language": "en",
+          "supports": [
+            "causes",
+            "symptoms",
+            "management"
+          ]
+        }
+      ],
+      "updated_at": "2026-12-10"
+    },
+    {
+      "id": "corn_northern_leaf_blight",
+      "class_label": "Corn_(maize)___Northern_Leaf_Blight",
+      "name_en": "Northern Corn Leaf Blight",
+      "name_ar": "لفحة أوراق الذرة الشمالية",
+      "scientific_name": "Exserohilum turcicum",
+      "category": "fungal_disease",
+      "affected_crops": [
+        "corn"
+      ],
+      "severity_default": "medium",
+      "summary_ar": "لفحة أوراق الذرة الشمالية مشكلة زراعية تصيب محصول corn، وتختلف شدتها حسب الصنف والظروف البيئية ومرحلة نمو النبات.",
+      "summary_en": "Northern Corn Leaf Blight affects corn; severity varies with cultivar, environmental conditions, and plant growth stage.",
+      "causes_ar": [
+        "يرتبط هذا التصنيف بالمسبب المعروف باسم Exserohilum turcicum.",
+        "قد تنتقل الإصابة من نباتات أو بقايا مصابة، وتختلف طرق الانتقال حسب المسبب."
+      ],
+      "causes_en": [
+        "This class is associated with Exserohilum turcicum.",
+        "Infection may originate from affected plants or crop debris; transmission depends on the causal organism."
+      ],
+      "symptoms_ar": [
+        "آفات طويلة بيضاوية تشبه السيجار، تبدأ رمادية مخضرة ثم تصبح بنية فاتحة.",
+        "تبدأ غالبًا بالأوراق السفلية ثم تصعد لأعلى.",
+        "قد تجف الأوراق عند شدة الإصابة."
+      ],
+      "symptoms_en": [
+        "Long elliptical or cigar-shaped lesions, initially gray-green and later tan.",
+        "Symptoms often start on lower leaves and move upward.",
+        "Leaves may blight in severe infections."
+      ],
+      "favorable_conditions_ar": [
+        "قد تساعد الرطوبة أو ابتلال الأنسجة النباتية على تطور بعض الإصابات.",
+        "تؤثر كثافة النباتات والتهوية والطقس المحلي في شدة الأعراض."
+      ],
+      "favorable_conditions_en": [
+        "Moisture or prolonged wetness may favor development of some infections.",
+        "Canopy density, airflow, and local weather influence symptom severity."
+      ],
+      "immediate_actions_ar": [
+        "افحص النبات كاملًا ولا تعتمد على نتيجة التطبيق وحدها لتأكيد التشخيص.",
+        "أزل الأجزاء شديدة الإصابة عند الحاجة، ونظف الأدوات، واطلب تأكيدًا من مختص إذا كانت الأعراض غير واضحة."
+      ],
+      "immediate_actions_en": [
+        "Inspect the whole plant and do not treat the app result alone as a confirmed diagnosis.",
+        "Remove severely affected material when appropriate, sanitize tools, and seek expert confirmation if symptoms are unclear."
+      ],
+      "treatment_guidance_ar": [
+        "تعتمد الإدارة على التشخيص الصحيح والنظافة الزراعية وتقليل مصادر العدوى ومراقبة الحقل.",
+        "لا تستخدم مبيدًا إلا إذا كان مسجلًا للمحصول والمشكلة في بلدك، وبعد استشارة مختص واتباع الملصق وفترة ما قبل الحصاد."
+      ],
+      "treatment_guidance_en": [
+        "Management depends on correct diagnosis, sanitation, reducing inoculum, and field monitoring.",
+        "Use a pesticide only if locally registered for the crop and problem, after expert advice and in accordance with the label and pre-harvest interval."
+      ],
+      "prevention_ar": [
+        "استخدم بذورًا أو شتلات سليمة ومن مصدر موثوق.",
+        "أزل بقايا النباتات المصابة واتبع دورة زراعية مناسبة عندما تنطبق.",
+        "حافظ على تهوية جيدة وتجنب نقل التربة أو العصارة الملوثة بالأدوات."
+      ],
+      "prevention_en": [
+        "Use healthy seed or transplants from a reputable source.",
+        "Remove infected plant debris and rotate crops where applicable.",
+        "Maintain good airflow and avoid moving contaminated soil or sap on tools."
+      ],
+      "when_to_escalate_ar": "استشر مهندسًا زراعيًا أو مختصًا محليًا إذا انتشرت الأعراض بسرعة، أو كانت الإصابة شديدة، أو لم تكن متأكدًا من التشخيص، وقبل استخدام أي منتج مكافحة.",
+      "when_to_escalate_en": "Consult a local agricultural specialist if symptoms spread rapidly, the problem is severe, the diagnosis is uncertain, or before using any control product.",
+      "disclaimer_ar": "هذه معلومات إرشادية عامة وليست تشخيصًا حقليًا مؤكدًا. قد تتشابه الأعراض مع مشكلات أخرى؛ اطلب تأكيدًا محليًا قبل اتخاذ قرارات المكافحة.",
+      "disclaimer_en": "This is general guidance, not a confirmed field diagnosis. Symptoms may resemble other problems; obtain local confirmation before making control decisions.",
+      "tags": [
+        "لفحة أوراق الذرة الشمالية",
+        "Northern Corn Leaf Blight",
+        "Exserohilum turcicum",
+        "corn"
+      ],
+      "sources": [
+        {
+          "organization": "University Extension / Official Plant Health Resource",
+          "title": "Northern corn leaf blight",
+          "url": "https://extension.umn.edu/agriculture/crop-production/corn/northern-corn-leaf-blight",
+          "language": "en",
+          "supports": [
+            "causes",
+            "symptoms",
+            "management"
+          ]
+        }
+      ],
+      "updated_at": "2026-12-10"
+    },
+    {
+      "id": "grape_black_rot",
+      "class_label": "Grape___Black_rot",
+      "name_en": "Grape Black Rot",
+      "name_ar": "العفن الأسود في العنب",
+      "scientific_name": "Guignardia bidwellii",
+      "category": "fungal_disease",
+      "affected_crops": [
+        "grape"
+      ],
+      "severity_default": "medium",
+      "summary_ar": "العفن الأسود في العنب مشكلة زراعية تصيب محصول grape، وتختلف شدتها حسب الصنف والظروف البيئية ومرحلة نمو النبات.",
+      "summary_en": "Grape Black Rot affects grape; severity varies with cultivar, environmental conditions, and plant growth stage.",
+      "causes_ar": [
+        "يرتبط هذا التصنيف بالمسبب المعروف باسم Guignardia bidwellii.",
+        "قد تنتقل الإصابة من نباتات أو بقايا مصابة، وتختلف طرق الانتقال حسب المسبب."
+      ],
+      "causes_en": [
+        "This class is associated with Guignardia bidwellii.",
+        "Infection may originate from affected plants or crop debris; transmission depends on the causal organism."
+      ],
+      "symptoms_ar": [
+        "بقع بنية صغيرة على الأوراق قد تحاط بحافة داكنة.",
+        "بقع بنية على الحبات تتسع ثم تجف الحبات وتصبح سوداء متحجرة.",
+        "قد تظهر آفات على الأعناق والأفرع."
+      ],
+      "symptoms_en": [
+        "Small brown leaf spots, sometimes with dark margins.",
+        "Brown berry lesions enlarge; berries shrivel into black mummies.",
+        "Lesions may occur on petioles and shoots."
+      ],
+      "favorable_conditions_ar": [
+        "قد تساعد الرطوبة أو ابتلال الأنسجة النباتية على تطور بعض الإصابات.",
+        "تؤثر كثافة النباتات والتهوية والطقس المحلي في شدة الأعراض."
+      ],
+      "favorable_conditions_en": [
+        "Moisture or prolonged wetness may favor development of some infections.",
+        "Canopy density, airflow, and local weather influence symptom severity."
+      ],
+      "immediate_actions_ar": [
+        "افحص النبات كاملًا ولا تعتمد على نتيجة التطبيق وحدها لتأكيد التشخيص.",
+        "أزل الأجزاء شديدة الإصابة عند الحاجة، ونظف الأدوات، واطلب تأكيدًا من مختص إذا كانت الأعراض غير واضحة."
+      ],
+      "immediate_actions_en": [
+        "Inspect the whole plant and do not treat the app result alone as a confirmed diagnosis.",
+        "Remove severely affected material when appropriate, sanitize tools, and seek expert confirmation if symptoms are unclear."
+      ],
+      "treatment_guidance_ar": [
+        "تعتمد الإدارة على التشخيص الصحيح والنظافة الزراعية وتقليل مصادر العدوى ومراقبة الحقل.",
+        "لا تستخدم مبيدًا إلا إذا كان مسجلًا للمحصول والمشكلة في بلدك، وبعد استشارة مختص واتباع الملصق وفترة ما قبل الحصاد."
+      ],
+      "treatment_guidance_en": [
+        "Management depends on correct diagnosis, sanitation, reducing inoculum, and field monitoring.",
+        "Use a pesticide only if locally registered for the crop and problem, after expert advice and in accordance with the label and pre-harvest interval."
+      ],
+      "prevention_ar": [
+        "استخدم بذورًا أو شتلات سليمة ومن مصدر موثوق.",
+        "أزل بقايا النباتات المصابة واتبع دورة زراعية مناسبة عندما تنطبق.",
+        "حافظ على تهوية جيدة وتجنب نقل التربة أو العصارة الملوثة بالأدوات."
+      ],
+      "prevention_en": [
+        "Use healthy seed or transplants from a reputable source.",
+        "Remove infected plant debris and rotate crops where applicable.",
+        "Maintain good airflow and avoid moving contaminated soil or sap on tools."
+      ],
+      "when_to_escalate_ar": "استشر مهندسًا زراعيًا أو مختصًا محليًا إذا انتشرت الأعراض بسرعة، أو كانت الإصابة شديدة، أو لم تكن متأكدًا من التشخيص، وقبل استخدام أي منتج مكافحة.",
+      "when_to_escalate_en": "Consult a local agricultural specialist if symptoms spread rapidly, the problem is severe, the diagnosis is uncertain, or before using any control product.",
+      "disclaimer_ar": "هذه معلومات إرشادية عامة وليست تشخيصًا حقليًا مؤكدًا. قد تتشابه الأعراض مع مشكلات أخرى؛ اطلب تأكيدًا محليًا قبل اتخاذ قرارات المكافحة.",
+      "disclaimer_en": "This is general guidance, not a confirmed field diagnosis. Symptoms may resemble other problems; obtain local confirmation before making control decisions.",
+      "tags": [
+        "العفن الأسود في العنب",
+        "Grape Black Rot",
+        "Guignardia bidwellii",
+        "grape"
+      ],
+      "sources": [
+        {
+          "organization": "University Extension / Official Plant Health Resource",
+          "title": "Grape disease resources – Cornell Cooperative Extension",
+          "url": "https://grapesandwine.cals.cornell.edu/extension/",
+          "language": "en",
+          "supports": [
+            "causes",
+            "symptoms",
+            "management"
+          ]
+        }
+      ],
+      "updated_at": "2026-12-10"
+    },
+    {
+      "id": "grape_esca",
+      "class_label": "Grape___Esca_(Black_Measles)",
+      "name_en": "Grape Esca (Black Measles)",
+      "name_ar": "الإسكا (الحصبة السوداء) في العنب",
+      "scientific_name": "Esca disease complex (wood-inhabiting fungi)",
+      "category": "fungal_disease_complex",
+      "affected_crops": [
+        "grape"
+      ],
+      "severity_default": "medium",
+      "summary_ar": "الإسكا (الحصبة السوداء) في العنب مشكلة زراعية تصيب محصول grape، وتختلف شدتها حسب الصنف والظروف البيئية ومرحلة نمو النبات.",
+      "summary_en": "Grape Esca (Black Measles) affects grape; severity varies with cultivar, environmental conditions, and plant growth stage.",
+      "causes_ar": [
+        "يرتبط هذا التصنيف بالمسبب المعروف باسم Esca disease complex (wood-inhabiting fungi).",
+        "قد تنتقل الإصابة من نباتات أو بقايا مصابة، وتختلف طرق الانتقال حسب المسبب."
+      ],
+      "causes_en": [
+        "This class is associated with Esca disease complex (wood-inhabiting fungi).",
+        "Infection may originate from affected plants or crop debris; transmission depends on the causal organism."
+      ],
+      "symptoms_ar": [
+        "اصفرار أو احمرار بين عروق الأوراق مع بقاء العروق خضراء أحيانًا.",
+        "نقاط داكنة صغيرة على الثمار في صورة الحصبة السوداء.",
+        "قد يحدث ذبول مفاجئ للأفرع أو تدهور تدريجي للكرمة."
+      ],
+      "symptoms_en": [
+        "Interveinal yellow or red leaf striping, sometimes with green veins.",
+        "Small dark specks may appear on berries (black measles).",
+        "Shoots may collapse suddenly or vines may decline gradually."
+      ],
+      "favorable_conditions_ar": [
+        "قد تساعد الرطوبة أو ابتلال الأنسجة النباتية على تطور بعض الإصابات.",
+        "تؤثر كثافة النباتات والتهوية والطقس المحلي في شدة الأعراض."
+      ],
+      "favorable_conditions_en": [
+        "Moisture or prolonged wetness may favor development of some infections.",
+        "Canopy density, airflow, and local weather influence symptom severity."
+      ],
+      "immediate_actions_ar": [
+        "افحص النبات كاملًا ولا تعتمد على نتيجة التطبيق وحدها لتأكيد التشخيص.",
+        "أزل الأجزاء شديدة الإصابة عند الحاجة، ونظف الأدوات، واطلب تأكيدًا من مختص إذا كانت الأعراض غير واضحة."
+      ],
+      "immediate_actions_en": [
+        "Inspect the whole plant and do not treat the app result alone as a confirmed diagnosis.",
+        "Remove severely affected material when appropriate, sanitize tools, and seek expert confirmation if symptoms are unclear."
+      ],
+      "treatment_guidance_ar": [
+        "تعتمد الإدارة على التشخيص الصحيح والنظافة الزراعية وتقليل مصادر العدوى ومراقبة الحقل.",
+        "لا تستخدم مبيدًا إلا إذا كان مسجلًا للمحصول والمشكلة في بلدك، وبعد استشارة مختص واتباع الملصق وفترة ما قبل الحصاد."
+      ],
+      "treatment_guidance_en": [
+        "Management depends on correct diagnosis, sanitation, reducing inoculum, and field monitoring.",
+        "Use a pesticide only if locally registered for the crop and problem, after expert advice and in accordance with the label and pre-harvest interval."
+      ],
+      "prevention_ar": [
+        "استخدم بذورًا أو شتلات سليمة ومن مصدر موثوق.",
+        "أزل بقايا النباتات المصابة واتبع دورة زراعية مناسبة عندما تنطبق.",
+        "حافظ على تهوية جيدة وتجنب نقل التربة أو العصارة الملوثة بالأدوات."
+      ],
+      "prevention_en": [
+        "Use healthy seed or transplants from a reputable source.",
+        "Remove infected plant debris and rotate crops where applicable.",
+        "Maintain good airflow and avoid moving contaminated soil or sap on tools."
+      ],
+      "when_to_escalate_ar": "استشر مهندسًا زراعيًا أو مختصًا محليًا إذا انتشرت الأعراض بسرعة، أو كانت الإصابة شديدة، أو لم تكن متأكدًا من التشخيص، وقبل استخدام أي منتج مكافحة.",
+      "when_to_escalate_en": "Consult a local agricultural specialist if symptoms spread rapidly, the problem is severe, the diagnosis is uncertain, or before using any control product.",
+      "disclaimer_ar": "هذه معلومات إرشادية عامة وليست تشخيصًا حقليًا مؤكدًا. قد تتشابه الأعراض مع مشكلات أخرى؛ اطلب تأكيدًا محليًا قبل اتخاذ قرارات المكافحة.",
+      "disclaimer_en": "This is general guidance, not a confirmed field diagnosis. Symptoms may resemble other problems; obtain local confirmation before making control decisions.",
+      "tags": [
+        "الإسكا (الحصبة السوداء) في العنب",
+        "Grape Esca (Black Measles)",
+        "Esca disease complex (wood-inhabiting fungi)",
+        "grape"
+      ],
+      "sources": [
+        {
+          "organization": "University Extension / Official Plant Health Resource",
+          "title": "Grapevine trunk disease resources – UC IPM",
+          "url": "https://ipm.ucanr.edu/agriculture/grape/",
+          "language": "en",
+          "supports": [
+            "causes",
+            "symptoms",
+            "management"
+          ]
+        }
+      ],
+      "updated_at": "2026-12-10"
+    },
+    {
+      "id": "grape_leaf_blight",
+      "class_label": "Grape___Leaf_blight_(Isariopsis_Leaf_Spot)",
+      "name_en": "Grape Leaf Blight (Isariopsis Leaf Spot)",
+      "name_ar": "لفحة أوراق العنب (تبقع إيزاريوبسيس)",
+      "scientific_name": "Pseudocercospora vitis (syn. Isariopsis clavispora)",
+      "category": "fungal_disease",
+      "affected_crops": [
+        "grape"
+      ],
+      "severity_default": "medium",
+      "summary_ar": "لفحة أوراق العنب (تبقع إيزاريوبسيس) مشكلة زراعية تصيب محصول grape، وتختلف شدتها حسب الصنف والظروف البيئية ومرحلة نمو النبات.",
+      "summary_en": "Grape Leaf Blight (Isariopsis Leaf Spot) affects grape; severity varies with cultivar, environmental conditions, and plant growth stage.",
+      "causes_ar": [
+        "يرتبط هذا التصنيف بالمسبب المعروف باسم Pseudocercospora vitis (syn. Isariopsis clavispora).",
+        "قد تنتقل الإصابة من نباتات أو بقايا مصابة، وتختلف طرق الانتقال حسب المسبب."
+      ],
+      "causes_en": [
+        "This class is associated with Pseudocercospora vitis (syn. Isariopsis clavispora).",
+        "Infection may originate from affected plants or crop debris; transmission depends on the causal organism."
+      ],
+      "symptoms_ar": [
+        "بقع بنية أو رمادية بنية صغيرة على الأوراق.",
+        "قد تتسع البقع وتتحد وتؤدي إلى اصفرار الأوراق.",
+        "قد تتساقط الأوراق مبكرًا عند شدة الإصابة."
+      ],
+      "symptoms_en": [
+        "Small brown to gray-brown leaf spots.",
+        "Spots may enlarge and merge, causing yellowing.",
+        "Premature leaf drop may occur in severe cases."
+      ],
+      "favorable_conditions_ar": [
+        "قد تساعد الرطوبة أو ابتلال الأنسجة النباتية على تطور بعض الإصابات.",
+        "تؤثر كثافة النباتات والتهوية والطقس المحلي في شدة الأعراض."
+      ],
+      "favorable_conditions_en": [
+        "Moisture or prolonged wetness may favor development of some infections.",
+        "Canopy density, airflow, and local weather influence symptom severity."
+      ],
+      "immediate_actions_ar": [
+        "افحص النبات كاملًا ولا تعتمد على نتيجة التطبيق وحدها لتأكيد التشخيص.",
+        "أزل الأجزاء شديدة الإصابة عند الحاجة، ونظف الأدوات، واطلب تأكيدًا من مختص إذا كانت الأعراض غير واضحة."
+      ],
+      "immediate_actions_en": [
+        "Inspect the whole plant and do not treat the app result alone as a confirmed diagnosis.",
+        "Remove severely affected material when appropriate, sanitize tools, and seek expert confirmation if symptoms are unclear."
+      ],
+      "treatment_guidance_ar": [
+        "تعتمد الإدارة على التشخيص الصحيح والنظافة الزراعية وتقليل مصادر العدوى ومراقبة الحقل.",
+        "لا تستخدم مبيدًا إلا إذا كان مسجلًا للمحصول والمشكلة في بلدك، وبعد استشارة مختص واتباع الملصق وفترة ما قبل الحصاد."
+      ],
+      "treatment_guidance_en": [
+        "Management depends on correct diagnosis, sanitation, reducing inoculum, and field monitoring.",
+        "Use a pesticide only if locally registered for the crop and problem, after expert advice and in accordance with the label and pre-harvest interval."
+      ],
+      "prevention_ar": [
+        "استخدم بذورًا أو شتلات سليمة ومن مصدر موثوق.",
+        "أزل بقايا النباتات المصابة واتبع دورة زراعية مناسبة عندما تنطبق.",
+        "حافظ على تهوية جيدة وتجنب نقل التربة أو العصارة الملوثة بالأدوات."
+      ],
+      "prevention_en": [
+        "Use healthy seed or transplants from a reputable source.",
+        "Remove infected plant debris and rotate crops where applicable.",
+        "Maintain good airflow and avoid moving contaminated soil or sap on tools."
+      ],
+      "when_to_escalate_ar": "استشر مهندسًا زراعيًا أو مختصًا محليًا إذا انتشرت الأعراض بسرعة، أو كانت الإصابة شديدة، أو لم تكن متأكدًا من التشخيص، وقبل استخدام أي منتج مكافحة.",
+      "when_to_escalate_en": "Consult a local agricultural specialist if symptoms spread rapidly, the problem is severe, the diagnosis is uncertain, or before using any control product.",
+      "disclaimer_ar": "هذه معلومات إرشادية عامة وليست تشخيصًا حقليًا مؤكدًا. قد تتشابه الأعراض مع مشكلات أخرى؛ اطلب تأكيدًا محليًا قبل اتخاذ قرارات المكافحة.",
+      "disclaimer_en": "This is general guidance, not a confirmed field diagnosis. Symptoms may resemble other problems; obtain local confirmation before making control decisions.",
+      "tags": [
+        "لفحة أوراق العنب (تبقع إيزاريوبسيس)",
+        "Grape Leaf Blight (Isariopsis Leaf Spot)",
+        "Pseudocercospora vitis (syn. Isariopsis clavispora)",
+        "grape"
+      ],
+      "sources": [
+        {
+          "organization": "University Extension / Official Plant Health Resource",
+          "title": "Grape disease resources – Cornell Cooperative Extension",
+          "url": "https://grapesandwine.cals.cornell.edu/extension/",
+          "language": "en",
+          "supports": [
+            "causes",
+            "symptoms",
+            "management"
+          ]
+        }
+      ],
+      "updated_at": "2026-12-10"
+    },
+    {
+      "id": "orange_huanglongbing",
+      "class_label": "Orange___Haunglongbing_(Citrus_greening)",
+      "name_en": "Citrus Huanglongbing (Citrus Greening)",
+      "name_ar": "مرض اخضرار الموالح",
+      "scientific_name": "Candidatus Liberibacter spp.",
+      "category": "bacterial_disease",
+      "affected_crops": [
+        "orange"
+      ],
+      "severity_default": "medium",
+      "summary_ar": "مرض اخضرار الموالح مشكلة زراعية تصيب محصول orange، وتختلف شدتها حسب الصنف والظروف البيئية ومرحلة نمو النبات.",
+      "summary_en": "Citrus Huanglongbing (Citrus Greening) affects orange; severity varies with cultivar, environmental conditions, and plant growth stage.",
+      "causes_ar": [
+        "يرتبط هذا التصنيف بالمسبب المعروف باسم Candidatus Liberibacter spp..",
+        "قد تنتقل الإصابة من نباتات أو بقايا مصابة، وتختلف طرق الانتقال حسب المسبب."
+      ],
+      "causes_en": [
+        "This class is associated with Candidatus Liberibacter spp..",
+        "Infection may originate from affected plants or crop debris; transmission depends on the causal organism."
+      ],
+      "symptoms_ar": [
+        "اصفرار غير متماثل أو تبقع مرقش غير منتظم على الأوراق.",
+        "ثمار صغيرة أو غير منتظمة اللون والشكل وقد يكون طعمها مرًا.",
+        "تدهور تدريجي للشجرة وتساقط الثمار."
+      ],
+      "symptoms_en": [
+        "Asymmetric leaf yellowing or irregular blotchy mottling.",
+        "Small or misshapen fruit with uneven color and sometimes bitter taste.",
+        "Gradual tree decline and fruit drop."
+      ],
+      "favorable_conditions_ar": [
+        "قد تساعد الرطوبة أو ابتلال الأنسجة النباتية على تطور بعض الإصابات.",
+        "تؤثر كثافة النباتات والتهوية والطقس المحلي في شدة الأعراض."
+      ],
+      "favorable_conditions_en": [
+        "Moisture or prolonged wetness may favor development of some infections.",
+        "Canopy density, airflow, and local weather influence symptom severity."
+      ],
+      "immediate_actions_ar": [
+        "افحص النبات كاملًا ولا تعتمد على نتيجة التطبيق وحدها لتأكيد التشخيص.",
+        "أزل الأجزاء شديدة الإصابة عند الحاجة، ونظف الأدوات، واطلب تأكيدًا من مختص إذا كانت الأعراض غير واضحة."
+      ],
+      "immediate_actions_en": [
+        "Inspect the whole plant and do not treat the app result alone as a confirmed diagnosis.",
+        "Remove severely affected material when appropriate, sanitize tools, and seek expert confirmation if symptoms are unclear."
+      ],
+      "treatment_guidance_ar": [
+        "تعتمد الإدارة على التشخيص الصحيح والنظافة الزراعية وتقليل مصادر العدوى ومراقبة الحقل.",
+        "لا تستخدم مبيدًا إلا إذا كان مسجلًا للمحصول والمشكلة في بلدك، وبعد استشارة مختص واتباع الملصق وفترة ما قبل الحصاد."
+      ],
+      "treatment_guidance_en": [
+        "Management depends on correct diagnosis, sanitation, reducing inoculum, and field monitoring.",
+        "Use a pesticide only if locally registered for the crop and problem, after expert advice and in accordance with the label and pre-harvest interval."
+      ],
+      "prevention_ar": [
+        "استخدم بذورًا أو شتلات سليمة ومن مصدر موثوق.",
+        "أزل بقايا النباتات المصابة واتبع دورة زراعية مناسبة عندما تنطبق.",
+        "حافظ على تهوية جيدة وتجنب نقل التربة أو العصارة الملوثة بالأدوات."
+      ],
+      "prevention_en": [
+        "Use healthy seed or transplants from a reputable source.",
+        "Remove infected plant debris and rotate crops where applicable.",
+        "Maintain good airflow and avoid moving contaminated soil or sap on tools."
+      ],
+      "when_to_escalate_ar": "استشر مهندسًا زراعيًا أو مختصًا محليًا إذا انتشرت الأعراض بسرعة، أو كانت الإصابة شديدة، أو لم تكن متأكدًا من التشخيص، وقبل استخدام أي منتج مكافحة.",
+      "when_to_escalate_en": "Consult a local agricultural specialist if symptoms spread rapidly, the problem is severe, the diagnosis is uncertain, or before using any control product.",
+      "disclaimer_ar": "هذه معلومات إرشادية عامة وليست تشخيصًا حقليًا مؤكدًا. قد تتشابه الأعراض مع مشكلات أخرى؛ اطلب تأكيدًا محليًا قبل اتخاذ قرارات المكافحة.",
+      "disclaimer_en": "This is general guidance, not a confirmed field diagnosis. Symptoms may resemble other problems; obtain local confirmation before making control decisions.",
+      "tags": [
+        "مرض اخضرار الموالح",
+        "Citrus Huanglongbing (Citrus Greening)",
+        "Candidatus Liberibacter spp.",
+        "orange"
+      ],
+      "sources": [
+        {
+          "organization": "University Extension / Official Plant Health Resource",
+          "title": "Citrus Greening",
+          "url": "https://www.aphis.usda.gov/plant-pests-diseases/citrus-diseases/citrus-greening",
+          "language": "en",
+          "supports": [
+            "causes",
+            "symptoms",
+            "management"
+          ]
+        }
+      ],
+      "updated_at": "2026-12-10"
+    },
+    {
+      "id": "peach_bacterial_spot",
+      "class_label": "Peach___Bacterial_spot",
+      "name_en": "Peach Bacterial Spot",
+      "name_ar": "التبقع البكتيري في الخوخ",
+      "scientific_name": "Xanthomonas arboricola pv. pruni",
+      "category": "bacterial_disease",
+      "affected_crops": [
+        "peach"
+      ],
+      "severity_default": "medium",
+      "summary_ar": "التبقع البكتيري في الخوخ مشكلة زراعية تصيب محصول peach، وتختلف شدتها حسب الصنف والظروف البيئية ومرحلة نمو النبات.",
+      "summary_en": "Peach Bacterial Spot affects peach; severity varies with cultivar, environmental conditions, and plant growth stage.",
+      "causes_ar": [
+        "يرتبط هذا التصنيف بالمسبب المعروف باسم Xanthomonas arboricola pv. pruni.",
+        "قد تنتقل الإصابة من نباتات أو بقايا مصابة، وتختلف طرق الانتقال حسب المسبب."
+      ],
+      "causes_en": [
+        "This class is associated with Xanthomonas arboricola pv. pruni.",
+        "Infection may originate from affected plants or crop debris; transmission depends on the causal organism."
+      ],
+      "symptoms_ar": [
+        "بقع صغيرة داكنة أو زاوية على الأوراق وقد تسقط الأنسجة المصابة.",
+        "بقع غائرة على الثمار قد تتشقق أو تفرز صمغًا.",
+        "قد تظهر تقرحات على الأفرع الصغيرة."
+      ],
+      "symptoms_en": [
+        "Small dark or angular leaf spots; dead tissue may drop out.",
+        "Sunken fruit spots may crack or exude gum.",
+        "Twig lesions may occur."
+      ],
+      "favorable_conditions_ar": [
+        "قد تساعد الرطوبة أو ابتلال الأنسجة النباتية على تطور بعض الإصابات.",
+        "تؤثر كثافة النباتات والتهوية والطقس المحلي في شدة الأعراض."
+      ],
+      "favorable_conditions_en": [
+        "Moisture or prolonged wetness may favor development of some infections.",
+        "Canopy density, airflow, and local weather influence symptom severity."
+      ],
+      "immediate_actions_ar": [
+        "افحص النبات كاملًا ولا تعتمد على نتيجة التطبيق وحدها لتأكيد التشخيص.",
+        "أزل الأجزاء شديدة الإصابة عند الحاجة، ونظف الأدوات، واطلب تأكيدًا من مختص إذا كانت الأعراض غير واضحة."
+      ],
+      "immediate_actions_en": [
+        "Inspect the whole plant and do not treat the app result alone as a confirmed diagnosis.",
+        "Remove severely affected material when appropriate, sanitize tools, and seek expert confirmation if symptoms are unclear."
+      ],
+      "treatment_guidance_ar": [
+        "تعتمد الإدارة على التشخيص الصحيح والنظافة الزراعية وتقليل مصادر العدوى ومراقبة الحقل.",
+        "لا تستخدم مبيدًا إلا إذا كان مسجلًا للمحصول والمشكلة في بلدك، وبعد استشارة مختص واتباع الملصق وفترة ما قبل الحصاد."
+      ],
+      "treatment_guidance_en": [
+        "Management depends on correct diagnosis, sanitation, reducing inoculum, and field monitoring.",
+        "Use a pesticide only if locally registered for the crop and problem, after expert advice and in accordance with the label and pre-harvest interval."
+      ],
+      "prevention_ar": [
+        "استخدم بذورًا أو شتلات سليمة ومن مصدر موثوق.",
+        "أزل بقايا النباتات المصابة واتبع دورة زراعية مناسبة عندما تنطبق.",
+        "حافظ على تهوية جيدة وتجنب نقل التربة أو العصارة الملوثة بالأدوات."
+      ],
+      "prevention_en": [
+        "Use healthy seed or transplants from a reputable source.",
+        "Remove infected plant debris and rotate crops where applicable.",
+        "Maintain good airflow and avoid moving contaminated soil or sap on tools."
+      ],
+      "when_to_escalate_ar": "استشر مهندسًا زراعيًا أو مختصًا محليًا إذا انتشرت الأعراض بسرعة، أو كانت الإصابة شديدة، أو لم تكن متأكدًا من التشخيص، وقبل استخدام أي منتج مكافحة.",
+      "when_to_escalate_en": "Consult a local agricultural specialist if symptoms spread rapidly, the problem is severe, the diagnosis is uncertain, or before using any control product.",
+      "disclaimer_ar": "هذه معلومات إرشادية عامة وليست تشخيصًا حقليًا مؤكدًا. قد تتشابه الأعراض مع مشكلات أخرى؛ اطلب تأكيدًا محليًا قبل اتخاذ قرارات المكافحة.",
+      "disclaimer_en": "This is general guidance, not a confirmed field diagnosis. Symptoms may resemble other problems; obtain local confirmation before making control decisions.",
+      "tags": [
+        "التبقع البكتيري في الخوخ",
+        "Peach Bacterial Spot",
+        "Xanthomonas arboricola pv. pruni",
+        "peach"
+      ],
+      "sources": [
+        {
+          "organization": "University Extension / Official Plant Health Resource",
+          "title": "Peach diseases – University of Georgia Extension",
+          "url": "https://extension.uga.edu/publications/detail.html?number=C877",
+          "language": "en",
+          "supports": [
+            "causes",
+            "symptoms",
+            "management"
+          ]
+        }
+      ],
+      "updated_at": "2026-12-10"
+    },
+    {
+      "id": "bell_pepper_bacterial_spot",
+      "class_label": "Pepper,_bell___Bacterial_spot",
+      "name_en": "Bell Pepper Bacterial Spot",
+      "name_ar": "التبقع البكتيري في الفلفل الرومي",
+      "scientific_name": "Xanthomonas spp.",
+      "category": "bacterial_disease",
+      "affected_crops": [
+        "bell_pepper"
+      ],
+      "severity_default": "medium",
+      "summary_ar": "التبقع البكتيري في الفلفل الرومي مشكلة زراعية تصيب محصول bell_pepper، وتختلف شدتها حسب الصنف والظروف البيئية ومرحلة نمو النبات.",
+      "summary_en": "Bell Pepper Bacterial Spot affects bell_pepper; severity varies with cultivar, environmental conditions, and plant growth stage.",
+      "causes_ar": [
+        "يرتبط هذا التصنيف بالمسبب المعروف باسم Xanthomonas spp..",
+        "قد تنتقل الإصابة من نباتات أو بقايا مصابة، وتختلف طرق الانتقال حسب المسبب."
+      ],
+      "causes_en": [
+        "This class is associated with Xanthomonas spp..",
+        "Infection may originate from affected plants or crop debris; transmission depends on the causal organism."
+      ],
+      "symptoms_ar": [
+        "بقع صغيرة مائية أو داكنة على الأوراق وقد تحاط بهالة صفراء.",
+        "قد تتحد البقع وتسقط الأنسجة المصابة.",
+        "قد تظهر بقع مرتفعة أو خشنة على الثمار."
+      ],
+      "symptoms_en": [
+        "Small water-soaked or dark leaf spots, sometimes with yellow halos.",
+        "Spots may merge and cause tissue to drop out.",
+        "Raised or rough lesions may occur on fruit."
+      ],
+      "favorable_conditions_ar": [
+        "قد تساعد الرطوبة أو ابتلال الأنسجة النباتية على تطور بعض الإصابات.",
+        "تؤثر كثافة النباتات والتهوية والطقس المحلي في شدة الأعراض."
+      ],
+      "favorable_conditions_en": [
+        "Moisture or prolonged wetness may favor development of some infections.",
+        "Canopy density, airflow, and local weather influence symptom severity."
+      ],
+      "immediate_actions_ar": [
+        "افحص النبات كاملًا ولا تعتمد على نتيجة التطبيق وحدها لتأكيد التشخيص.",
+        "أزل الأجزاء شديدة الإصابة عند الحاجة، ونظف الأدوات، واطلب تأكيدًا من مختص إذا كانت الأعراض غير واضحة."
+      ],
+      "immediate_actions_en": [
+        "Inspect the whole plant and do not treat the app result alone as a confirmed diagnosis.",
+        "Remove severely affected material when appropriate, sanitize tools, and seek expert confirmation if symptoms are unclear."
+      ],
+      "treatment_guidance_ar": [
+        "تعتمد الإدارة على التشخيص الصحيح والنظافة الزراعية وتقليل مصادر العدوى ومراقبة الحقل.",
+        "لا تستخدم مبيدًا إلا إذا كان مسجلًا للمحصول والمشكلة في بلدك، وبعد استشارة مختص واتباع الملصق وفترة ما قبل الحصاد."
+      ],
+      "treatment_guidance_en": [
+        "Management depends on correct diagnosis, sanitation, reducing inoculum, and field monitoring.",
+        "Use a pesticide only if locally registered for the crop and problem, after expert advice and in accordance with the label and pre-harvest interval."
+      ],
+      "prevention_ar": [
+        "استخدم بذورًا أو شتلات سليمة ومن مصدر موثوق.",
+        "أزل بقايا النباتات المصابة واتبع دورة زراعية مناسبة عندما تنطبق.",
+        "حافظ على تهوية جيدة وتجنب نقل التربة أو العصارة الملوثة بالأدوات."
+      ],
+      "prevention_en": [
+        "Use healthy seed or transplants from a reputable source.",
+        "Remove infected plant debris and rotate crops where applicable.",
+        "Maintain good airflow and avoid moving contaminated soil or sap on tools."
+      ],
+      "when_to_escalate_ar": "استشر مهندسًا زراعيًا أو مختصًا محليًا إذا انتشرت الأعراض بسرعة، أو كانت الإصابة شديدة، أو لم تكن متأكدًا من التشخيص، وقبل استخدام أي منتج مكافحة.",
+      "when_to_escalate_en": "Consult a local agricultural specialist if symptoms spread rapidly, the problem is severe, the diagnosis is uncertain, or before using any control product.",
+      "disclaimer_ar": "هذه معلومات إرشادية عامة وليست تشخيصًا حقليًا مؤكدًا. قد تتشابه الأعراض مع مشكلات أخرى؛ اطلب تأكيدًا محليًا قبل اتخاذ قرارات المكافحة.",
+      "disclaimer_en": "This is general guidance, not a confirmed field diagnosis. Symptoms may resemble other problems; obtain local confirmation before making control decisions.",
+      "tags": [
+        "التبقع البكتيري في الفلفل الرومي",
+        "Bell Pepper Bacterial Spot",
+        "Xanthomonas spp.",
+        "bell_pepper"
+      ],
+      "sources": [
+        {
+          "organization": "University Extension / Official Plant Health Resource",
+          "title": "Bacterial spot of tomato and pepper",
+          "url": "https://extension.umn.edu/agriculture/specialty-crops/vegetable-farming/disease-management/bacterial-spot-of-tomato-and-pepper",
+          "language": "en",
+          "supports": [
+            "causes",
+            "symptoms",
+            "management"
+          ]
+        }
+      ],
+      "updated_at": "2026-12-10"
+    },
+    {
+      "id": "potato_early_blight",
+      "class_label": "Potato___Early_blight",
+      "name_en": "Potato Early Blight",
+      "name_ar": "اللفحة المبكرة في البطاطس",
+      "scientific_name": "Alternaria solani",
+      "category": "fungal_disease",
+      "affected_crops": [
+        "potato"
+      ],
+      "severity_default": "medium",
+      "summary_ar": "اللفحة المبكرة في البطاطس مشكلة زراعية تصيب محصول potato، وتختلف شدتها حسب الصنف والظروف البيئية ومرحلة نمو النبات.",
+      "summary_en": "Potato Early Blight affects potato; severity varies with cultivar, environmental conditions, and plant growth stage.",
+      "causes_ar": [
+        "يرتبط هذا التصنيف بالمسبب المعروف باسم Alternaria solani.",
+        "قد تنتقل الإصابة من نباتات أو بقايا مصابة، وتختلف طرق الانتقال حسب المسبب."
+      ],
+      "causes_en": [
+        "This class is associated with Alternaria solani.",
+        "Infection may originate from affected plants or crop debris; transmission depends on the causal organism."
+      ],
+      "symptoms_ar": [
+        "بقع بنية داكنة على الأوراق الأكبر عمرًا غالبًا وبداخلها حلقات متداخلة.",
+        "قد تصفر الأوراق وتجف وتتساقط.",
+        "قد تظهر آفات داكنة غائرة على الدرنات."
+      ],
+      "symptoms_en": [
+        "Dark brown spots, often on older leaves, with concentric rings.",
+        "Leaves may yellow, dry, and drop.",
+        "Dark sunken lesions may occur on tubers."
+      ],
+      "favorable_conditions_ar": [
+        "قد تساعد الرطوبة أو ابتلال الأنسجة النباتية على تطور بعض الإصابات.",
+        "تؤثر كثافة النباتات والتهوية والطقس المحلي في شدة الأعراض."
+      ],
+      "favorable_conditions_en": [
+        "Moisture or prolonged wetness may favor development of some infections.",
+        "Canopy density, airflow, and local weather influence symptom severity."
+      ],
+      "immediate_actions_ar": [
+        "افحص النبات كاملًا ولا تعتمد على نتيجة التطبيق وحدها لتأكيد التشخيص.",
+        "أزل الأجزاء شديدة الإصابة عند الحاجة، ونظف الأدوات، واطلب تأكيدًا من مختص إذا كانت الأعراض غير واضحة."
+      ],
+      "immediate_actions_en": [
+        "Inspect the whole plant and do not treat the app result alone as a confirmed diagnosis.",
+        "Remove severely affected material when appropriate, sanitize tools, and seek expert confirmation if symptoms are unclear."
+      ],
+      "treatment_guidance_ar": [
+        "تعتمد الإدارة على التشخيص الصحيح والنظافة الزراعية وتقليل مصادر العدوى ومراقبة الحقل.",
+        "لا تستخدم مبيدًا إلا إذا كان مسجلًا للمحصول والمشكلة في بلدك، وبعد استشارة مختص واتباع الملصق وفترة ما قبل الحصاد."
+      ],
+      "treatment_guidance_en": [
+        "Management depends on correct diagnosis, sanitation, reducing inoculum, and field monitoring.",
+        "Use a pesticide only if locally registered for the crop and problem, after expert advice and in accordance with the label and pre-harvest interval."
+      ],
+      "prevention_ar": [
+        "استخدم بذورًا أو شتلات سليمة ومن مصدر موثوق.",
+        "أزل بقايا النباتات المصابة واتبع دورة زراعية مناسبة عندما تنطبق.",
+        "حافظ على تهوية جيدة وتجنب نقل التربة أو العصارة الملوثة بالأدوات."
+      ],
+      "prevention_en": [
+        "Use healthy seed or transplants from a reputable source.",
+        "Remove infected plant debris and rotate crops where applicable.",
+        "Maintain good airflow and avoid moving contaminated soil or sap on tools."
+      ],
+      "when_to_escalate_ar": "استشر مهندسًا زراعيًا أو مختصًا محليًا إذا انتشرت الأعراض بسرعة، أو كانت الإصابة شديدة، أو لم تكن متأكدًا من التشخيص، وقبل استخدام أي منتج مكافحة.",
+      "when_to_escalate_en": "Consult a local agricultural specialist if symptoms spread rapidly, the problem is severe, the diagnosis is uncertain, or before using any control product.",
+      "disclaimer_ar": "هذه معلومات إرشادية عامة وليست تشخيصًا حقليًا مؤكدًا. قد تتشابه الأعراض مع مشكلات أخرى؛ اطلب تأكيدًا محليًا قبل اتخاذ قرارات المكافحة.",
+      "disclaimer_en": "This is general guidance, not a confirmed field diagnosis. Symptoms may resemble other problems; obtain local confirmation before making control decisions.",
+      "tags": [
+        "اللفحة المبكرة في البطاطس",
+        "Potato Early Blight",
+        "Alternaria solani",
+        "potato"
+      ],
+      "sources": [
+        {
+          "organization": "University Extension / Official Plant Health Resource",
+          "title": "Potato disease management – extension resources",
+          "url": "https://extension.umn.edu/plant-diseases",
+          "language": "en",
+          "supports": [
+            "causes",
+            "symptoms",
+            "management"
+          ]
+        }
+      ],
+      "updated_at": "2026-12-10"
+    },
+    {
+      "id": "potato_late_blight",
+      "class_label": "Potato___Late_blight",
+      "name_en": "Potato Late Blight",
+      "name_ar": "اللفحة المتأخرة في البطاطس",
+      "scientific_name": "Phytophthora infestans",
+      "category": "oomycete_disease",
+      "affected_crops": [
+        "potato"
+      ],
+      "severity_default": "medium",
+      "summary_ar": "اللفحة المتأخرة في البطاطس مشكلة زراعية تصيب محصول potato، وتختلف شدتها حسب الصنف والظروف البيئية ومرحلة نمو النبات.",
+      "summary_en": "Potato Late Blight affects potato; severity varies with cultivar, environmental conditions, and plant growth stage.",
+      "causes_ar": [
+        "يرتبط هذا التصنيف بالمسبب المعروف باسم Phytophthora infestans.",
+        "قد تنتقل الإصابة من نباتات أو بقايا مصابة، وتختلف طرق الانتقال حسب المسبب."
+      ],
+      "causes_en": [
+        "This class is associated with Phytophthora infestans.",
+        "Infection may originate from affected plants or crop debris; transmission depends on the causal organism."
+      ],
+      "symptoms_ar": [
+        "بقع مائية أو زيتية داكنة على الأوراق تتحول إلى بني.",
+        "قد يظهر نمو أبيض أسفل الورقة في الرطوبة العالية.",
+        "قد تصاب السيقان والدرنات ويحدث انهيار سريع للنبات."
+      ],
+      "symptoms_en": [
+        "Water-soaked or greasy dark leaf patches turn brown.",
+        "White growth may appear on leaf undersides in humid conditions.",
+        "Stems and tubers may be affected and plants can collapse rapidly."
+      ],
+      "favorable_conditions_ar": [
+        "قد تساعد الرطوبة أو ابتلال الأنسجة النباتية على تطور بعض الإصابات.",
+        "تؤثر كثافة النباتات والتهوية والطقس المحلي في شدة الأعراض."
+      ],
+      "favorable_conditions_en": [
+        "Moisture or prolonged wetness may favor development of some infections.",
+        "Canopy density, airflow, and local weather influence symptom severity."
+      ],
+      "immediate_actions_ar": [
+        "افحص النبات كاملًا ولا تعتمد على نتيجة التطبيق وحدها لتأكيد التشخيص.",
+        "أزل الأجزاء شديدة الإصابة عند الحاجة، ونظف الأدوات، واطلب تأكيدًا من مختص إذا كانت الأعراض غير واضحة."
+      ],
+      "immediate_actions_en": [
+        "Inspect the whole plant and do not treat the app result alone as a confirmed diagnosis.",
+        "Remove severely affected material when appropriate, sanitize tools, and seek expert confirmation if symptoms are unclear."
+      ],
+      "treatment_guidance_ar": [
+        "تعتمد الإدارة على التشخيص الصحيح والنظافة الزراعية وتقليل مصادر العدوى ومراقبة الحقل.",
+        "لا تستخدم مبيدًا إلا إذا كان مسجلًا للمحصول والمشكلة في بلدك، وبعد استشارة مختص واتباع الملصق وفترة ما قبل الحصاد."
+      ],
+      "treatment_guidance_en": [
+        "Management depends on correct diagnosis, sanitation, reducing inoculum, and field monitoring.",
+        "Use a pesticide only if locally registered for the crop and problem, after expert advice and in accordance with the label and pre-harvest interval."
+      ],
+      "prevention_ar": [
+        "استخدم بذورًا أو شتلات سليمة ومن مصدر موثوق.",
+        "أزل بقايا النباتات المصابة واتبع دورة زراعية مناسبة عندما تنطبق.",
+        "حافظ على تهوية جيدة وتجنب نقل التربة أو العصارة الملوثة بالأدوات."
+      ],
+      "prevention_en": [
+        "Use healthy seed or transplants from a reputable source.",
+        "Remove infected plant debris and rotate crops where applicable.",
+        "Maintain good airflow and avoid moving contaminated soil or sap on tools."
+      ],
+      "when_to_escalate_ar": "استشر مهندسًا زراعيًا أو مختصًا محليًا إذا انتشرت الأعراض بسرعة، أو كانت الإصابة شديدة، أو لم تكن متأكدًا من التشخيص، وقبل استخدام أي منتج مكافحة.",
+      "when_to_escalate_en": "Consult a local agricultural specialist if symptoms spread rapidly, the problem is severe, the diagnosis is uncertain, or before using any control product.",
+      "disclaimer_ar": "هذه معلومات إرشادية عامة وليست تشخيصًا حقليًا مؤكدًا. قد تتشابه الأعراض مع مشكلات أخرى؛ اطلب تأكيدًا محليًا قبل اتخاذ قرارات المكافحة.",
+      "disclaimer_en": "This is general guidance, not a confirmed field diagnosis. Symptoms may resemble other problems; obtain local confirmation before making control decisions.",
+      "tags": [
+        "اللفحة المتأخرة في البطاطس",
+        "Potato Late Blight",
+        "Phytophthora infestans",
+        "potato"
+      ],
+      "sources": [
+        {
+          "organization": "University Extension / Official Plant Health Resource",
+          "title": "Managing tomato diseases successfully – Cornell Vegetables",
+          "url": "https://www.vegetables.cornell.edu/pest-management/disease-factsheets/managing-tomato-diseases-successfully/",
+          "language": "en",
+          "supports": [
+            "causes",
+            "symptoms",
+            "management"
+          ]
+        }
+      ],
+      "updated_at": "2026-12-10"
+    },
+    {
+      "id": "squash_powdery_mildew",
+      "class_label": "Squash___Powdery_mildew",
+      "name_en": "Squash Powdery Mildew",
+      "name_ar": "البياض الدقيقي على القرع",
+      "scientific_name": "Podosphaera xanthii and Golovinomyces cichoracearum",
+      "category": "fungal_disease",
+      "affected_crops": [
+        "squash"
+      ],
+      "severity_default": "medium",
+      "summary_ar": "البياض الدقيقي على القرع مشكلة زراعية تصيب محصول squash، وتختلف شدتها حسب الصنف والظروف البيئية ومرحلة نمو النبات.",
+      "summary_en": "Squash Powdery Mildew affects squash; severity varies with cultivar, environmental conditions, and plant growth stage.",
+      "causes_ar": [
+        "يرتبط هذا التصنيف بالمسبب المعروف باسم Podosphaera xanthii and Golovinomyces cichoracearum.",
+        "قد تنتقل الإصابة من نباتات أو بقايا مصابة، وتختلف طرق الانتقال حسب المسبب."
+      ],
+      "causes_en": [
+        "This class is associated with Podosphaera xanthii and Golovinomyces cichoracearum.",
+        "Infection may originate from affected plants or crop debris; transmission depends on the causal organism."
+      ],
+      "symptoms_ar": [
+        "بقع أو طبقة بيضاء مسحوقية على الأوراق.",
+        "قد تغطي البقع معظم الورقة ثم تصفر وتجف.",
+        "قد يتأثر نمو النبات والمحصول عند شدة الإصابة."
+      ],
+      "symptoms_en": [
+        "White powdery patches on leaves.",
+        "Patches may cover much of a leaf, followed by yellowing and drying.",
+        "Severe disease may reduce plant growth and yield."
+      ],
+      "favorable_conditions_ar": [
+        "قد تساعد الرطوبة أو ابتلال الأنسجة النباتية على تطور بعض الإصابات.",
+        "تؤثر كثافة النباتات والتهوية والطقس المحلي في شدة الأعراض."
+      ],
+      "favorable_conditions_en": [
+        "Moisture or prolonged wetness may favor development of some infections.",
+        "Canopy density, airflow, and local weather influence symptom severity."
+      ],
+      "immediate_actions_ar": [
+        "افحص النبات كاملًا ولا تعتمد على نتيجة التطبيق وحدها لتأكيد التشخيص.",
+        "أزل الأجزاء شديدة الإصابة عند الحاجة، ونظف الأدوات، واطلب تأكيدًا من مختص إذا كانت الأعراض غير واضحة."
+      ],
+      "immediate_actions_en": [
+        "Inspect the whole plant and do not treat the app result alone as a confirmed diagnosis.",
+        "Remove severely affected material when appropriate, sanitize tools, and seek expert confirmation if symptoms are unclear."
+      ],
+      "treatment_guidance_ar": [
+        "تعتمد الإدارة على التشخيص الصحيح والنظافة الزراعية وتقليل مصادر العدوى ومراقبة الحقل.",
+        "لا تستخدم مبيدًا إلا إذا كان مسجلًا للمحصول والمشكلة في بلدك، وبعد استشارة مختص واتباع الملصق وفترة ما قبل الحصاد."
+      ],
+      "treatment_guidance_en": [
+        "Management depends on correct diagnosis, sanitation, reducing inoculum, and field monitoring.",
+        "Use a pesticide only if locally registered for the crop and problem, after expert advice and in accordance with the label and pre-harvest interval."
+      ],
+      "prevention_ar": [
+        "استخدم بذورًا أو شتلات سليمة ومن مصدر موثوق.",
+        "أزل بقايا النباتات المصابة واتبع دورة زراعية مناسبة عندما تنطبق.",
+        "حافظ على تهوية جيدة وتجنب نقل التربة أو العصارة الملوثة بالأدوات."
+      ],
+      "prevention_en": [
+        "Use healthy seed or transplants from a reputable source.",
+        "Remove infected plant debris and rotate crops where applicable.",
+        "Maintain good airflow and avoid moving contaminated soil or sap on tools."
+      ],
+      "when_to_escalate_ar": "استشر مهندسًا زراعيًا أو مختصًا محليًا إذا انتشرت الأعراض بسرعة، أو كانت الإصابة شديدة، أو لم تكن متأكدًا من التشخيص، وقبل استخدام أي منتج مكافحة.",
+      "when_to_escalate_en": "Consult a local agricultural specialist if symptoms spread rapidly, the problem is severe, the diagnosis is uncertain, or before using any control product.",
+      "disclaimer_ar": "هذه معلومات إرشادية عامة وليست تشخيصًا حقليًا مؤكدًا. قد تتشابه الأعراض مع مشكلات أخرى؛ اطلب تأكيدًا محليًا قبل اتخاذ قرارات المكافحة.",
+      "disclaimer_en": "This is general guidance, not a confirmed field diagnosis. Symptoms may resemble other problems; obtain local confirmation before making control decisions.",
+      "tags": [
+        "البياض الدقيقي على القرع",
+        "Squash Powdery Mildew",
+        "Podosphaera xanthii and Golovinomyces cichoracearum",
+        "squash"
+      ],
+      "sources": [
+        {
+          "organization": "University Extension / Official Plant Health Resource",
+          "title": "Powdery mildew on cucurbits – extension resources",
+          "url": "https://extension.umn.edu/plant-diseases/powdery-mildew-cucurbits",
+          "language": "en",
+          "supports": [
+            "causes",
+            "symptoms",
+            "management"
+          ]
+        }
+      ],
+      "updated_at": "2026-12-10"
+    },
+    {
+      "id": "strawberry_leaf_scorch",
+      "class_label": "Strawberry___Leaf_scorch",
+      "name_en": "Strawberry Leaf Scorch",
+      "name_ar": "لفحة أوراق الفراولة",
+      "scientific_name": "Diplocarpon earlianum",
+      "category": "fungal_disease",
+      "affected_crops": [
+        "strawberry"
+      ],
+      "severity_default": "medium",
+      "summary_ar": "لفحة أوراق الفراولة مشكلة زراعية تصيب محصول strawberry، وتختلف شدتها حسب الصنف والظروف البيئية ومرحلة نمو النبات.",
+      "summary_en": "Strawberry Leaf Scorch affects strawberry; severity varies with cultivar, environmental conditions, and plant growth stage.",
+      "causes_ar": [
+        "يرتبط هذا التصنيف بالمسبب المعروف باسم Diplocarpon earlianum.",
+        "قد تنتقل الإصابة من نباتات أو بقايا مصابة، وتختلف طرق الانتقال حسب المسبب."
+      ],
+      "causes_en": [
+        "This class is associated with Diplocarpon earlianum.",
+        "Infection may originate from affected plants or crop debris; transmission depends on the causal organism."
+      ],
+      "symptoms_ar": [
+        "بقع صغيرة أرجوانية أو بنية داكنة على الأوراق.",
+        "قد تتحد البقع وتتحول أجزاء كبيرة من الورقة إلى البني.",
+        "قد تجف حواف الأوراق وتبدو محترقة."
+      ],
+      "symptoms_en": [
+        "Small purple or dark-brown leaf spots.",
+        "Spots may merge and turn large areas of the leaf brown.",
+        "Leaf margins may dry and appear scorched."
+      ],
+      "favorable_conditions_ar": [
+        "قد تساعد الرطوبة أو ابتلال الأنسجة النباتية على تطور بعض الإصابات.",
+        "تؤثر كثافة النباتات والتهوية والطقس المحلي في شدة الأعراض."
+      ],
+      "favorable_conditions_en": [
+        "Moisture or prolonged wetness may favor development of some infections.",
+        "Canopy density, airflow, and local weather influence symptom severity."
+      ],
+      "immediate_actions_ar": [
+        "افحص النبات كاملًا ولا تعتمد على نتيجة التطبيق وحدها لتأكيد التشخيص.",
+        "أزل الأجزاء شديدة الإصابة عند الحاجة، ونظف الأدوات، واطلب تأكيدًا من مختص إذا كانت الأعراض غير واضحة."
+      ],
+      "immediate_actions_en": [
+        "Inspect the whole plant and do not treat the app result alone as a confirmed diagnosis.",
+        "Remove severely affected material when appropriate, sanitize tools, and seek expert confirmation if symptoms are unclear."
+      ],
+      "treatment_guidance_ar": [
+        "تعتمد الإدارة على التشخيص الصحيح والنظافة الزراعية وتقليل مصادر العدوى ومراقبة الحقل.",
+        "لا تستخدم مبيدًا إلا إذا كان مسجلًا للمحصول والمشكلة في بلدك، وبعد استشارة مختص واتباع الملصق وفترة ما قبل الحصاد."
+      ],
+      "treatment_guidance_en": [
+        "Management depends on correct diagnosis, sanitation, reducing inoculum, and field monitoring.",
+        "Use a pesticide only if locally registered for the crop and problem, after expert advice and in accordance with the label and pre-harvest interval."
+      ],
+      "prevention_ar": [
+        "استخدم بذورًا أو شتلات سليمة ومن مصدر موثوق.",
+        "أزل بقايا النباتات المصابة واتبع دورة زراعية مناسبة عندما تنطبق.",
+        "حافظ على تهوية جيدة وتجنب نقل التربة أو العصارة الملوثة بالأدوات."
+      ],
+      "prevention_en": [
+        "Use healthy seed or transplants from a reputable source.",
+        "Remove infected plant debris and rotate crops where applicable.",
+        "Maintain good airflow and avoid moving contaminated soil or sap on tools."
+      ],
+      "when_to_escalate_ar": "استشر مهندسًا زراعيًا أو مختصًا محليًا إذا انتشرت الأعراض بسرعة، أو كانت الإصابة شديدة، أو لم تكن متأكدًا من التشخيص، وقبل استخدام أي منتج مكافحة.",
+      "when_to_escalate_en": "Consult a local agricultural specialist if symptoms spread rapidly, the problem is severe, the diagnosis is uncertain, or before using any control product.",
+      "disclaimer_ar": "هذه معلومات إرشادية عامة وليست تشخيصًا حقليًا مؤكدًا. قد تتشابه الأعراض مع مشكلات أخرى؛ اطلب تأكيدًا محليًا قبل اتخاذ قرارات المكافحة.",
+      "disclaimer_en": "This is general guidance, not a confirmed field diagnosis. Symptoms may resemble other problems; obtain local confirmation before making control decisions.",
+      "tags": [
+        "لفحة أوراق الفراولة",
+        "Strawberry Leaf Scorch",
+        "Diplocarpon earlianum",
+        "strawberry"
+      ],
+      "sources": [
+        {
+          "organization": "University Extension / Official Plant Health Resource",
+          "title": "Growing strawberries in the home garden – UMN Extension",
+          "url": "https://extension.umn.edu/fruit/growing-strawberries-home-garden",
+          "language": "en",
+          "supports": [
+            "causes",
+            "symptoms",
+            "management"
+          ]
+        }
+      ],
+      "updated_at": "2026-12-10"
+    },
+    {
+      "id": "tomato_late_blight",
+      "class_label": "Tomato___Late_blight",
+      "name_en": "Tomato Late Blight",
+      "name_ar": "اللفحة المتأخرة في الطماطم",
+      "scientific_name": "Phytophthora infestans",
+      "category": "oomycete_disease",
+      "affected_crops": [
+        "tomato"
+      ],
+      "severity_default": "medium",
+      "summary_ar": "اللفحة المتأخرة في الطماطم مشكلة زراعية تصيب محصول tomato، وتختلف شدتها حسب الصنف والظروف البيئية ومرحلة نمو النبات.",
+      "summary_en": "Tomato Late Blight affects tomato; severity varies with cultivar, environmental conditions, and plant growth stage.",
+      "causes_ar": [
+        "يرتبط هذا التصنيف بالمسبب المعروف باسم Phytophthora infestans.",
+        "قد تنتقل الإصابة من نباتات أو بقايا مصابة، وتختلف طرق الانتقال حسب المسبب."
+      ],
+      "causes_en": [
+        "This class is associated with Phytophthora infestans.",
+        "Infection may originate from affected plants or crop debris; transmission depends on the causal organism."
+      ],
+      "symptoms_ar": [
+        "بقع مائية أو زيتية غير منتظمة خضراء داكنة تتحول إلى بني.",
+        "قد يظهر نمو أبيض خفيف أسفل الورقة عند حواف البقع في الرطوبة.",
+        "بقع داكنة على السيقان والثمار وقد تتدهور النباتات بسرعة."
+      ],
+      "symptoms_en": [
+        "Irregular water-soaked or greasy dark-green leaf patches turn brown.",
+        "Fine white growth may appear beneath leaves near lesion margins in humid weather.",
+        "Dark lesions on stems and fruit; plants may decline rapidly."
+      ],
+      "favorable_conditions_ar": [
+        "قد تساعد الرطوبة أو ابتلال الأنسجة النباتية على تطور بعض الإصابات.",
+        "تؤثر كثافة النباتات والتهوية والطقس المحلي في شدة الأعراض."
+      ],
+      "favorable_conditions_en": [
+        "Moisture or prolonged wetness may favor development of some infections.",
+        "Canopy density, airflow, and local weather influence symptom severity."
+      ],
+      "immediate_actions_ar": [
+        "افحص النبات كاملًا ولا تعتمد على نتيجة التطبيق وحدها لتأكيد التشخيص.",
+        "أزل الأجزاء شديدة الإصابة عند الحاجة، ونظف الأدوات، واطلب تأكيدًا من مختص إذا كانت الأعراض غير واضحة."
+      ],
+      "immediate_actions_en": [
+        "Inspect the whole plant and do not treat the app result alone as a confirmed diagnosis.",
+        "Remove severely affected material when appropriate, sanitize tools, and seek expert confirmation if symptoms are unclear."
+      ],
+      "treatment_guidance_ar": [
+        "تعتمد الإدارة على التشخيص الصحيح والنظافة الزراعية وتقليل مصادر العدوى ومراقبة الحقل.",
+        "لا تستخدم مبيدًا إلا إذا كان مسجلًا للمحصول والمشكلة في بلدك، وبعد استشارة مختص واتباع الملصق وفترة ما قبل الحصاد."
+      ],
+      "treatment_guidance_en": [
+        "Management depends on correct diagnosis, sanitation, reducing inoculum, and field monitoring.",
+        "Use a pesticide only if locally registered for the crop and problem, after expert advice and in accordance with the label and pre-harvest interval."
+      ],
+      "prevention_ar": [
+        "استخدم بذورًا أو شتلات سليمة ومن مصدر موثوق.",
+        "أزل بقايا النباتات المصابة واتبع دورة زراعية مناسبة عندما تنطبق.",
+        "حافظ على تهوية جيدة وتجنب نقل التربة أو العصارة الملوثة بالأدوات."
+      ],
+      "prevention_en": [
+        "Use healthy seed or transplants from a reputable source.",
+        "Remove infected plant debris and rotate crops where applicable.",
+        "Maintain good airflow and avoid moving contaminated soil or sap on tools."
+      ],
+      "when_to_escalate_ar": "استشر مهندسًا زراعيًا أو مختصًا محليًا إذا انتشرت الأعراض بسرعة، أو كانت الإصابة شديدة، أو لم تكن متأكدًا من التشخيص، وقبل استخدام أي منتج مكافحة.",
+      "when_to_escalate_en": "Consult a local agricultural specialist if symptoms spread rapidly, the problem is severe, the diagnosis is uncertain, or before using any control product.",
+      "disclaimer_ar": "هذه معلومات إرشادية عامة وليست تشخيصًا حقليًا مؤكدًا. قد تتشابه الأعراض مع مشكلات أخرى؛ اطلب تأكيدًا محليًا قبل اتخاذ قرارات المكافحة.",
+      "disclaimer_en": "This is general guidance, not a confirmed field diagnosis. Symptoms may resemble other problems; obtain local confirmation before making control decisions.",
+      "tags": [
+        "اللفحة المتأخرة في الطماطم",
+        "Tomato Late Blight",
+        "Phytophthora infestans",
+        "tomato"
+      ],
+      "sources": [
+        {
+          "organization": "University Extension / Official Plant Health Resource",
+          "title": "Diagnosing and Controlling Fungal Diseases of Tomato",
+          "url": "https://extension.rutgers.edu/fs547",
+          "language": "en",
+          "supports": [
+            "causes",
+            "symptoms",
+            "management"
+          ]
+        }
+      ],
+      "updated_at": "2026-12-10"
+    },
+    {
+      "id": "tomato_leaf_mold",
+      "class_label": "Tomato___Leaf_Mold",
+      "name_en": "Tomato Leaf Mold",
+      "name_ar": "عفن أوراق الطماطم",
+      "scientific_name": "Passalora fulva",
+      "category": "fungal_disease",
+      "affected_crops": [
+        "tomato"
+      ],
+      "severity_default": "medium",
+      "summary_ar": "عفن أوراق الطماطم مشكلة زراعية تصيب محصول tomato، وتختلف شدتها حسب الصنف والظروف البيئية ومرحلة نمو النبات.",
+      "summary_en": "Tomato Leaf Mold affects tomato; severity varies with cultivar, environmental conditions, and plant growth stage.",
+      "causes_ar": [
+        "يرتبط هذا التصنيف بالمسبب المعروف باسم Passalora fulva.",
+        "قد تنتقل الإصابة من نباتات أو بقايا مصابة، وتختلف طرق الانتقال حسب المسبب."
+      ],
+      "causes_en": [
+        "This class is associated with Passalora fulva.",
+        "Infection may originate from affected plants or crop debris; transmission depends on the causal organism."
+      ],
+      "symptoms_ar": [
+        "بقع صفراء باهتة على السطح العلوي للأوراق.",
+        "نمو مخملي زيتوني أو بني على السطح السفلي المقابل.",
+        "تجف الأوراق وقد تظل متصلة بالنبات."
+      ],
+      "symptoms_en": [
+        "Pale yellow spots on the upper leaf surface.",
+        "Olive-green to brown velvety growth on the corresponding lower surface.",
+        "Leaves wither and may remain attached to the plant."
+      ],
+      "favorable_conditions_ar": [
+        "قد تساعد الرطوبة أو ابتلال الأنسجة النباتية على تطور بعض الإصابات.",
+        "تؤثر كثافة النباتات والتهوية والطقس المحلي في شدة الأعراض."
+      ],
+      "favorable_conditions_en": [
+        "Moisture or prolonged wetness may favor development of some infections.",
+        "Canopy density, airflow, and local weather influence symptom severity."
+      ],
+      "immediate_actions_ar": [
+        "افحص النبات كاملًا ولا تعتمد على نتيجة التطبيق وحدها لتأكيد التشخيص.",
+        "أزل الأجزاء شديدة الإصابة عند الحاجة، ونظف الأدوات، واطلب تأكيدًا من مختص إذا كانت الأعراض غير واضحة."
+      ],
+      "immediate_actions_en": [
+        "Inspect the whole plant and do not treat the app result alone as a confirmed diagnosis.",
+        "Remove severely affected material when appropriate, sanitize tools, and seek expert confirmation if symptoms are unclear."
+      ],
+      "treatment_guidance_ar": [
+        "تعتمد الإدارة على التشخيص الصحيح والنظافة الزراعية وتقليل مصادر العدوى ومراقبة الحقل.",
+        "لا تستخدم مبيدًا إلا إذا كان مسجلًا للمحصول والمشكلة في بلدك، وبعد استشارة مختص واتباع الملصق وفترة ما قبل الحصاد."
+      ],
+      "treatment_guidance_en": [
+        "Management depends on correct diagnosis, sanitation, reducing inoculum, and field monitoring.",
+        "Use a pesticide only if locally registered for the crop and problem, after expert advice and in accordance with the label and pre-harvest interval."
+      ],
+      "prevention_ar": [
+        "استخدم بذورًا أو شتلات سليمة ومن مصدر موثوق.",
+        "أزل بقايا النباتات المصابة واتبع دورة زراعية مناسبة عندما تنطبق.",
+        "حافظ على تهوية جيدة وتجنب نقل التربة أو العصارة الملوثة بالأدوات."
+      ],
+      "prevention_en": [
+        "Use healthy seed or transplants from a reputable source.",
+        "Remove infected plant debris and rotate crops where applicable.",
+        "Maintain good airflow and avoid moving contaminated soil or sap on tools."
+      ],
+      "when_to_escalate_ar": "استشر مهندسًا زراعيًا أو مختصًا محليًا إذا انتشرت الأعراض بسرعة، أو كانت الإصابة شديدة، أو لم تكن متأكدًا من التشخيص، وقبل استخدام أي منتج مكافحة.",
+      "when_to_escalate_en": "Consult a local agricultural specialist if symptoms spread rapidly, the problem is severe, the diagnosis is uncertain, or before using any control product.",
+      "disclaimer_ar": "هذه معلومات إرشادية عامة وليست تشخيصًا حقليًا مؤكدًا. قد تتشابه الأعراض مع مشكلات أخرى؛ اطلب تأكيدًا محليًا قبل اتخاذ قرارات المكافحة.",
+      "disclaimer_en": "This is general guidance, not a confirmed field diagnosis. Symptoms may resemble other problems; obtain local confirmation before making control decisions.",
+      "tags": [
+        "عفن أوراق الطماطم",
+        "Tomato Leaf Mold",
+        "Passalora fulva",
+        "tomato"
+      ],
+      "sources": [
+        {
+          "organization": "University Extension / Official Plant Health Resource",
+          "title": "Tomato leaf mold",
+          "url": "https://extension.umn.edu/agriculture/specialty-crops/vegetable-farming/disease-management/tomato-leaf-mold",
+          "language": "en",
+          "supports": [
+            "causes",
+            "symptoms",
+            "management"
+          ]
+        }
+      ],
+      "updated_at": "2026-12-10"
+    },
+    {
+      "id": "tomato_septoria_leaf_spot",
+      "class_label": "Tomato___Septoria_leaf_spot",
+      "name_en": "Tomato Septoria Leaf Spot",
+      "name_ar": "تبقع أوراق الطماطم السبتوري",
+      "scientific_name": "Septoria lycopersici",
+      "category": "fungal_disease",
+      "affected_crops": [
+        "tomato"
+      ],
+      "severity_default": "medium",
+      "summary_ar": "تبقع أوراق الطماطم السبتوري مشكلة زراعية تصيب محصول tomato، وتختلف شدتها حسب الصنف والظروف البيئية ومرحلة نمو النبات.",
+      "summary_en": "Tomato Septoria Leaf Spot affects tomato; severity varies with cultivar, environmental conditions, and plant growth stage.",
+      "causes_ar": [
+        "يرتبط هذا التصنيف بالمسبب المعروف باسم Septoria lycopersici.",
+        "قد تنتقل الإصابة من نباتات أو بقايا مصابة، وتختلف طرق الانتقال حسب المسبب."
+      ],
+      "causes_en": [
+        "This class is associated with Septoria lycopersici.",
+        "Infection may originate from affected plants or crop debris; transmission depends on the causal organism."
+      ],
+      "symptoms_ar": [
+        "بقع دائرية صغيرة رمادية أو بنية فاتحة ذات حافة بنية داكنة.",
+        "قد تظهر نقاط سوداء دقيقة داخل البقع.",
+        "تصفر الأوراق وتجف وتتساقط، غالبًا من أسفل النبات."
+      ],
+      "symptoms_en": [
+        "Small circular gray or tan spots with dark brown margins.",
+        "Tiny black fruiting bodies may be visible inside lesions.",
+        "Leaves yellow, dry, and drop, often starting low on the plant."
+      ],
+      "favorable_conditions_ar": [
+        "قد تساعد الرطوبة أو ابتلال الأنسجة النباتية على تطور بعض الإصابات.",
+        "تؤثر كثافة النباتات والتهوية والطقس المحلي في شدة الأعراض."
+      ],
+      "favorable_conditions_en": [
+        "Moisture or prolonged wetness may favor development of some infections.",
+        "Canopy density, airflow, and local weather influence symptom severity."
+      ],
+      "immediate_actions_ar": [
+        "افحص النبات كاملًا ولا تعتمد على نتيجة التطبيق وحدها لتأكيد التشخيص.",
+        "أزل الأجزاء شديدة الإصابة عند الحاجة، ونظف الأدوات، واطلب تأكيدًا من مختص إذا كانت الأعراض غير واضحة."
+      ],
+      "immediate_actions_en": [
+        "Inspect the whole plant and do not treat the app result alone as a confirmed diagnosis.",
+        "Remove severely affected material when appropriate, sanitize tools, and seek expert confirmation if symptoms are unclear."
+      ],
+      "treatment_guidance_ar": [
+        "تعتمد الإدارة على التشخيص الصحيح والنظافة الزراعية وتقليل مصادر العدوى ومراقبة الحقل.",
+        "لا تستخدم مبيدًا إلا إذا كان مسجلًا للمحصول والمشكلة في بلدك، وبعد استشارة مختص واتباع الملصق وفترة ما قبل الحصاد."
+      ],
+      "treatment_guidance_en": [
+        "Management depends on correct diagnosis, sanitation, reducing inoculum, and field monitoring.",
+        "Use a pesticide only if locally registered for the crop and problem, after expert advice and in accordance with the label and pre-harvest interval."
+      ],
+      "prevention_ar": [
+        "استخدم بذورًا أو شتلات سليمة ومن مصدر موثوق.",
+        "أزل بقايا النباتات المصابة واتبع دورة زراعية مناسبة عندما تنطبق.",
+        "حافظ على تهوية جيدة وتجنب نقل التربة أو العصارة الملوثة بالأدوات."
+      ],
+      "prevention_en": [
+        "Use healthy seed or transplants from a reputable source.",
+        "Remove infected plant debris and rotate crops where applicable.",
+        "Maintain good airflow and avoid moving contaminated soil or sap on tools."
+      ],
+      "when_to_escalate_ar": "استشر مهندسًا زراعيًا أو مختصًا محليًا إذا انتشرت الأعراض بسرعة، أو كانت الإصابة شديدة، أو لم تكن متأكدًا من التشخيص، وقبل استخدام أي منتج مكافحة.",
+      "when_to_escalate_en": "Consult a local agricultural specialist if symptoms spread rapidly, the problem is severe, the diagnosis is uncertain, or before using any control product.",
+      "disclaimer_ar": "هذه معلومات إرشادية عامة وليست تشخيصًا حقليًا مؤكدًا. قد تتشابه الأعراض مع مشكلات أخرى؛ اطلب تأكيدًا محليًا قبل اتخاذ قرارات المكافحة.",
+      "disclaimer_en": "This is general guidance, not a confirmed field diagnosis. Symptoms may resemble other problems; obtain local confirmation before making control decisions.",
+      "tags": [
+        "تبقع أوراق الطماطم السبتوري",
+        "Tomato Septoria Leaf Spot",
+        "Septoria lycopersici",
+        "tomato"
+      ],
+      "sources": [
+        {
+          "organization": "University Extension / Official Plant Health Resource",
+          "title": "Septoria Leaf Spot of Tomatoes",
+          "url": "https://extension.umd.edu/resource/septoria-leaf-spot-tomatoes",
+          "language": "en",
+          "supports": [
+            "causes",
+            "symptoms",
+            "management"
+          ]
+        }
+      ],
+      "updated_at": "2026-12-10"
+    },
+    {
+      "id": "tomato_spider_mites",
+      "class_label": "Tomato___Spider_mites Two-spotted_spider_mite",
+      "name_en": "Tomato Two-Spotted Spider Mites",
+      "name_ar": "العنكبوت الأحمر ذو البقعتين على الطماطم",
+      "scientific_name": "Tetranychus urticae",
+      "category": "mite_pest",
+      "affected_crops": [
+        "tomato"
+      ],
+      "severity_default": "medium",
+      "summary_ar": "العنكبوت الأحمر ذو البقعتين على الطماطم مشكلة زراعية تصيب محصول tomato، وتختلف شدتها حسب الصنف والظروف البيئية ومرحلة نمو النبات.",
+      "summary_en": "Tomato Two-Spotted Spider Mites affects tomato; severity varies with cultivar, environmental conditions, and plant growth stage.",
+      "causes_ar": [
+        "يرتبط هذا التصنيف بالمسبب المعروف باسم Tetranychus urticae.",
+        "قد تنتقل الإصابة من نباتات أو بقايا مصابة، وتختلف طرق الانتقال حسب المسبب."
+      ],
+      "causes_en": [
+        "This class is associated with Tetranychus urticae.",
+        "Infection may originate from affected plants or crop debris; transmission depends on the causal organism."
+      ],
+      "symptoms_ar": [
+        "نقاط صفراء دقيقة كثيرة على الأوراق نتيجة التغذية.",
+        "قد يظهر نسيج عنكبوتي رفيع أسفل الأوراق عند زيادة الإصابة.",
+        "قد تصبح الأوراق برونزية أو صفراء ثم تجف."
+      ],
+      "symptoms_en": [
+        "Numerous tiny yellow stipples on leaves from feeding.",
+        "Fine webbing may appear on leaf undersides in heavy infestations.",
+        "Leaves may bronze, yellow, and dry."
+      ],
+      "favorable_conditions_ar": [
+        "قد تساعد الرطوبة أو ابتلال الأنسجة النباتية على تطور بعض الإصابات.",
+        "تؤثر كثافة النباتات والتهوية والطقس المحلي في شدة الأعراض."
+      ],
+      "favorable_conditions_en": [
+        "Moisture or prolonged wetness may favor development of some infections.",
+        "Canopy density, airflow, and local weather influence symptom severity."
+      ],
+      "immediate_actions_ar": [
+        "افحص النبات كاملًا ولا تعتمد على نتيجة التطبيق وحدها لتأكيد التشخيص.",
+        "أزل الأجزاء شديدة الإصابة عند الحاجة، ونظف الأدوات، واطلب تأكيدًا من مختص إذا كانت الأعراض غير واضحة."
+      ],
+      "immediate_actions_en": [
+        "Inspect the whole plant and do not treat the app result alone as a confirmed diagnosis.",
+        "Remove severely affected material when appropriate, sanitize tools, and seek expert confirmation if symptoms are unclear."
+      ],
+      "treatment_guidance_ar": [
+        "تعتمد الإدارة على التشخيص الصحيح والنظافة الزراعية وتقليل مصادر العدوى ومراقبة الحقل.",
+        "لا تستخدم مبيدًا إلا إذا كان مسجلًا للمحصول والمشكلة في بلدك، وبعد استشارة مختص واتباع الملصق وفترة ما قبل الحصاد."
+      ],
+      "treatment_guidance_en": [
+        "Management depends on correct diagnosis, sanitation, reducing inoculum, and field monitoring.",
+        "Use a pesticide only if locally registered for the crop and problem, after expert advice and in accordance with the label and pre-harvest interval."
+      ],
+      "prevention_ar": [
+        "استخدم بذورًا أو شتلات سليمة ومن مصدر موثوق.",
+        "أزل بقايا النباتات المصابة واتبع دورة زراعية مناسبة عندما تنطبق.",
+        "حافظ على تهوية جيدة وتجنب نقل التربة أو العصارة الملوثة بالأدوات."
+      ],
+      "prevention_en": [
+        "Use healthy seed or transplants from a reputable source.",
+        "Remove infected plant debris and rotate crops where applicable.",
+        "Maintain good airflow and avoid moving contaminated soil or sap on tools."
+      ],
+      "when_to_escalate_ar": "استشر مهندسًا زراعيًا أو مختصًا محليًا إذا انتشرت الأعراض بسرعة، أو كانت الإصابة شديدة، أو لم تكن متأكدًا من التشخيص، وقبل استخدام أي منتج مكافحة.",
+      "when_to_escalate_en": "Consult a local agricultural specialist if symptoms spread rapidly, the problem is severe, the diagnosis is uncertain, or before using any control product.",
+      "disclaimer_ar": "هذه معلومات إرشادية عامة وليست تشخيصًا حقليًا مؤكدًا. قد تتشابه الأعراض مع مشكلات أخرى؛ اطلب تأكيدًا محليًا قبل اتخاذ قرارات المكافحة.",
+      "disclaimer_en": "This is general guidance, not a confirmed field diagnosis. Symptoms may resemble other problems; obtain local confirmation before making control decisions.",
+      "tags": [
+        "العنكبوت الأحمر ذو البقعتين على الطماطم",
+        "Tomato Two-Spotted Spider Mites",
+        "Tetranychus urticae",
+        "tomato"
+      ],
+      "sources": [
+        {
+          "organization": "University Extension / Official Plant Health Resource",
+          "title": "Key to Common Problems of Tomatoes",
+          "url": "https://extension.umd.edu/resource/key-common-problems-tomatoes",
+          "language": "en",
+          "supports": [
+            "causes",
+            "symptoms",
+            "management"
+          ]
+        }
+      ],
+      "updated_at": "2026-12-10"
+    },
+    {
+      "id": "tomato_target_spot",
+      "class_label": "Tomato___Target_Spot",
+      "name_en": "Tomato Target Spot",
+      "name_ar": "تبقع الهدف في الطماطم",
+      "scientific_name": "Corynespora cassiicola",
+      "category": "fungal_disease",
+      "affected_crops": [
+        "tomato"
+      ],
+      "severity_default": "medium",
+      "summary_ar": "تبقع الهدف في الطماطم مشكلة زراعية تصيب محصول tomato، وتختلف شدتها حسب الصنف والظروف البيئية ومرحلة نمو النبات.",
+      "summary_en": "Tomato Target Spot affects tomato; severity varies with cultivar, environmental conditions, and plant growth stage.",
+      "causes_ar": [
+        "يرتبط هذا التصنيف بالمسبب المعروف باسم Corynespora cassiicola.",
+        "قد تنتقل الإصابة من نباتات أو بقايا مصابة، وتختلف طرق الانتقال حسب المسبب."
+      ],
+      "causes_en": [
+        "This class is associated with Corynespora cassiicola.",
+        "Infection may originate from affected plants or crop debris; transmission depends on the causal organism."
+      ],
+      "symptoms_ar": [
+        "بقع بنية دائرية أو غير منتظمة على الأوراق وقد تظهر بها حلقات متداخلة.",
+        "قد تتحد البقع وتسبب اصفرار الأوراق وتساقطها.",
+        "قد تظهر آفات على السيقان أو الثمار."
+      ],
+      "symptoms_en": [
+        "Circular or irregular brown leaf spots that may show concentric rings.",
+        "Lesions may merge, causing yellowing and leaf drop.",
+        "Lesions may also occur on stems or fruit."
+      ],
+      "favorable_conditions_ar": [
+        "قد تساعد الرطوبة أو ابتلال الأنسجة النباتية على تطور بعض الإصابات.",
+        "تؤثر كثافة النباتات والتهوية والطقس المحلي في شدة الأعراض."
+      ],
+      "favorable_conditions_en": [
+        "Moisture or prolonged wetness may favor development of some infections.",
+        "Canopy density, airflow, and local weather influence symptom severity."
+      ],
+      "immediate_actions_ar": [
+        "افحص النبات كاملًا ولا تعتمد على نتيجة التطبيق وحدها لتأكيد التشخيص.",
+        "أزل الأجزاء شديدة الإصابة عند الحاجة، ونظف الأدوات، واطلب تأكيدًا من مختص إذا كانت الأعراض غير واضحة."
+      ],
+      "immediate_actions_en": [
+        "Inspect the whole plant and do not treat the app result alone as a confirmed diagnosis.",
+        "Remove severely affected material when appropriate, sanitize tools, and seek expert confirmation if symptoms are unclear."
+      ],
+      "treatment_guidance_ar": [
+        "تعتمد الإدارة على التشخيص الصحيح والنظافة الزراعية وتقليل مصادر العدوى ومراقبة الحقل.",
+        "لا تستخدم مبيدًا إلا إذا كان مسجلًا للمحصول والمشكلة في بلدك، وبعد استشارة مختص واتباع الملصق وفترة ما قبل الحصاد."
+      ],
+      "treatment_guidance_en": [
+        "Management depends on correct diagnosis, sanitation, reducing inoculum, and field monitoring.",
+        "Use a pesticide only if locally registered for the crop and problem, after expert advice and in accordance with the label and pre-harvest interval."
+      ],
+      "prevention_ar": [
+        "استخدم بذورًا أو شتلات سليمة ومن مصدر موثوق.",
+        "أزل بقايا النباتات المصابة واتبع دورة زراعية مناسبة عندما تنطبق.",
+        "حافظ على تهوية جيدة وتجنب نقل التربة أو العصارة الملوثة بالأدوات."
+      ],
+      "prevention_en": [
+        "Use healthy seed or transplants from a reputable source.",
+        "Remove infected plant debris and rotate crops where applicable.",
+        "Maintain good airflow and avoid moving contaminated soil or sap on tools."
+      ],
+      "when_to_escalate_ar": "استشر مهندسًا زراعيًا أو مختصًا محليًا إذا انتشرت الأعراض بسرعة، أو كانت الإصابة شديدة، أو لم تكن متأكدًا من التشخيص، وقبل استخدام أي منتج مكافحة.",
+      "when_to_escalate_en": "Consult a local agricultural specialist if symptoms spread rapidly, the problem is severe, the diagnosis is uncertain, or before using any control product.",
+      "disclaimer_ar": "هذه معلومات إرشادية عامة وليست تشخيصًا حقليًا مؤكدًا. قد تتشابه الأعراض مع مشكلات أخرى؛ اطلب تأكيدًا محليًا قبل اتخاذ قرارات المكافحة.",
+      "disclaimer_en": "This is general guidance, not a confirmed field diagnosis. Symptoms may resemble other problems; obtain local confirmation before making control decisions.",
+      "tags": [
+        "تبقع الهدف في الطماطم",
+        "Tomato Target Spot",
+        "Corynespora cassiicola",
+        "tomato"
+      ],
+      "sources": [
+        {
+          "organization": "University Extension / Official Plant Health Resource",
+          "title": "Tomato disease resources – University of Florida IFAS",
+          "url": "https://edis.ifas.ufl.edu/",
+          "language": "en",
+          "supports": [
+            "causes",
+            "symptoms",
+            "management"
+          ]
+        }
+      ],
+      "updated_at": "2026-12-10"
+    },
+    {
+      "id": "tomato_yellow_leaf_curl_virus",
+      "class_label": "Tomato___Tomato_Yellow_Leaf_Curl_Virus",
+      "name_en": "Tomato Yellow Leaf Curl Virus",
+      "name_ar": "فيروس تجعد واصفرار أوراق الطماطم",
+      "scientific_name": "Tomato yellow leaf curl virus (TYLCV)",
+      "category": "viral_disease",
+      "affected_crops": [
+        "tomato"
+      ],
+      "severity_default": "medium",
+      "summary_ar": "فيروس تجعد واصفرار أوراق الطماطم مشكلة زراعية تصيب محصول tomato، وتختلف شدتها حسب الصنف والظروف البيئية ومرحلة نمو النبات.",
+      "summary_en": "Tomato Yellow Leaf Curl Virus affects tomato; severity varies with cultivar, environmental conditions, and plant growth stage.",
+      "causes_ar": [
+        "يرتبط هذا التصنيف بالمسبب المعروف باسم Tomato yellow leaf curl virus (TYLCV).",
+        "قد تنتقل الإصابة من نباتات أو بقايا مصابة، وتختلف طرق الانتقال حسب المسبب."
+      ],
+      "causes_en": [
+        "This class is associated with Tomato yellow leaf curl virus (TYLCV).",
+        "Infection may originate from affected plants or crop debris; transmission depends on the causal organism."
+      ],
+      "symptoms_ar": [
+        "اصفرار الأوراق الحديثة وتجعدها إلى أعلى وصغر حجمها.",
+        "قصر السلاميات وتقزم النبات وضعف النمو.",
+        "قلة الأزهار والعقد خاصة عند الإصابة المبكرة."
+      ],
+      "symptoms_en": [
+        "Yellowing and upward curling of young leaves, with smaller leaves.",
+        "Shortened internodes, stunting, and reduced growth.",
+        "Fewer flowers and poor fruit set, especially after early infection."
+      ],
+      "favorable_conditions_ar": [
+        "قد تساعد الرطوبة أو ابتلال الأنسجة النباتية على تطور بعض الإصابات.",
+        "تؤثر كثافة النباتات والتهوية والطقس المحلي في شدة الأعراض."
+      ],
+      "favorable_conditions_en": [
+        "Moisture or prolonged wetness may favor development of some infections.",
+        "Canopy density, airflow, and local weather influence symptom severity."
+      ],
+      "immediate_actions_ar": [
+        "افحص النبات كاملًا ولا تعتمد على نتيجة التطبيق وحدها لتأكيد التشخيص.",
+        "أزل الأجزاء شديدة الإصابة عند الحاجة، ونظف الأدوات، واطلب تأكيدًا من مختص إذا كانت الأعراض غير واضحة."
+      ],
+      "immediate_actions_en": [
+        "Inspect the whole plant and do not treat the app result alone as a confirmed diagnosis.",
+        "Remove severely affected material when appropriate, sanitize tools, and seek expert confirmation if symptoms are unclear."
+      ],
+      "treatment_guidance_ar": [
+        "لا يوجد علاج كيميائي يشفي النبات المصاب من الفيروس؛ تركز الإدارة على الوقاية ومنع الانتقال وإدارة الناقل عند وجوده.",
+        "اتبع برنامج المكافحة المتكاملة والتوصيات الرسمية المحلية."
+      ],
+      "treatment_guidance_en": [
+        "There is no chemical cure for a virus-infected plant; management focuses on prevention, limiting spread, and managing vectors where relevant.",
+        "Follow local official integrated-management recommendations."
+      ],
+      "prevention_ar": [
+        "استخدم بذورًا أو شتلات سليمة ومن مصدر موثوق.",
+        "أزل بقايا النباتات المصابة واتبع دورة زراعية مناسبة عندما تنطبق.",
+        "حافظ على تهوية جيدة وتجنب نقل التربة أو العصارة الملوثة بالأدوات."
+      ],
+      "prevention_en": [
+        "Use healthy seed or transplants from a reputable source.",
+        "Remove infected plant debris and rotate crops where applicable.",
+        "Maintain good airflow and avoid moving contaminated soil or sap on tools."
+      ],
+      "when_to_escalate_ar": "استشر مهندسًا زراعيًا أو مختصًا محليًا إذا انتشرت الأعراض بسرعة، أو كانت الإصابة شديدة، أو لم تكن متأكدًا من التشخيص، وقبل استخدام أي منتج مكافحة.",
+      "when_to_escalate_en": "Consult a local agricultural specialist if symptoms spread rapidly, the problem is severe, the diagnosis is uncertain, or before using any control product.",
+      "disclaimer_ar": "هذه معلومات إرشادية عامة وليست تشخيصًا حقليًا مؤكدًا. قد تتشابه الأعراض مع مشكلات أخرى؛ اطلب تأكيدًا محليًا قبل اتخاذ قرارات المكافحة.",
+      "disclaimer_en": "This is general guidance, not a confirmed field diagnosis. Symptoms may resemble other problems; obtain local confirmation before making control decisions.",
+      "tags": [
+        "فيروس تجعد واصفرار أوراق الطماطم",
+        "Tomato Yellow Leaf Curl Virus",
+        "Tomato yellow leaf curl virus (TYLCV)",
+        "tomato"
+      ],
+      "sources": [
+        {
+          "organization": "University Extension / Official Plant Health Resource",
+          "title": "Tomato Yellow Leaf Curl Virus – UF/IFAS",
+          "url": "https://edis.ifas.ufl.edu/publication/PP134",
+          "language": "en",
+          "supports": [
+            "causes",
+            "symptoms",
+            "management"
+          ]
+        }
+      ],
+      "updated_at": "2026-12-10"
+    },
+    {
+      "id": "tomato_mosaic_virus",
+      "class_label": "Tomato___Tomato_mosaic_virus",
+      "name_en": "Tomato Mosaic Virus",
+      "name_ar": "فيروس موزاييك الطماطم",
+      "scientific_name": "Tomato mosaic virus (ToMV)",
+      "category": "viral_disease",
+      "affected_crops": [
+        "tomato"
+      ],
+      "severity_default": "medium",
+      "summary_ar": "فيروس موزاييك الطماطم مشكلة زراعية تصيب محصول tomato، وتختلف شدتها حسب الصنف والظروف البيئية ومرحلة نمو النبات.",
+      "summary_en": "Tomato Mosaic Virus affects tomato; severity varies with cultivar, environmental conditions, and plant growth stage.",
+      "causes_ar": [
+        "يرتبط هذا التصنيف بالمسبب المعروف باسم Tomato mosaic virus (ToMV).",
+        "قد تنتقل الإصابة من نباتات أو بقايا مصابة، وتختلف طرق الانتقال حسب المسبب."
+      ],
+      "causes_en": [
+        "This class is associated with Tomato mosaic virus (ToMV).",
+        "Infection may originate from affected plants or crop debris; transmission depends on the causal organism."
+      ],
+      "symptoms_ar": [
+        "مناطق فاتحة وداكنة خضراء متبادلة على الأوراق بشكل موزاييك.",
+        "قد تصبح الأوراق ملتوية أو ضيقة أو مشوهة.",
+        "قد يتقزم النبات وتتغير هيئة الثمار."
+      ],
+      "symptoms_en": [
+        "Mottled light- and dark-green patterns on leaves.",
+        "Leaves may become curled, narrow, or distorted.",
+        "Plants may be stunted and fruit appearance may change."
+      ],
+      "favorable_conditions_ar": [
+        "قد تساعد الرطوبة أو ابتلال الأنسجة النباتية على تطور بعض الإصابات.",
+        "تؤثر كثافة النباتات والتهوية والطقس المحلي في شدة الأعراض."
+      ],
+      "favorable_conditions_en": [
+        "Moisture or prolonged wetness may favor development of some infections.",
+        "Canopy density, airflow, and local weather influence symptom severity."
+      ],
+      "immediate_actions_ar": [
+        "افحص النبات كاملًا ولا تعتمد على نتيجة التطبيق وحدها لتأكيد التشخيص.",
+        "أزل الأجزاء شديدة الإصابة عند الحاجة، ونظف الأدوات، واطلب تأكيدًا من مختص إذا كانت الأعراض غير واضحة."
+      ],
+      "immediate_actions_en": [
+        "Inspect the whole plant and do not treat the app result alone as a confirmed diagnosis.",
+        "Remove severely affected material when appropriate, sanitize tools, and seek expert confirmation if symptoms are unclear."
+      ],
+      "treatment_guidance_ar": [
+        "لا يوجد علاج كيميائي يشفي النبات المصاب من الفيروس؛ تركز الإدارة على الوقاية ومنع الانتقال وإدارة الناقل عند وجوده.",
+        "اتبع برنامج المكافحة المتكاملة والتوصيات الرسمية المحلية."
+      ],
+      "treatment_guidance_en": [
+        "There is no chemical cure for a virus-infected plant; management focuses on prevention, limiting spread, and managing vectors where relevant.",
+        "Follow local official integrated-management recommendations."
+      ],
+      "prevention_ar": [
+        "استخدم بذورًا أو شتلات سليمة ومن مصدر موثوق.",
+        "أزل بقايا النباتات المصابة واتبع دورة زراعية مناسبة عندما تنطبق.",
+        "حافظ على تهوية جيدة وتجنب نقل التربة أو العصارة الملوثة بالأدوات."
+      ],
+      "prevention_en": [
+        "Use healthy seed or transplants from a reputable source.",
+        "Remove infected plant debris and rotate crops where applicable.",
+        "Maintain good airflow and avoid moving contaminated soil or sap on tools."
+      ],
+      "when_to_escalate_ar": "استشر مهندسًا زراعيًا أو مختصًا محليًا إذا انتشرت الأعراض بسرعة، أو كانت الإصابة شديدة، أو لم تكن متأكدًا من التشخيص، وقبل استخدام أي منتج مكافحة.",
+      "when_to_escalate_en": "Consult a local agricultural specialist if symptoms spread rapidly, the problem is severe, the diagnosis is uncertain, or before using any control product.",
+      "disclaimer_ar": "هذه معلومات إرشادية عامة وليست تشخيصًا حقليًا مؤكدًا. قد تتشابه الأعراض مع مشكلات أخرى؛ اطلب تأكيدًا محليًا قبل اتخاذ قرارات المكافحة.",
+      "disclaimer_en": "This is general guidance, not a confirmed field diagnosis. Symptoms may resemble other problems; obtain local confirmation before making control decisions.",
+      "tags": [
+        "فيروس موزاييك الطماطم",
+        "Tomato Mosaic Virus",
+        "Tomato mosaic virus (ToMV)",
+        "tomato"
+      ],
+      "sources": [
+        {
+          "organization": "University Extension / Official Plant Health Resource",
+          "title": "Tomato viruses – UMN Extension",
+          "url": "https://extension.umn.edu/agriculture/specialty-crops/vegetable-farming/disease-management/tomato-viruses",
+          "language": "en",
+          "supports": [
+            "causes",
+            "symptoms",
+            "management"
+          ]
+        }
+      ],
+      "updated_at": "2026-12-10"
+    }
+  ]
+}

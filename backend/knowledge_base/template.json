@@ -1,0 +1,31 @@
+{
+  "class_label": "",
+  "crop": {
+    "en": "",
+    "ar": ""
+  },
+  "disease": {
+    "en": "",
+    "ar": ""
+  },
+  "symptoms": {
+    "en": "",
+    "ar": "",
+    "sources": []
+  },
+  "causes": {
+    "en": "",
+    "ar": "",
+    "sources": []
+  },
+  "prevention": {
+    "en": "",
+    "ar": "",
+    "sources": []
+  },
+  "general_guidelines": {
+    "en": "",
+    "ar": "",
+    "sources": []
+  }
+}
