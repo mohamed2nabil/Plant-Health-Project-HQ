@@ -1,0 +1,17 @@
+.env*
+release-*.json
+.venv/
+.pytest_cache/
+alembic/
+alembic.ini
+docs/
+postman/
+pyproject.toml
+scripts/
+tests/
+requirements-dev.txt
+**/*.db
+**/*.dump
+**/*.sqlite3
+**/__pycache__/
+**/*.pyc

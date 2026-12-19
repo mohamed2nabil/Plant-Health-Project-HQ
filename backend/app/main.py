@@ -22,11 +22,12 @@ from app.core.config import Settings, get_settings
 from app.core.exceptions import AppError, error_body
 from app.core.logging import setup_logging
 from app.core.middleware import RequestProtectionMiddleware
+from app.db.session import create_db_engine, create_session_factory
 from app.services.ai_provider.base import AIProvider
 from app.services.ai_provider.factory import build_provider
 from app.services.assistant_service import AssistantService
-from app.services.knowledge_base_service import KnowledgeBaseService
 from app.services.health_service import HealthService
+from app.services.knowledge_base_service import KnowledgeBaseService
 
 logger = logging.getLogger("app.main")
 
@@ -56,16 +57,28 @@ def create_app(
     setup_logging(settings.log_level)
     provider = provider or build_provider(settings)
 
+    db_engine = (
+        create_db_engine(settings.database_url)
+        if settings.database_url
+        else None
+    )
+    db_session_factory = (
+        create_session_factory(db_engine) if db_engine is not None else None
+    )
+
     @asynccontextmanager
     async def lifespan(app: FastAPI):
         logger.info(
-            "Starting %s v%s (environment=%s, ai_provider=%s)",
+            "Starting %s v%s (environment=%s, ai_provider=%s, database=%s)",
             settings.app_name,
             settings.app_version,
             settings.environment,
             provider.provider_name,
+            "configured" if db_engine is not None else "not_configured",
         )
         yield
+        if db_engine is not None:
+            db_engine.dispose()
         logger.info("Shutting down %s", settings.app_name)
 
     app = FastAPI(
@@ -78,14 +91,27 @@ def create_app(
     app.state.settings = settings
     app.state.ai_provider = provider
     knowledge_base = KnowledgeBaseService()
+    app.state.knowledge_base_service = knowledge_base
     app.state.assistant_service = AssistantService(provider, knowledge_base)
-    app.state.health_service = HealthService(settings, provider.provider_name)
+    app.state.db_engine = db_engine
+    app.state.db_session_factory = db_session_factory
+    app.state.health_service = HealthService(
+        settings, provider.provider_name, db_engine=db_engine
+    )
 
     # Request protection (size limit + rate limiting) is added first so CORS
-    # wraps it and error responses still carry CORS headers.
+    # wraps it and error responses still carry CORS headers. The assistant
+    # endpoint keeps its original limits; auth POST endpoints are protected
+    # with separate per-endpoint counters to slow credential abuse.
+    protected_paths = (
+        f"{settings.api_v1_prefix}/assistant/chat",
+        f"{settings.api_v1_prefix}/auth/register",
+        f"{settings.api_v1_prefix}/auth/login",
+        f"{settings.api_v1_prefix}/auth/guest",
+    )
     app.add_middleware(
         RequestProtectionMiddleware,
-        protected_path=f"{settings.api_v1_prefix}/assistant/chat",
+        protected_paths=protected_paths,
         rate_limit_requests=settings.rate_limit_requests,
         rate_limit_window_seconds=settings.rate_limit_window_seconds,
         max_request_bytes=settings.max_request_bytes,
@@ -98,8 +124,8 @@ def create_app(
         # Credentialed CORS is invalid with a wildcard origin; mobile apps
         # do not need cookies here, so keep credentials off when wildcarded.
         allow_credentials="*" not in origins,
-        allow_methods=["GET", "POST", "OPTIONS"],
-        allow_headers=["Content-Type"],
+        allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+        allow_headers=["Content-Type", "Authorization"],
     )
 
     _register_exception_handlers(app)
@@ -132,7 +158,8 @@ def _register_exception_handlers(app: FastAPI) -> None:
         )
         return JSONResponse(
             status_code=exc.status_code,
-            content=error_body(exc.code, exc.message),
+            content=error_body(exc.code, exc.message, exc.details),
+            headers=exc.headers or {},
         )
 
     @app.exception_handler(RequestValidationError)

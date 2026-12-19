@@ -24,6 +24,39 @@ dist/
 *.db
 *.sqlite3
 
+# Logs
+*.log
+logs/
+
+# Temporary files
+*.tmp
+*.temp
+*.swp
+tmp/
+temp/
+
+# Local backups and archives
+backups/
+*.bak
+*.backup
+*.backup-*
+
 # Operating system files
 .DS_Store
 Thumbs.db
+
+# Editor / IDE local settings
+.vscode/
+.idea/
+*.iml
+
+# Local database dumps
+*.dump
+
+# Credential and service configuration files
+# Android signing keys (key.properties, *.jks, *.keystore) are already
+# covered by mobile_app/android/.gitignore.
+*.p12
+*.pem
+google-services.json
+GoogleService-Info.plist
