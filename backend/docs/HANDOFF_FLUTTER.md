@@ -508,7 +508,7 @@ recommended for consistent follow-ups. Minimal backward-compatible request
   only if stable normalized id exists). Set top-level `context.crop/disease/confidence`
   (and `disease_id` if available) from the first prediction. Max 3; omit if only one.
   Do **not** restrict to the Figma “Version 1” 4 crops/19 classes subset — the shipped
-  model has 67 classes over 16 crops and the backend accepts any strings in range.
+  model has 38 classes over 14 crops and the backend accepts any strings in range.
 - **Suggested questions:** render `data.suggested_questions` as tappable chips (never
   hardcode texts). On tap send chip text as next `message` with the same `context`, and
   append previous user/assistant turns to `conversation_history`; cap at last 20 turns.

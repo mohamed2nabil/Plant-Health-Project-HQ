@@ -32,7 +32,7 @@ handover specification for the Flutter team.
 - App languages: English (`en`), Bangla (`bn`), Urdu (`ur`); backend additionally
   supports Arabic (`ar`) and auto-detects when `language` is omitted. Arabic guest-mode
   copy from the task: **"المتابعة كزائر بدون تسجيل"**.
-- Labels look like `Tomato___Early_Blight`, `Invalid`, `Apple___healthy`. Sending label
+- Labels look like `Tomato___Early_blight`, `Apple___healthy`. Sending label
   pieces as `context.crop` / `context.disease` works as-is; `disease_id` is also
   accepted as a fallback.
 - The 15 Figma reference screenshots cover existing offline app screens (see
@@ -40,7 +40,7 @@ handover specification for the Flutter team.
   were provided**; auth fields follow the written specification (Full Name, Email,
   Farming Type, Password, Confirm Password).
 - ⚠️ Do **not** restrict backend context values to the Figma “Version 1” subset
-  (4 crops / 19 classes on Explore). The shipped app detects 67 classes over 16 crops;
+  (4 crops / 19 classes on Explore). The shipped app detects 38 classes over 14 crops;
   the backend accepts any crop/disease strings within its length limits.
 
 ### Verification status (what is verified vs. not verified)
@@ -60,7 +60,7 @@ handover specification for the Flutter team.
 | Stays entirely on-device (offline) | Requires this backend (online, optional) |
 |---|---|
 | Camera capture & gallery pick (Review Photo: 224×224 RGB) | **AI Plant Assistant chat** (`POST /api/v1/assistant/chat`, public) |
-| On-device EfficientNet analysis (“Running Locally”) | **Optional account auth** (register/login), guest session, profile management |
+| On-device MobileNetV2 analysis (“Running Locally”) | **Optional account auth** (register/login), guest session, profile management |
 | Preliminary Result: Model Match Score, Top‑3 predictions | **Optional cloud scan-history sync** (`/api/v1/scans*`) — registered users only; never required for local history |
 | Diagnostic Report, Disease Guide (offline guide) | — |
 | Scan History (local SQLite), Explore Crops guides | — |

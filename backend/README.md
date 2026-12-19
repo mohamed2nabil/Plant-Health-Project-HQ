@@ -3,7 +3,7 @@
 FastAPI backend that adds **online services only** to the Flutter plant-disease app:
 health monitoring, a context-aware AI assistant, account/guest authentication with
 profile management, and optional cloud scan-history sync for registered users. The
-existing on-device TensorFlow Lite detection (EfficientNetB0, 67 classes) and the app's
+existing on-device TensorFlow Lite detection (MobileNetV2-based, 38 classes / 14 crops) and the app's
 local SQLite scan history are **unchanged and fully offline** — nothing in this backend
 replaces them. The backend stores scan **results** sent by the app; it never uploads or
 analyzes images.
@@ -27,7 +27,7 @@ analyzes images.
 
 ```
 backend/
-├── alembic.ini / alembic/       # migrations (0001_initial, 0002_chat_persistence, 0003_farming_types)
+├── alembic.ini / alembic/       # migrations (0001_initial, 0002_chat_persistence, 0003_farming_types, 0004_scan_client_scan_id)
 ├── app/
 │   ├── main.py                  # app factory, lifespan, CORS, exception handlers, DB engine lifecycle
 │   ├── core/                    # config, logging, exceptions, security (Argon2id + JWT), middleware
@@ -44,6 +44,10 @@ backend/
 │   └── utils/                   # language detection, input sanitization, UTC time helpers
 ├── tests/                       # pytest suite (isolated temp SQLite; mocked providers, no network)
 ├── docs/                        # Flutter integration + DB/auth/API docs + inspection reports
+├── index.py                     # Vercel FastAPI entry point (exports app from app.main)
+├── vercel.json                  # Vercel framework configuration
+├── chat_demo.html               # legacy chatbot demo page (kept for reference)
+├── database/schema.sql          # legacy Supabase chat schema (superseded by Alembic 0002)
 ├── .env.example
 ├── requirements.txt             # runtime dependencies
 ├── requirements-dev.txt         # + pytest

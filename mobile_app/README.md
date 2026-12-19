@@ -1,18 +1,21 @@
 # multi_crop_disease_detector
 
-Flutter mobile application for detecting plant diseases using an EfficientNetB0 TensorFlow Lite model with on-device inference.
+Flutter mobile application for detecting plant diseases using a MobileNetV2-based TensorFlow Lite model (**38 classes / 14 crops**) with on-device inference.
 
 ##  Features
 
 ### Core Functionality
 - **Real-time Disease Detection**: Use camera to capture leaf images and get instant diagnosis
-- **Multi-Crop Support**: Detects 67 classes across 16 crops (Tomato, Potato, Corn, Apple, Grape, Banana, Mango, Rice, Sugarcane, Wheat, etc.)
+- **Multi-Crop Support**: Detects 38 classes across 14 crops (Tomato, Potato, Corn, Apple, Grape, Cherry, Peach, Strawberry, Blueberry, Raspberry, Orange, Soybean, Squash, Bell Pepper)
 - **Offline Inference**: All processing happens on-device using TensorFlow Lite
-- **High Accuracy**: 87.1% test accuracy with an EfficientNetB0 model
+- **High Accuracy**: 94.8% on a 500-image PlantVillage test sample (54.1% on PlantDoc)
 - **Fast Performance**: Fully on-device float32 inference, no network round trip
 
 ### User Features
 - **Scan History**: SQLite database stores all previous scans with timestamps
+- **Cloud Sync**: Registered users can sync scan history with the backend; guests stay fully offline
+- **Accounts & Guest Mode**: Secure JWT authentication with `flutter_secure_storage`, registration and guest access
+- **AI Assistant**: Context-aware chat with persistent sessions and an offline fallback
 - **Treatment Recommendations**: Detailed treatment guides (cultural, chemical, biological)
 - **Disease Information**: Comprehensive disease descriptions and symptoms
 - **Statistics Dashboard**: Track scans by crop, disease frequency, and success rates
@@ -29,28 +32,29 @@ Flutter mobile application for detecting plant diseases using an EfficientNetB0 
 ##  Model Details
 
 ### Supported Crops & Diseases
-- The app currently targets the training dataset labels in `assets/labels/labels.txt`
-- This project configuration uses **67 classes** (16 crops plus an explicit `Invalid` class)
-- If you retrain with a different class set, regenerate `assets/labels/labels.txt` and replace the model in `assets/models/`, then update `MLService.modelAssetPath`
+- The model targets the labels in `assets/labels/labels.txt`: **38 classes** across **14 crops**
+- Crops: Apple, Blueberry, Cherry, Corn (maize), Grape, Orange, Peach, Raspberry, Soybean, Squash, Strawberry, Tomato, Bell Pepper, Potato
+- If you retrain with a different class set, regenerate `assets/labels/labels.txt` and replace `assets/models/plant_model_v3.tflite`, then update `MLService.modelAssetPath` if the filename changes
 
 ### Model Performance
-- **Architecture**: EfficientNetB0, ImageNet pre-trained, fine-tuned
-- **Input**: 224x224 float32 RGB, raw 0-255 (the graph bakes in rescaling and ImageNet normalization)
-- **Output**: 67-class softmax
-- **Accuracy**: 87.1% on the held-out test split
-- **Model Size**: ~16.7 MB (float32, no post-training quantization applied)
+- **Architecture**: MobileNetV2, ImageNet pre-trained, fine-tuned
+- **Input**: 224x224 float32 RGB, raw 0-255 (normalization is baked into the graph)
+- **Output**: 38-class softmax in `labels.txt` order
+- **Accuracy**: 94.8% on a 500-image PlantVillage test sample; 54.1% on PlantDoc
+- **Agreement**: 87.3% between the TFLite model and its Keras source
+- **Model Size**: 2,576,288 bytes (~2.46 MiB), optimized TFLite
+- **Latency**: ~19.1 ms/image on Kaggle CPU (mean)
+- **Calibration**: training recorded a temperature of 2.2; the app displays the model's raw softmax confidence without temperature scaling
 
-Precision/recall/F1 and the per-backbone comparison (MobileNetV1/V2/V3, NASNetMobile,
-EfficientNetB0, EfficientNetV2-B0, ShuffleNetV2-0.5) live in the training repository.
+Precision/recall/F1 and the confusion matrix live in
+`ai_training/evaluation/` (`report_plantdoc.csv`,
+`confusion_matrix_plantdoc.png`, `results_summary.json`).
 
 ### Training Details
-- **Training repository**: [An-Efficient-Multi-Crop-Leaf-Disease-Detection-System](https://github.com/hit1363/An-Efficient-Multi-Crop-Leaf-Disease-Detection-System) - dataset preparation, training, comparison and quantization scripts
-- **Base Model**: ImageNet pre-trained EfficientNetB0
-- **Dataset**: 67 canonical classes over 16 crops, prepared with a deterministic 70/15/15 split
-- **Input pipeline**: 224x224 Lanczos center-crop
-- **Recipe**: head frozen for 20 epochs, then the top layers unfrozen for 30 fine-tune epochs
-- **Optimizer**: Adam (3e-4) with gradient clipping
-- **Loss**: categorical cross-entropy with label smoothing
+- **Training notebook**: `ai_training/notebooks/plant_health_training_v3.ipynb`
+- **Base Model**: ImageNet pre-trained MobileNetV2, fine-tuned
+- **Dataset**: 38 canonical classes over 14 crops
+- **Reference repository**: [An-Efficient-Multi-Crop-Leaf-Disease-Detection-System](https://github.com/hit1363/An-Efficient-Multi-Crop-Leaf-Disease-Detection-System) — dataset preparation, training and comparison scripts
 
 ## 📄 License
 
@@ -72,7 +76,7 @@ Contributions welcome! Please:
 
 ## 🔮 Future Enhancements
 
-- [ ] Cloud sync for scan history
+- [x] Cloud sync for scan history
 - [ ] Crop health tracking over time
 - [ ] Community features (share results)
 - [ ] Weather integration
