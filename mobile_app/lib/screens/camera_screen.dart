@@ -39,7 +39,7 @@ class PlantCropOption {
 }
 
 const List<PlantCropOption> kSupportedCrops = [
-  // Fruits
+// Fruits
   PlantCropOption(
     prefix: 'Apple',
     nameEn: 'Apple',
@@ -48,10 +48,10 @@ const List<PlantCropOption> kSupportedCrops = [
     category: CropCategory.fruit,
   ),
   PlantCropOption(
-    prefix: 'Banana',
-    nameEn: 'Banana',
-    nameAr: 'موز',
-    icon: '🍌',
+    prefix: 'Blueberry',
+    nameEn: 'Blueberry',
+    nameAr: 'توت أزرق',
+    icon: '🫐',
     category: CropCategory.fruit,
   ),
   PlantCropOption(
@@ -69,17 +69,10 @@ const List<PlantCropOption> kSupportedCrops = [
     category: CropCategory.fruit,
   ),
   PlantCropOption(
-    prefix: 'Jackfruit',
-    nameEn: 'Jackfruit',
-    nameAr: 'جاك فروت',
-    icon: '🍈',
-    category: CropCategory.fruit,
-  ),
-  PlantCropOption(
-    prefix: 'Mango',
-    nameEn: 'Mango',
-    nameAr: 'مانجو',
-    icon: '🥭',
+    prefix: 'Orange',
+    nameEn: 'Orange',
+    nameAr: 'برتقال',
+    icon: '🍊',
     category: CropCategory.fruit,
   ),
   PlantCropOption(
@@ -87,6 +80,13 @@ const List<PlantCropOption> kSupportedCrops = [
     nameEn: 'Peach',
     nameAr: 'خوخ',
     icon: '🍑',
+    category: CropCategory.fruit,
+  ),
+  PlantCropOption(
+    prefix: 'Raspberry',
+    nameEn: 'Raspberry',
+    nameAr: 'توت أحمر',
+    icon: '🍇',
     category: CropCategory.fruit,
   ),
   PlantCropOption(
@@ -120,10 +120,10 @@ const List<PlantCropOption> kSupportedCrops = [
     category: CropCategory.vegetable,
   ),
   PlantCropOption(
-    prefix: 'Pumpkin',
-    nameEn: 'Pumpkin',
-    nameAr: 'قرع عسلي',
-    icon: '🎃',
+    prefix: 'Squash',
+    nameEn: 'Squash',
+    nameAr: 'كوسة / قرع',
+    icon: '🥒',
     category: CropCategory.vegetable,
   ),
 
@@ -136,24 +136,10 @@ const List<PlantCropOption> kSupportedCrops = [
     category: CropCategory.crop,
   ),
   PlantCropOption(
-    prefix: 'Wheat',
-    nameEn: 'Wheat',
-    nameAr: 'قمح',
-    icon: '🌾',
-    category: CropCategory.crop,
-  ),
-  PlantCropOption(
-    prefix: 'Rice',
-    nameEn: 'Rice',
-    nameAr: 'أرز',
-    icon: '🌱',
-    category: CropCategory.crop,
-  ),
-  PlantCropOption(
-    prefix: 'Sugarcane',
-    nameEn: 'Sugarcane',
-    nameAr: 'قصب السكر',
-    icon: '🎋',
+    prefix: 'Soybean',
+    nameEn: 'Soybean',
+    nameAr: 'فول صويا',
+    icon: '🫘',
     category: CropCategory.crop,
   ),
 ];
