@@ -8,6 +8,7 @@ plus ``ar``; when omitted, the language is detected from the message.
 """
 
 from typing import Literal
+from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
@@ -100,6 +101,9 @@ class AssistantChatRequest(BaseModel):
     conversation_history: list[ChatHistoryMessage] = Field(
         default_factory=list, max_length=MAX_HISTORY_ITEMS
     )
+    # Optional owned session to continue. When omitted, a new session is
+    # created and the exchange is persisted atomically on success.
+    session_id: UUID | None = None
 
     @field_validator("message", mode="after")
     @classmethod
@@ -118,6 +122,10 @@ class AssistantReplyData(BaseModel):
     provider: str
     # Follow-up question chips for the assistant screen (additive field).
     suggested_questions: list[str] = Field(default_factory=list)
+    # Additive persistence identifiers (present for authenticated online chat).
+    session_id: UUID | None = None
+    user_message_id: UUID | None = None
+    assistant_message_id: UUID | None = None
 
 
 class AssistantChatResponse(BaseModel):

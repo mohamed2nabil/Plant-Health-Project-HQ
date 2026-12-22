@@ -7,8 +7,8 @@ stay interchangeable. The structured context is also embedded as
 instructions) and the mock provider (by parsing) can use.
 """
 
-import logging
 import json
+import logging
 
 from app.core.exceptions import AppError, ProviderMalformedResponseError, ProviderUnavailableError
 from app.schemas.assistant import (
@@ -131,11 +131,7 @@ def _suggested_questions(request: AssistantChatRequest, language: str) -> list[s
 
 
 class AssistantService:
-    def __init__(
-        self,
-        provider: AIProvider,
-        knowledge_base=None,
-    ) -> None:
+    def __init__(self, provider: AIProvider, knowledge_base=None) -> None:
         self._provider = provider
         self._knowledge_base = knowledge_base
 
@@ -152,7 +148,7 @@ class AssistantService:
         except AppError:
             raise
         except Exception as exc:  # provider bugs must not leak internals
-            logger.exception("AI provider failed unexpectedly")
+            logger.warning("AI provider failed unexpectedly: %s", type(exc).__name__)
             raise ProviderUnavailableError() from None
 
         if not isinstance(reply, str) or not reply.strip():
@@ -179,18 +175,22 @@ class AssistantService:
 
         if self._knowledge_base and context:
             disease_identifier = context.disease_id or context.disease
-
             if disease_identifier:
-                disease_info = self._knowledge_base.get_disease(
-                    disease_identifier
-                )
-
+                disease_info = self._knowledge_base.get_disease(disease_identifier)
                 if disease_info:
                     knowledge_context = (
                         "\nAgricultural knowledge base information:\n"
                         + json.dumps(disease_info, ensure_ascii=False, indent=2)
                         + "\nUse this information as the trusted reference "
                         "for the detected disease. Do not invent missing facts.\n"
+                    )
+                else:
+                    knowledge_context = (
+                        "\nNo knowledge-base entry matched this detection. "
+                        "Do not invent disease-specific facts, treatments, or "
+                        "product names. Provide only general, non-specific "
+                        "guidance and recommend consulting a local "
+                        "agricultural expert for confirmation.\n"
                     )
 
         context_lines: list[str] = []

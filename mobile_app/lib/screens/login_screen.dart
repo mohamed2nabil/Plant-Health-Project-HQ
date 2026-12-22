@@ -23,6 +23,24 @@ class _LoginScreenState extends State<LoginScreen> {
   bool _isLoading = false;
 
   @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final auth = context.read<AuthService>();
+      final notice = auth.takeSessionNotice();
+      if (notice == null) return;
+      final isAr = context.read<LanguageService>().language.isArabic;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(AuthService.authErrorMessage(notice, isAr: isAr)),
+          backgroundColor: AppColors.diseaseText,
+        ),
+      );
+    });
+  }
+
+  @override
   void dispose() {
     _emailController.dispose();
     _passwordController.dispose();
@@ -30,29 +48,28 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   Future<void> _submit() async {
-    if (!_formKey.currentState!.validate()) return;
+    if (_isLoading || !_formKey.currentState!.validate()) return;
 
     final isAr = context.read<LanguageService>().language.isArabic;
+    final auth = context.read<AuthService>();
     setState(() => _isLoading = true);
 
-    final error = await context.read<AuthService>().login(
-          email: _emailController.text,
-          password: _passwordController.text,
-          isAr: isAr,
-        );
+    final error = await auth.login(
+      email: _emailController.text,
+      password: _passwordController.text,
+      isAr: isAr,
+    );
 
     if (!mounted) return;
     setState(() => _isLoading = false);
 
     if (error != null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(error),
-          backgroundColor: AppColors.diseaseText,
-        ),
+        SnackBar(content: Text(error), backgroundColor: AppColors.diseaseText),
       );
       return;
     }
+    if (!auth.isLoggedIn) return;
 
     Navigator.of(context).pushReplacement(
       MaterialPageRoute<void>(builder: (_) => const HomeScreen()),
@@ -60,8 +77,9 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   Future<void> _continueAsGuest() async {
-    await context.read<AuthService>().continueAsGuest();
-    if (!mounted) return;
+    final auth = context.read<AuthService>();
+    await auth.continueAsGuest();
+    if (!mounted || !auth.canAccessApp) return;
     Navigator.of(context).pushReplacement(
       MaterialPageRoute<void>(builder: (_) => const HomeScreen()),
     );
@@ -109,7 +127,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       child: Image.asset(
                         'assets/images/app_logo.png',
                         fit: BoxFit.contain,
-                        errorBuilder: (_, __, ___) => const Icon(
+                        errorBuilder: (_, _, _) => const Icon(
                           Icons.eco_rounded,
                           size: 42,
                           color: AppColors.primaryDark,
@@ -154,16 +172,23 @@ class _LoginScreenState extends State<LoginScreen> {
                           keyboardType: TextInputType.emailAddress,
                           textInputAction: TextInputAction.next,
                           decoration: InputDecoration(
-                            labelText: isAr ? 'البريد الإلكتروني' : 'Email Address',
+                            labelText: isAr
+                                ? 'البريد الإلكتروني'
+                                : 'Email Address',
                             hintText: 'farmer@example.com',
                             prefixIcon: const Icon(Icons.email_outlined),
                           ),
                           validator: (v) {
-                            if (v == null || v.trim().isEmpty) {
-                              return isAr ? 'أدخل البريد الإلكتروني' : 'Enter your email';
+                            final value = v?.trim() ?? '';
+                            if (value.isEmpty) {
+                              return isAr
+                                  ? 'أدخل البريد الإلكتروني'
+                                  : 'Enter your email';
                             }
-                            if (!v.contains('@')) {
-                              return isAr ? 'بريد إلكتروني غير صالح' : 'Enter a valid email';
+                            if (!value.contains('@')) {
+                              return isAr
+                                  ? 'بريد إلكتروني غير صالح'
+                                  : 'Enter a valid email';
                             }
                             return null;
                           },
@@ -178,7 +203,9 @@ class _LoginScreenState extends State<LoginScreen> {
                             labelText: isAr ? 'كلمة المرور' : 'Password',
                             prefixIcon: const Icon(Icons.lock_outline_rounded),
                             suffixIcon: IconButton(
-                              onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
+                              onPressed: () => setState(
+                                () => _obscurePassword = !_obscurePassword,
+                              ),
                               icon: Icon(
                                 _obscurePassword
                                     ? Icons.visibility_outlined
@@ -187,10 +214,15 @@ class _LoginScreenState extends State<LoginScreen> {
                             ),
                           ),
                           validator: (v) {
-                            if (v == null || v.length < 6) {
+                            if (v == null || v.isEmpty) {
                               return isAr
-                                  ? 'كلمة المرور يجب أن تكون 6 أحرف على الأقل'
-                                  : 'Password must be at least 6 characters';
+                                  ? 'أدخل كلمة المرور'
+                                  : 'Enter your password';
+                            }
+                            if (v.length > 128) {
+                              return isAr
+                                  ? 'كلمة المرور يجب ألا تتجاوز 128 حرفًا'
+                                  : 'Password must be 128 characters or fewer';
                             }
                             return null;
                           },

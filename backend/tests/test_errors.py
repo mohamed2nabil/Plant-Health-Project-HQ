@@ -1,5 +1,7 @@
 """Validation, error-envelope, provider-failure, security and rate-limit tests."""
 
+import pytest
+
 from app.core.exceptions import (
     ProviderAuthError,
     ProviderMalformedResponseError,
@@ -8,7 +10,21 @@ from app.core.exceptions import (
     ProviderUnavailableError,
 )
 from app.services.ai_provider.base import AIProvider
-from tests.conftest import CHAT_URL, make_client
+from tests.conftest import (
+    CHAT_URL,
+    bearer,
+    make_authed_db_client,
+    make_client,
+    register_and_get_token,
+)
+
+
+@pytest.fixture
+def client(db_client):
+    """Authenticated user client; online chat requires a user JWT."""
+    data = register_and_get_token(db_client)
+    db_client.headers.update(bearer(data["access_token"]))
+    return db_client
 
 
 class StubProvider(AIProvider):
@@ -177,38 +193,46 @@ def test_method_not_allowed_uses_error_envelope(client):
 # --- Provider failures -------------------------------------------------------
 
 
-def test_provider_timeout_maps_to_504():
-    with make_client(provider=StubProvider(lambda: ProviderTimeoutError())) as c:
+def test_provider_timeout_maps_to_504(tmp_path):
+    with make_authed_db_client(
+        tmp_path, provider=StubProvider(lambda: ProviderTimeoutError())
+    ) as c:
         assert_error_envelope(
             c.post(CHAT_URL, json={"message": "hi"}), 504, "AI_PROVIDER_TIMEOUT"
         )
 
 
-def test_provider_rate_limit_maps_to_429():
-    with make_client(provider=StubProvider(lambda: ProviderRateLimitedError())) as c:
+def test_provider_rate_limit_maps_to_429(tmp_path):
+    with make_authed_db_client(
+        tmp_path, provider=StubProvider(lambda: ProviderRateLimitedError())
+    ) as c:
         assert_error_envelope(
             c.post(CHAT_URL, json={"message": "hi"}), 429, "AI_PROVIDER_RATE_LIMITED"
         )
 
 
-def test_provider_unavailable_maps_to_502():
-    with make_client(provider=StubProvider(lambda: ProviderUnavailableError())) as c:
+def test_provider_unavailable_maps_to_502(tmp_path):
+    with make_authed_db_client(
+        tmp_path, provider=StubProvider(lambda: ProviderUnavailableError())
+    ) as c:
         assert_error_envelope(
             c.post(CHAT_URL, json={"message": "hi"}), 502, "AI_PROVIDER_UNAVAILABLE"
         )
 
 
-def test_provider_auth_error_is_generic():
-    with make_client(provider=StubProvider(lambda: ProviderAuthError())) as c:
+def test_provider_auth_error_is_generic(tmp_path):
+    with make_authed_db_client(
+        tmp_path, provider=StubProvider(lambda: ProviderAuthError())
+    ) as c:
         body = assert_error_envelope(
             c.post(CHAT_URL, json={"message": "hi"}), 502, "AI_PROVIDER_AUTH_FAILED"
         )
     assert "key" not in body["error"]["message"].lower()
 
 
-def test_provider_malformed_maps_to_502():
-    with make_client(
-        provider=StubProvider(lambda: ProviderMalformedResponseError())
+def test_provider_malformed_maps_to_502(tmp_path):
+    with make_authed_db_client(
+        tmp_path, provider=StubProvider(lambda: ProviderMalformedResponseError())
     ) as c:
         assert_error_envelope(
             c.post(CHAT_URL, json={"message": "hi"}),
@@ -217,8 +241,10 @@ def test_provider_malformed_maps_to_502():
         )
 
 
-def test_empty_provider_reply_treated_as_malformed():
-    with make_client(provider=StubProvider(lambda: "   ")) as c:
+def test_empty_provider_reply_treated_as_malformed(tmp_path):
+    with make_authed_db_client(
+        tmp_path, provider=StubProvider(lambda: "   ")
+    ) as c:
         assert_error_envelope(
             c.post(CHAT_URL, json={"message": "hi"}),
             502,
@@ -226,13 +252,13 @@ def test_empty_provider_reply_treated_as_malformed():
         )
 
 
-def test_unexpected_provider_exception_never_leaks_internals():
+def test_unexpected_provider_exception_never_leaks_internals(tmp_path):
     secret = "sk-live-SECRET-DO-NOT-LEAK"
 
     def boom():
         raise RuntimeError(f"connection failed api_key={secret} trace=/internal/path")
 
-    with make_client(provider=StubProvider(boom)) as c:
+    with make_authed_db_client(tmp_path, provider=StubProvider(boom)) as c:
         response = c.post(CHAT_URL, json={"message": "hi"})
     assert_error_envelope(response, 502, "AI_PROVIDER_UNAVAILABLE")
     assert secret not in response.text
@@ -253,8 +279,10 @@ def test_oversized_request_body_rejected_413():
     assert_error_envelope(response, 413, "REQUEST_TOO_LARGE")
 
 
-def test_rate_limiting_returns_429_with_retry_after():
-    with make_client(rate_limit_requests=3, rate_limit_window_seconds=60) as c:
+def test_rate_limiting_returns_429_with_retry_after(tmp_path):
+    with make_authed_db_client(
+        tmp_path, rate_limit_requests=3, rate_limit_window_seconds=60
+    ) as c:
         for _ in range(3):
             assert c.post(CHAT_URL, json={"message": "hi"}).status_code == 200
         limited = c.post(CHAT_URL, json={"message": "hi"})
@@ -263,8 +291,10 @@ def test_rate_limiting_returns_429_with_retry_after():
     assert limited.headers.get("retry-after") is not None
 
 
-def test_rate_limit_does_not_block_health():
-    with make_client(rate_limit_requests=1, rate_limit_window_seconds=60) as c:
+def test_rate_limit_does_not_block_health(tmp_path):
+    with make_authed_db_client(
+        tmp_path, rate_limit_requests=1, rate_limit_window_seconds=60
+    ) as c:
         assert c.post(CHAT_URL, json={"message": "hi"}).status_code == 200
         assert c.post(CHAT_URL, json={"message": "hi"}).status_code == 429
         assert c.get("/api/v1/health/live").status_code == 200

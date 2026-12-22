@@ -1,0 +1,1687 @@
+{
+  "info": {
+    "_postman_id": "c3f6d2b4-61e2-4f3a-9a7d-2b8e5c1f0a93",
+    "name": "Plant Health Backend (Phase 3 - Full API)",
+    "description": "Complete API collection for the Plant Health FastAPI backend (v1.0.0).\n\nSetup: start the backend from backend/ with `alembic upgrade head` and `uvicorn app.main:app --host 0.0.0.0 --port 8000`, then import this collection and docs/PlantHealth_Local.postman_environment.json.\n\nVariable `base_url` defaults to http://127.0.0.1:8000. Use http://10.0.2.2:8000 for the Android emulator or http://<PC-LAN-IP>:8000 for a physical device on the same Wi-Fi.\n\nRun the folders in order: Health -> Auth -> Profile & Guest Restrictions -> Scans -> AI Assistant. The Register request generates a unique test email, and test scripts automatically capture `user_token`, `guest_token`, and `scan_id` into collection variables. No real credentials or secrets are stored in this file; `registered_password` is a local example value only.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8000"
+    },
+    {
+      "key": "user_token",
+      "value": ""
+    },
+    {
+      "key": "guest_token",
+      "value": ""
+    },
+    {
+      "key": "scan_id",
+      "value": ""
+    },
+    {
+      "key": "user_id",
+      "value": ""
+    },
+    {
+      "key": "registered_email",
+      "value": ""
+    },
+    {
+      "key": "registered_password",
+      "value": "StrongPass123!"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Health",
+      "item": [
+        {
+          "name": "GET Health Live",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/health/live",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "health",
+                "live"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                  "const b = pm.response.json();",
+                  "pm.test('liveness shape', () => {",
+                  "  pm.expect(b.status).to.eql('ok');",
+                  "  pm.expect(b.service).to.be.a('string').and.not.empty;",
+                  "  pm.expect(b.version).to.be.a('string').and.not.empty;",
+                  "  pm.expect(b.timestamp).to.be.a('string').and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET Health (overall)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/health",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "health"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200 (even when degraded)', () => pm.response.to.have.status(200));",
+                  "const b = pm.response.json();",
+                  "pm.test('health checks include api/database/ai_provider', () => {",
+                  "  pm.expect(b.checks).to.be.an('object');",
+                  "  pm.expect(b.checks.api.status).to.eql('ok');",
+                  "  pm.expect(b.checks.database).to.be.an('object');",
+                  "  pm.expect(b.checks.ai_provider.status).to.eql('ok');",
+                  "  pm.expect(b.checks.ai_provider.detail).to.be.a('string');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET Health Ready",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/health/ready",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "health",
+                "ready"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                  "const b = pm.response.json();",
+                  "pm.test('database check is ok (run alembic upgrade head first)', () => {",
+                  "  pm.expect(b.status).to.eql('ok');",
+                  "  pm.expect(b.checks.database.status).to.eql('ok');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2. Auth (register / login / me / guest)",
+      "item": [
+        {
+          "name": "POST Register (201, extracts user_token)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/auth/register",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "register"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"full_name\": \"Amina Farmer\",\n  \"email\": \"{{registered_email}}\",\n  \"farming_type\": \"mixed_crops\",\n  \"password\": \"{{registered_password}}\",\n  \"confirm_password\": \"{{registered_password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Pre-request script generates a unique email. Test script extracts `user_token` and `user_id` for protected requests."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const unique = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);",
+                  "pm.collectionVariables.set('registered_email', 'farmer_' + unique + '@example.com');",
+                  "pm.collectionVariables.set('registered_password', 'StrongPass123!');"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 201', () => pm.response.to.have.status(201));",
+                  "const b = pm.response.json();",
+                  "pm.test('success envelope', () => pm.expect(b.success).to.eql(true));",
+                  "const d = b.data;",
+                  "pm.test('token + user returned', () => {",
+                  "  pm.expect(d.access_token).to.be.a('string').and.not.empty;",
+                  "  pm.expect(d.token_type).to.eql('bearer');",
+                  "  pm.expect(d.expires_in).to.be.a('number');",
+                  "  pm.expect(d.expires_at).to.be.a('string');",
+                  "  pm.expect(d.user.id).to.be.a('number');",
+                  "  pm.expect(d.user.principal_type).to.eql('user');",
+                  "  pm.expect(d.user.email).to.be.a('string');",
+                  "  pm.expect(d.user.farming_type).to.eql('mixed_crops');",
+                  "  pm.expect(d.user.farming_type_label).to.be.a('string');",
+                  "});",
+                  "pm.test('no password/hash fields leaked', () => {",
+                  "  const text = JSON.stringify(b).toLowerCase();",
+                  "  pm.expect(text).to.not.include('password');",
+                  "  pm.expect(text).to.not.include('hash');",
+                  "});",
+                  "pm.collectionVariables.set('user_token', d.access_token);",
+                  "pm.collectionVariables.set('user_id', String(d.user.id));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST Register duplicate email (expect 409)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/auth/register",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "register"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"full_name\": \"Another Farmer\",\n  \"email\": \"{{registered_email}}\",\n  \"farming_type\": \"mixed_crops\",\n  \"password\": \"{{registered_password}}\",\n  \"confirm_password\": \"{{registered_password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Run after Register; uses the same generated email."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 409', () => pm.response.to.have.status(409));",
+                  "const b = pm.response.json();",
+                  "pm.test('duplicate email error', () => {",
+                  "  pm.expect(b.success).to.eql(false);",
+                  "  pm.expect(b.error.code).to.eql('EMAIL_ALREADY_REGISTERED');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST Register invalid farming type (expect 422)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/auth/register",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "register"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"full_name\": \"Bad Type Farmer\",\n  \"email\": \"invalid_type_{{registered_email}}\",\n  \"farming_type\": \"not_a_real_type\",\n  \"password\": \"{{registered_password}}\",\n  \"confirm_password\": \"{{registered_password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 422', () => pm.response.to.have.status(422));",
+                  "const b = pm.response.json();",
+                  "pm.test('invalid farming type error', () => {",
+                  "  pm.expect(b.success).to.eql(false);",
+                  "  pm.expect(b.error.code).to.eql('INVALID_FARMING_TYPE');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST Login (200, extracts user_token)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/auth/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{registered_email}}\",\n  \"password\": \"{{registered_password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Uses the email/password captured by the Register request."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                  "const b = pm.response.json();",
+                  "pm.test('success envelope', () => pm.expect(b.success).to.eql(true));",
+                  "const d = b.data;",
+                  "pm.test('login returns token + user', () => {",
+                  "  pm.expect(d.access_token).to.be.a('string').and.not.empty;",
+                  "  pm.expect(d.token_type).to.eql('bearer');",
+                  "  pm.expect(d.user.email).to.be.a('string');",
+                  "  pm.expect(d.user.id).to.be.a('number');",
+                  "});",
+                  "pm.collectionVariables.set('user_token', d.access_token);",
+                  "pm.collectionVariables.set('user_id', String(d.user.id));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST Login wrong password (expect 401)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/auth/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{registered_email}}\",\n  \"password\": \"DefinitelyWrong123!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 401', () => pm.response.to.have.status(401));",
+                  "const b = pm.response.json();",
+                  "pm.test('generic invalid credentials', () => {",
+                  "  pm.expect(b.success).to.eql(false);",
+                  "  pm.expect(b.error.code).to.eql('INVALID_CREDENTIALS');",
+                  "  pm.expect(b.error.message).to.eql('Invalid email or password.');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET Auth Me (user token)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{user_token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/auth/me",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "me"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                  "const b = pm.response.json();",
+                  "pm.test('registered user identity', () => {",
+                  "  pm.expect(b.success).to.eql(true);",
+                  "  pm.expect(b.data.principal_type).to.eql('user');",
+                  "  pm.expect(b.data.email).to.be.a('string');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST Guest (201, extracts guest_token)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/auth/guest",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "guest"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 201', () => pm.response.to.have.status(201));",
+                  "const b = pm.response.json();",
+                  "const d = b.data;",
+                  "pm.test('guest session token', () => {",
+                  "  pm.expect(b.success).to.eql(true);",
+                  "  pm.expect(d.principal_type).to.eql('guest');",
+                  "  pm.expect(d.access_token).to.be.a('string').and.not.empty;",
+                  "  pm.expect(d.token_type).to.eql('bearer');",
+                  "  pm.expect(d.session_id).to.be.a('string').and.not.empty;",
+                  "  pm.expect(d.limits).to.be.an('array');",
+                  "});",
+                  "pm.collectionVariables.set('guest_token', d.access_token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET Auth Me (guest token)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{guest_token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/auth/me",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "me"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                  "const b = pm.response.json();",
+                  "pm.test('guest identity', () => {",
+                  "  pm.expect(b.data.principal_type).to.eql('guest');",
+                  "  pm.expect(b.data.session_id).to.be.a('string');",
+                  "  pm.expect(b.data.limits).to.be.an('array');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET Auth Me invalid token (expect 401)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/auth/me",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "me"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 401', () => pm.response.to.have.status(401));",
+                  "const b = pm.response.json();",
+                  "pm.test('invalid token error + WWW-Authenticate', () => {",
+                  "  pm.expect(b.error.code).to.eql('INVALID_TOKEN');",
+                  "  pm.expect(pm.response.headers.get('WWW-Authenticate')).to.include('Bearer');",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.request.headers.upsert({ key: 'Authorization', value: 'Bearer invalid.token.value' });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET Users Me without token (expect 401)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/users/me",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "users",
+                "me"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 401', () => pm.response.to.have.status(401));",
+                  "const b = pm.response.json();",
+                  "pm.test('not authenticated error', () => {",
+                  "  pm.expect(b.error.code).to.eql('NOT_AUTHENTICATED');",
+                  "  pm.expect(pm.response.headers.get('WWW-Authenticate')).to.include('Bearer');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "3. Profile and guest restrictions",
+      "item": [
+        {
+          "name": "GET Users Me (registered user)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{user_token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/users/me",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "users",
+                "me"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                  "const b = pm.response.json();",
+                  "pm.test('profile fields (no hash)', () => {",
+                  "  pm.expect(b.success).to.eql(true);",
+                  "  pm.expect(b.data.id).to.be.a('number');",
+                  "  pm.expect(b.data.principal_type).to.eql('user');",
+                  "  pm.expect(b.data.email).to.be.a('string');",
+                  "  pm.expect(b.data.farming_type).to.eql('mixed_crops');",
+                  "  pm.expect(JSON.stringify(b).toLowerCase()).to.not.include('hash');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PUT Users Me (update full_name)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{user_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/users/me",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "users",
+                "me"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"full_name\": \"Amina Updated\",\n  \"farming_type\": \"mixed_crops\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                  "const b = pm.response.json();",
+                  "pm.test('profile updated', () => {",
+                  "  pm.expect(b.success).to.eql(true);",
+                  "  pm.expect(b.data.full_name).to.eql('Amina Updated');",
+                  "  pm.expect(b.data.farming_type).to.eql('mixed_crops');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PUT Users Me unknown password field (expect 422)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{user_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/users/me",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "users",
+                "me"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"password\": \"NewPassword123!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Unknown fields (including password) are forbidden in PUT /users/me."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 422', () => pm.response.to.have.status(422));",
+                  "const b = pm.response.json();",
+                  "pm.test('validation error', () => {",
+                  "  pm.expect(b.error.code).to.eql('VALIDATION_ERROR');",
+                  "  pm.expect(b.error.details).to.be.an('array');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET Users Me with guest token (expect 403)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{guest_token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/users/me",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "users",
+                "me"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 403', () => pm.response.to.have.status(403));",
+                  "const b = pm.response.json();",
+                  "pm.test('guest blocked', () => {",
+                  "  pm.expect(b.success).to.eql(false);",
+                  "  pm.expect(b.error.code).to.eql('REGISTERED_ACCOUNT_REQUIRED');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST Scans with guest token (expect 403)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{guest_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/scans",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "scans"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"crop_name\": \"Tomato\",\n  \"disease_name\": \"Early Blight\",\n  \"confidence\": 0.84\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 403', () => pm.response.to.have.status(403));",
+                  "const b = pm.response.json();",
+                  "pm.test('guest blocked from scans', () => {",
+                  "  pm.expect(b.error.code).to.eql('REGISTERED_ACCOUNT_REQUIRED');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "4. Cloud scan history (registered user)",
+      "item": [
+        {
+          "name": "POST Create Scan (201, extracts scan_id)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{user_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/scans",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "scans"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"crop_name\": \"Tomato\",\n  \"disease_name\": \"Early Blight\",\n  \"confidence\": 0.84,\n  \"image_path\": \"/local/scans/leaf1.jpg\",\n  \"diagnosis_result\": {\n    \"disease_id\": \"tomato_early_blight\",\n    \"client_scan_id\": \"local-uuid-001\",\n    \"top_predictions\": [\n      {\n        \"disease\": \"Early Blight\",\n        \"confidence\": 0.84\n      },\n      {\n        \"disease\": \"Septoria Leaf Spot\",\n        \"confidence\": 0.11\n      },\n      {\n        \"disease\": \"Target Spot\",\n        \"confidence\": 0.03\n      }\n    ]\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 201', () => pm.response.to.have.status(201));",
+                  "const b = pm.response.json();",
+                  "const d = b.data;",
+                  "pm.test('scan fields returned', () => {",
+                  "  pm.expect(b.success).to.eql(true);",
+                  "  pm.expect(d.id).to.be.a('number');",
+                  "  pm.expect(d.user_id).to.be.a('number');",
+                  "  pm.expect(d.crop_name).to.eql('Tomato');",
+                  "  pm.expect(d.disease_name).to.eql('Early Blight');",
+                  "  pm.expect(d.confidence).to.eql(0.84);",
+                  "  pm.expect(d.diagnosis_result.client_scan_id).to.eql('local-uuid-001');",
+                  "  pm.expect(d.created_at).to.be.a('string');",
+                  "});",
+                  "pm.collectionVariables.set('scan_id', String(d.id));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET Scans (list own, newest first)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{user_token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/scans",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "scans"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                  "const b = pm.response.json();",
+                  "pm.test('paginated list envelope', () => {",
+                  "  pm.expect(b.success).to.eql(true);",
+                  "  pm.expect(b.data.items).to.be.an('array').and.not.empty;",
+                  "  pm.expect(b.data.total).to.be.a('number');",
+                  "  pm.expect(b.data.limit).to.eql(20);",
+                  "  pm.expect(b.data.offset).to.eql(0);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET Scans filtered by crop (query params)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{user_token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/scans?crop=Tomato&limit=10&offset=0",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "scans"
+              ],
+              "query": [
+                {
+                  "key": "crop",
+                  "value": "Tomato"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                },
+                {
+                  "key": "offset",
+                  "value": "0"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                  "const b = pm.response.json();",
+                  "pm.test('filter echoed and crop matches', () => {",
+                  "  pm.expect(b.data.limit).to.eql(10);",
+                  "  pm.expect(b.data.items).to.be.an('array');",
+                  "  b.data.items.forEach((it) => pm.expect(it.crop_name.toLowerCase()).to.eql('tomato'));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET Scan by id (owner)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{user_token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/scans/{{scan_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "scans",
+                "{{scan_id}}"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                  "const b = pm.response.json();",
+                  "pm.test('returns captured scan', () => {",
+                  "  pm.expect(b.success).to.eql(true);",
+                  "  pm.expect(String(b.data.id)).to.eql(pm.collectionVariables.get('scan_id'));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST Create Scan invalid confidence (expect 422)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{user_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/scans",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "scans"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"crop_name\": \"Tomato\",\n  \"disease_name\": \"Early Blight\",\n  \"confidence\": 1.5\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 422', () => pm.response.to.have.status(422));",
+                  "const b = pm.response.json();",
+                  "pm.test('validation details for confidence', () => {",
+                  "  pm.expect(b.error.code).to.eql('VALIDATION_ERROR');",
+                  "  const locs = b.error.details.map((d) => d.loc);",
+                  "  pm.expect(locs).to.include('body.confidence');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST Create Scan with forbidden user_id (expect 422)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{user_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/scans",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "scans"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"crop_name\": \"Tomato\",\n  \"disease_name\": \"Early Blight\",\n  \"confidence\": 0.5,\n  \"user_id\": 999\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 422', () => pm.response.to.have.status(422));",
+                  "const b = pm.response.json();",
+                  "pm.test('unknown field rejected', () => {",
+                  "  pm.expect(b.error.code).to.eql('VALIDATION_ERROR');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET Scans invalid date filter (expect 422)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{user_token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/scans?date_from=not-a-date",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "scans"
+              ],
+              "query": [
+                {
+                  "key": "date_from",
+                  "value": "not-a-date"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 422', () => pm.response.to.have.status(422));",
+                  "const b = pm.response.json();",
+                  "pm.test('invalid date validation error', () => {",
+                  "  pm.expect(b.error.code).to.eql('VALIDATION_ERROR');",
+                  "  pm.expect(b.error.details[0].loc).to.eql('query.date_from');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "DELETE Scan (owner)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{user_token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/scans/{{scan_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "scans",
+                "{{scan_id}}"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                  "const b = pm.response.json();",
+                  "pm.test('delete confirmation', () => {",
+                  "  pm.expect(b.success).to.eql(true);",
+                  "  pm.expect(b.data.deleted).to.eql(true);",
+                  "  pm.expect(String(b.data.id)).to.eql(pm.collectionVariables.get('scan_id'));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET Deleted Scan (expect 404)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{user_token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/scans/{{scan_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "scans",
+                "{{scan_id}}"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 404', () => pm.response.to.have.status(404));",
+                  "const b = pm.response.json();",
+                  "pm.test('scan not found after delete', () => {",
+                  "  pm.expect(b.error.code).to.eql('SCAN_NOT_FOUND');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "5. AI Assistant (public)",
+      "item": [
+        {
+          "name": "POST Chat EN with Top-3 context",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/assistant/chat",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "assistant",
+                "chat"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"How can I treat early blight in tomatoes?\",\n  \"language\": \"en\",\n  \"context\": {\n    \"crop\": \"Tomato\",\n    \"disease\": \"Early Blight\",\n    \"disease_id\": \"tomato_early_blight\",\n    \"confidence\": 0.84,\n    \"top_predictions\": [\n      {\n        \"disease\": \"Early Blight\",\n        \"confidence\": 0.84\n      },\n      {\n        \"disease\": \"Septoria Leaf Spot\",\n        \"confidence\": 0.11\n      },\n      {\n        \"disease\": \"Target Spot\",\n        \"confidence\": 0.03\n      }\n    ]\n  },\n  \"conversation_history\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                  "const b = pm.response.json();",
+                  "const d = b.data;",
+                  "pm.test('assistant response shape', () => {",
+                  "  pm.expect(b.success).to.eql(true);",
+                  "  pm.expect(d.reply).to.be.a('string').and.not.empty;",
+                  "  pm.expect(d.language).to.eql('en');",
+                  "  pm.expect(d.provider).to.be.a('string').and.not.empty;",
+                  "  pm.expect(d.suggested_questions).to.be.an('array');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST Chat AR with Top-3 context",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/assistant/chat",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "assistant",
+                "chat"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"اشرح لي هذا التشخيص بلغة بسيطة. هل أزيل الأوراق المبقعة؟\",\n  \"language\": \"ar\",\n  \"context\": {\n    \"crop\": \"Tomato\",\n    \"disease\": \"Early Blight\",\n    \"confidence\": 0.84,\n    \"top_predictions\": [\n      {\n        \"disease\": \"Early Blight\",\n        \"confidence\": 0.84\n      },\n      {\n        \"disease\": \"Septoria Leaf Spot\",\n        \"confidence\": 0.11\n      }\n    ]\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                  "const b = pm.response.json();",
+                  "pm.test('arabic reply', () => {",
+                  "  pm.expect(b.data.language).to.eql('ar');",
+                  "  pm.expect(b.data.reply).to.match(/[\\u0600-\\u06FF]/);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST Chat EN minimal (backward-compatible)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/assistant/chat",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "assistant",
+                "chat"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"Hello\",\n  \"language\": \"en\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                  "const b = pm.response.json();",
+                  "pm.test('reply present', () => {",
+                  "  pm.expect(b.success).to.eql(true);",
+                  "  pm.expect(b.data.reply).to.be.a('string').and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST Chat missing message (expect 422)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/assistant/chat",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "assistant",
+                "chat"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"language\": \"en\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 422', () => pm.response.to.have.status(422));",
+                  "const b = pm.response.json();",
+                  "pm.test('validation envelope', () => {",
+                  "  pm.expect(b.error.code).to.eql('VALIDATION_ERROR');",
+                  "  pm.expect(b.error.details).to.be.an('array');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -11,6 +13,15 @@ class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key, this.onOpenLibrary});
 
   final VoidCallback? onOpenLibrary;
+
+  Future<void> _handleEditProfile(BuildContext context, bool isAr) async {
+    final auth = context.read<AuthService>();
+    if (auth.currentUser == null) return;
+    await showDialog<void>(
+      context: context,
+      builder: (_) => _EditProfileDialog(auth: auth, isAr: isAr),
+    );
+  }
 
   Future<void> _handleLogout(BuildContext context, bool isAr) async {
     final confirmed = await showDialog<bool>(
@@ -106,7 +117,9 @@ class SettingsScreen extends StatelessWidget {
                           borderRadius: BorderRadius.circular(14),
                         ),
                         child: Icon(
-                          user != null ? Icons.person_rounded : Icons.person_outline_rounded,
+                          user != null
+                              ? Icons.person_rounded
+                              : Icons.person_outline_rounded,
                           color: AppColors.primaryDark,
                           size: 26,
                         ),
@@ -131,8 +144,8 @@ class SettingsScreen extends StatelessWidget {
                               user != null
                                   ? '${user.email} · ${user.farmType}'
                                   : (isAr
-                                      ? 'سجّل الدخول لحفظ بيانات ملفك الشخصي'
-                                      : 'Sign in to personalize your profile'),
+                                        ? 'سجّل الدخول لحفظ بيانات ملفك الشخصي'
+                                        : 'Sign in to personalize your profile'),
                               style: const TextStyle(
                                 fontSize: 12.5,
                                 color: AppColors.textSecondary,
@@ -144,7 +157,20 @@ class SettingsScreen extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: 14),
-                  if (user != null)
+                  if (user != null) ...[
+                    OutlinedButton.icon(
+                      onPressed: () => _handleEditProfile(context, isAr),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: AppColors.primaryDark,
+                        side: const BorderSide(color: AppColors.primaryDark),
+                      ),
+                      icon: const Icon(Icons.edit_outlined, size: 19),
+                      label: Text(
+                        isAr ? 'تعديل الملف الشخصي' : 'Edit Profile',
+                        style: const TextStyle(fontWeight: FontWeight.w700),
+                      ),
+                    ),
+                    const SizedBox(height: 10),
                     OutlinedButton.icon(
                       onPressed: () => _handleLogout(context, isAr),
                       style: OutlinedButton.styleFrom(
@@ -156,18 +182,22 @@ class SettingsScreen extends StatelessWidget {
                         isAr ? 'تسجيل الخروج' : 'Sign Out',
                         style: const TextStyle(fontWeight: FontWeight.w700),
                       ),
-                    )
-                  else
+                    ),
+                  ] else
                     FilledButton.icon(
                       onPressed: () {
                         Navigator.of(context).pushAndRemoveUntil(
-                          MaterialPageRoute<void>(builder: (_) => const LoginScreen()),
+                          MaterialPageRoute<void>(
+                            builder: (_) => const LoginScreen(),
+                          ),
                           (_) => false,
                         );
                       },
                       icon: const Icon(Icons.login_rounded, size: 19),
                       label: Text(
-                        isAr ? 'تسجيل الدخول أو إنشاء حساب' : 'Sign In or Create Account',
+                        isAr
+                            ? 'تسجيل الدخول أو إنشاء حساب'
+                            : 'Sign In or Create Account',
                         style: const TextStyle(fontWeight: FontWeight.w700),
                       ),
                     ),
@@ -189,14 +219,20 @@ class SettingsScreen extends StatelessWidget {
                 children: [
                   const Row(
                     children: [
-                      Icon(Icons.translate_rounded, size: 20, color: AppColors.textPrimary),
+                      Icon(
+                        Icons.translate_rounded,
+                        size: 20,
+                        color: AppColors.textPrimary,
+                      ),
                       SizedBox(width: 8),
-                      Text(
-                        'Language / اللغة',
-                        style: TextStyle(
-                          fontSize: 15.5,
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.textPrimary,
+                      Expanded(
+                        child: Text(
+                          'Language / اللغة',
+                          style: TextStyle(
+                            fontSize: 15.5,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.textPrimary,
+                          ),
                         ),
                       ),
                     ],
@@ -208,7 +244,8 @@ class SettingsScreen extends StatelessWidget {
                         child: _LanguageToggleButton(
                           label: 'English (LTR)',
                           selected: currentLang == AppLanguage.english,
-                          onTap: () => languageService.setLanguage(AppLanguage.english),
+                          onTap: () =>
+                              languageService.setLanguage(AppLanguage.english),
                         ),
                       ),
                       const SizedBox(width: 10),
@@ -216,7 +253,8 @@ class SettingsScreen extends StatelessWidget {
                         child: _LanguageToggleButton(
                           label: 'العربية (RTL)',
                           selected: currentLang == AppLanguage.arabic,
-                          onTap: () => languageService.setLanguage(AppLanguage.arabic),
+                          onTap: () =>
+                              languageService.setLanguage(AppLanguage.arabic),
                         ),
                       ),
                     ],
@@ -227,17 +265,25 @@ class SettingsScreen extends StatelessWidget {
             const SizedBox(height: 14),
 
             // Supported Crops & Model Card
-            Container(
-              decoration: BoxDecoration(
-                color: AppColors.cardSurface,
+            Material(
+              color: AppColors.cardSurface,
+              clipBehavior: Clip.antiAlias,
+              shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(18),
-                border: Border.all(color: AppColors.cardBorder),
+                side: const BorderSide(color: AppColors.cardBorder),
               ),
               child: Column(
                 children: [
                   ListTile(
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-                    leading: const Icon(Icons.eco_outlined, color: AppColors.primaryEmerald, size: 24),
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 6,
+                    ),
+                    leading: const Icon(
+                      Icons.eco_outlined,
+                      color: AppColors.primaryEmerald,
+                      size: 24,
+                    ),
                     title: Text(
                       isAr ? 'المحاصيل المدعومة' : 'Supported Crops',
                       style: const TextStyle(
@@ -250,9 +296,15 @@ class SettingsScreen extends StatelessWidget {
                       isAr
                           ? 'الطماطم، البطاطس، الفلفل الحلو، العنب'
                           : 'Tomato, Potato, Bell Pepper, Grape',
-                      style: const TextStyle(fontSize: 12.5, color: AppColors.textSecondary),
+                      style: const TextStyle(
+                        fontSize: 12.5,
+                        color: AppColors.textSecondary,
+                      ),
                     ),
-                    trailing: const Icon(Icons.chevron_right_rounded, color: AppColors.textSecondary),
+                    trailing: const Icon(
+                      Icons.chevron_right_rounded,
+                      color: AppColors.textSecondary,
+                    ),
                     onTap: () {
                       final openLibrary = onOpenLibrary;
                       if (openLibrary != null) {
@@ -268,10 +320,19 @@ class SettingsScreen extends StatelessWidget {
                   ),
                   const Divider(color: AppColors.cardBorder, height: 1),
                   ListTile(
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-                    leading: const Icon(Icons.memory_rounded, color: AppColors.primaryDark, size: 24),
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 6,
+                    ),
+                    leading: const Icon(
+                      Icons.memory_rounded,
+                      color: AppColors.primaryDark,
+                      size: 24,
+                    ),
                     title: Text(
-                      isAr ? 'نموذج الذكاء الاصطناعي المحلي' : 'On-Device AI Model',
+                      isAr
+                          ? 'نموذج الذكاء الاصطناعي المحلي'
+                          : 'On-Device AI Model',
                       style: const TextStyle(
                         fontSize: 15.5,
                         fontWeight: FontWeight.w700,
@@ -282,7 +343,10 @@ class SettingsScreen extends StatelessWidget {
                       isAr
                           ? 'EfficientNet-B0 · يعمل بدون إنترنت'
                           : 'EfficientNet-B0 · TFLite Offline Ready',
-                      style: const TextStyle(fontSize: 12.5, color: AppColors.textSecondary),
+                      style: const TextStyle(
+                        fontSize: 12.5,
+                        color: AppColors.textSecondary,
+                      ),
                     ),
                     trailing: Text(
                       isAr ? 'نشط' : 'Active',
@@ -311,14 +375,22 @@ class SettingsScreen extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      const Icon(Icons.verified_user_outlined, size: 20, color: AppColors.primaryDark),
+                      const Icon(
+                        Icons.verified_user_outlined,
+                        size: 20,
+                        color: AppColors.primaryDark,
+                      ),
                       const SizedBox(width: 8),
-                      Text(
-                        isAr ? 'الخصوصية وحدود الذكاء الاصطناعي' : 'Privacy & AI Limitations',
-                        style: const TextStyle(
-                          fontSize: 15.5,
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.textPrimary,
+                      Expanded(
+                        child: Text(
+                          isAr
+                              ? 'الخصوصية وحدود الذكاء الاصطناعي'
+                              : 'Privacy & AI Limitations',
+                          style: const TextStyle(
+                            fontSize: 15.5,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.textPrimary,
+                          ),
                         ),
                       ),
                     ],
@@ -326,8 +398,8 @@ class SettingsScreen extends StatelessWidget {
                   const SizedBox(height: 10),
                   Text(
                     isAr
-                        ? 'يتم تحليل صور الأوراق محلياً على جهازك وحفظها في سجل هاتفك فقط، ولا يتم رفعها لأي خادم دون إذنك الصريح.'
-                        : 'Leaf photos are analyzed locally and stored only in your device history. Photos are never uploaded without your explicit permission.',
+                        ? 'يتم تحليل صور الأوراق وحفظها محليًا على جهازك دون رفع الصور. عند تسجيل الدخول وتوفر الاتصال، تُزامَن نتائج الفحوصات مع حسابك. تُرسل أسئلة المساعد وسياق التشخيص إلى الخادم ومزود الذكاء الاصطناعي عبر الإنترنت، وقد تُحفظ المحادثات في حسابك. عند تعذر الاتصال تتوفر إرشادات محلية.'
+                        : 'Leaf photos are analyzed and stored locally; photos are not uploaded. When signed in and connected, scan results sync to your account. Assistant questions and diagnosis context are sent to the backend and online AI provider, and conversations may be saved to your account. Local guidance is available when the server cannot be reached.',
                     style: const TextStyle(
                       fontSize: 13.5,
                       color: AppColors.textSecondary,
@@ -364,6 +436,273 @@ class SettingsScreen extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+class _EditProfileDialog extends StatefulWidget {
+  const _EditProfileDialog({required this.auth, required this.isAr});
+
+  final AuthService auth;
+  final bool isAr;
+
+  @override
+  State<_EditProfileDialog> createState() => _EditProfileDialogState();
+}
+
+class _EditProfileDialogState extends State<_EditProfileDialog> {
+  final _formKey = GlobalKey<FormState>();
+  late final TextEditingController _nameController;
+  late final TextEditingController _emailController;
+  late String _selectedFarmType;
+  bool _dirty = false;
+  bool _isSubmitting = false;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    final user = widget.auth.currentUser;
+    _nameController = TextEditingController(text: user?.name ?? '');
+    _emailController = TextEditingController(text: user?.email ?? '');
+    _selectedFarmType = _farmingTypeCode(user?.farmType);
+    unawaited(_refreshProfile());
+  }
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    _emailController.dispose();
+    super.dispose();
+  }
+
+  String _farmingTypeCode(String? displayName) {
+    switch (displayName) {
+      case 'Fruits':
+        return 'fruits';
+      case 'Vegetables':
+        return 'vegetables';
+      case 'Field Crops':
+        return 'field_crops';
+      default:
+        return 'mixed_crops';
+    }
+  }
+
+  Future<void> _refreshProfile() async {
+    final error = await widget.auth.refreshProfile(isAr: widget.isAr);
+    if (!mounted) return;
+    if (error != null) {
+      if (!widget.auth.isLoggedIn) {
+        Navigator.of(context).maybePop();
+      }
+      return;
+    }
+    if (_dirty || _isSubmitting) return;
+    final user = widget.auth.currentUser;
+    if (user == null) return;
+    _nameController.text = user.name;
+    _emailController.text = user.email;
+    setState(() => _selectedFarmType = _farmingTypeCode(user.farmType));
+  }
+
+  Future<void> _submit() async {
+    if (_isSubmitting || !_formKey.currentState!.validate()) return;
+    final auth = widget.auth;
+    if (!auth.isLoggedIn) {
+      setState(
+        () => _error = AuthService.authErrorMessage(
+          'REGISTERED_ACCOUNT_REQUIRED',
+          isAr: widget.isAr,
+        ),
+      );
+      return;
+    }
+    setState(() {
+      _isSubmitting = true;
+      _error = null;
+    });
+
+    final error = await auth.updateProfile(
+      fullName: _nameController.text.trim(),
+      email: _emailController.text.trim(),
+      farmingType: _selectedFarmType,
+      isAr: widget.isAr,
+    );
+
+    if (!mounted) return;
+    if (error != null) {
+      setState(() {
+        _isSubmitting = false;
+        _error = error;
+      });
+      return;
+    }
+    if (!auth.isLoggedIn) {
+      setState(() {
+        _isSubmitting = false;
+        _error = AuthService.authErrorMessage(
+          'REGISTERED_ACCOUNT_REQUIRED',
+          isAr: widget.isAr,
+        );
+      });
+      return;
+    }
+    Navigator.of(context).pop();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final isAr = widget.isAr;
+    final farmTypes = [
+      ('mixed_crops', isAr ? 'محاصيل متنوعة' : 'Mixed Crops'),
+      ('fruits', isAr ? 'فواكه وبساتين' : 'Fruits & Orchards'),
+      ('vegetables', isAr ? 'خضروات' : 'Vegetables'),
+      ('field_crops', isAr ? 'محاصيل حقلية' : 'Field Crops'),
+    ];
+
+    return AlertDialog(
+      backgroundColor: AppColors.cardSurface,
+      surfaceTintColor: Colors.transparent,
+      insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      title: Text(
+        isAr ? 'تعديل الملف الشخصي' : 'Edit Profile',
+        style: const TextStyle(
+          fontSize: 20,
+          fontWeight: FontWeight.w800,
+          color: AppColors.textPrimary,
+        ),
+      ),
+      content: SingleChildScrollView(
+        child: Form(
+          key: _formKey,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              TextFormField(
+                controller: _nameController,
+                enabled: !_isSubmitting,
+                textInputAction: TextInputAction.next,
+                onChanged: (_) => _dirty = true,
+                decoration: InputDecoration(
+                  labelText: isAr ? 'الاسم الكامل' : 'Full Name',
+                  prefixIcon: const Icon(Icons.person_outline_rounded),
+                ),
+                validator: (v) {
+                  final value = v?.trim() ?? '';
+                  if (value.length < 2) {
+                    return isAr ? 'أدخل الاسم الكامل' : 'Enter your full name';
+                  }
+                  if (value.length > 120) {
+                    return isAr
+                        ? 'الاسم الكامل يجب ألا يتجاوز 120 حرفًا'
+                        : 'Full name must be 120 characters or fewer';
+                  }
+                  return null;
+                },
+              ),
+              const SizedBox(height: 14),
+              TextFormField(
+                controller: _emailController,
+                enabled: !_isSubmitting,
+                keyboardType: TextInputType.emailAddress,
+                textInputAction: TextInputAction.next,
+                onChanged: (_) => _dirty = true,
+                decoration: InputDecoration(
+                  labelText: isAr ? 'البريد الإلكتروني' : 'Email Address',
+                  hintText: 'farmer@example.com',
+                  prefixIcon: const Icon(Icons.email_outlined),
+                ),
+                validator: (v) {
+                  final value = v?.trim() ?? '';
+                  if (value.isEmpty) {
+                    return isAr ? 'أدخل البريد الإلكتروني' : 'Enter your email';
+                  }
+                  if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(value)) {
+                    return isAr
+                        ? 'أدخل بريداً إلكترونياً صحيحاً'
+                        : 'Enter a valid email address';
+                  }
+                  return null;
+                },
+              ),
+              const SizedBox(height: 14),
+              DropdownButtonFormField<String>(
+                initialValue: _selectedFarmType,
+                isExpanded: true,
+                decoration: InputDecoration(
+                  labelText: isAr
+                      ? 'نوع الزراعة / المحاصيل'
+                      : 'Primary Crop Focus',
+                  prefixIcon: const Icon(Icons.agriculture_outlined),
+                ),
+                items: farmTypes
+                    .map(
+                      (item) => DropdownMenuItem(
+                        value: item.$1,
+                        child: Text(item.$2),
+                      ),
+                    )
+                    .toList(),
+                onChanged: _isSubmitting
+                    ? null
+                    : (val) {
+                        if (val != null) {
+                          setState(() {
+                            _selectedFarmType = val;
+                            _dirty = true;
+                          });
+                        }
+                      },
+              ),
+              if (_error != null) ...[
+                const SizedBox(height: 14),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 10,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppColors.diseaseBg,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Text(
+                    _error!,
+                    style: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.diseaseText,
+                    ),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: _isSubmitting ? null : () => Navigator.of(context).pop(),
+          child: Text(isAr ? 'إلغاء' : 'Cancel'),
+        ),
+        FilledButton(
+          onPressed: _isSubmitting ? null : _submit,
+          child: _isSubmitting
+              ? const SizedBox.square(
+                  dimension: 18,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2.2,
+                    color: Colors.white,
+                  ),
+                )
+              : Text(
+                  isAr ? 'حفظ التغييرات' : 'Save Changes',
+                  style: const TextStyle(fontWeight: FontWeight.w700),
+                ),
+        ),
+      ],
     );
   }
 }

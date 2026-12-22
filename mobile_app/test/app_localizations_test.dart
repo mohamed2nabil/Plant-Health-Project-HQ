@@ -6,28 +6,28 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
-  test('all languages expose the same translation keys', () {
+  test('all translation tables expose the same translation keys', () {
     final english = AppLocalizations.translations['en']!.keys.toSet();
 
-    for (final language in AppLanguage.values) {
+    expect(AppLocalizations.translations, isNotEmpty);
+    for (final entry in AppLocalizations.translations.entries) {
       expect(
-        AppLocalizations.translations[language.code]!.keys.toSet(),
+        entry.value.keys.toSet(),
         english,
-        reason: '${language.name} is missing or has extra keys',
+        reason: '${entry.key} is missing or has extra keys',
       );
     }
   });
 
   test('severity falls back to a real token for unknown values', () {
     final english = AppLocalizations(AppLanguage.english);
-    final bengali = AppLocalizations(AppLanguage.bangla);
-    final urdu = AppLocalizations(AppLanguage.urdu);
+    final arabic = AppLocalizations(AppLanguage.arabic);
 
     expect(english.severity('moderate'), 'Moderate');
     expect(english.severity('severe'), 'Severe');
 
     // "N/A" used to render the raw key "severity_N/A".
-    for (final strings in [english, bengali, urdu]) {
+    for (final strings in [english, arabic]) {
       final fallback = strings.severity('N/A');
       expect(fallback, isNot(contains('severity_')));
       expect(fallback, strings.text('severity_unknown'));
@@ -37,7 +37,7 @@ void main() {
 
   testWidgets('read() works outside the build phase', (tester) async {
     SharedPreferences.resetStatic();
-    SharedPreferences.setMockInitialValues({'selected_language': 'bn'});
+    SharedPreferences.setMockInitialValues({'selected_language': 'ar'});
     final preferences = await SharedPreferences.getInstance();
     final anchor = GlobalKey();
 
@@ -54,7 +54,8 @@ void main() {
 
     // `inspect`-style calls happen from handlers, not build.
     final strings = AppLocalizations.read(anchor.currentContext!);
-    expect(strings.language, AppLanguage.bangla);
+    expect(strings.language, AppLanguage.arabic);
+    expect(strings.textDirection, TextDirection.rtl);
     expect(strings.text('app_title'), isNotEmpty);
     expect(tester.takeException(), isNull);
   });

@@ -43,8 +43,7 @@ class MLService {
 
   static final MLService _instance = MLService._internal();
 
-  static const String modelAssetPath =
-      'assets/models/efficientnet_b0_20261121_130717.tflite';
+  static const String modelAssetPath = 'assets/models/plant_model_v3.tflite';
   static const String labelsAssetPath = 'assets/labels/labels.txt';
   static const int inputImageSize = 224;
 

@@ -99,19 +99,14 @@ class OpenAICompatibleProvider(AIProvider):
 
         if isinstance(data, dict):
             choices = data.get("choices")
-
             if isinstance(choices, list) and choices:
                 choice = choices[0]
-
                 if isinstance(choice, dict):
                     message = choice.get("message")
-
                     if isinstance(message, dict):
                         raw_content = message.get("content")
-
                         if isinstance(raw_content, str):
                             content = raw_content
-
                         elif isinstance(raw_content, list):
                             text_parts = [
                                 item.get("text")
@@ -124,20 +119,12 @@ class OpenAICompatibleProvider(AIProvider):
         if not isinstance(content, str) or not content.strip():
             logger.warning(
                 "AI provider returned malformed response "
-                "(status=%s, model=%s, usage=%s, finish_reason=%s, "
-                "content_type=%s, reasoning_type=%s, reasoning_length=%s)",
+                "(status=%s, model=%s, finish_reason=%s, content_type=%s)",
                 response.status_code,
                 data.get("model") if isinstance(data, dict) else "missing",
-                data.get("usage") if isinstance(data, dict) else "missing",
                 choice.get("finish_reason") if isinstance(choice, dict) else "missing",
                 str(type(message.get("content"))) if isinstance(message, dict) else "missing",
-                str(type(message.get("reasoning"))) if isinstance(message, dict) else "missing",
-                len(message.get("reasoning"))
-                if isinstance(message, dict) and isinstance(message.get("reasoning"), str)
-                else 0,
             )
             raise ProviderMalformedResponseError() from None
 
-        if not isinstance(content, str) or not content.strip():
-            raise ProviderMalformedResponseError()
         return content.strip()

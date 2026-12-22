@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:multi_crop_disease_detector/main.dart';
 import 'package:multi_crop_disease_detector/screens/browse_diseases_screen.dart';
 import 'package:multi_crop_disease_detector/screens/camera_screen.dart';
+import 'package:multi_crop_disease_detector/screens/history_screen.dart';
 import 'package:multi_crop_disease_detector/screens/settings_screen.dart';
-import 'package:multi_crop_disease_detector/screens/statistics_screen.dart';
+import 'package:multi_crop_disease_detector/services/auth_service.dart';
 import 'package:multi_crop_disease_detector/services/language_service.dart';
 import 'package:multi_crop_disease_detector/services/theme_service.dart';
 import 'package:provider/provider.dart';
@@ -22,9 +24,12 @@ Future<void> _boot(
   tester.view.devicePixelRatio = 1;
 
   SharedPreferences.resetStatic();
-  SharedPreferences.setMockInitialValues(
-    language == null ? {} : {'selected_language': language},
-  );
+  FlutterSecureStorage.setMockInitialValues({});
+  final initialValues = <String, Object>{'auth_guest_mode': true};
+  if (language != null) {
+    initialValues['selected_language'] = language;
+  }
+  SharedPreferences.setMockInitialValues(initialValues);
   final preferences = await SharedPreferences.getInstance();
 
   await tester.pumpWidget(
@@ -32,11 +37,12 @@ Future<void> _boot(
       providers: [
         ChangeNotifierProvider(create: (_) => LanguageService(preferences)),
         ChangeNotifierProvider(create: (_) => ThemeService(preferences)),
+        ChangeNotifierProvider(create: (_) => AuthService(preferences)),
       ],
       child: const CropDiseaseApp(),
     ),
   );
-  await tester.pump(const Duration(seconds: 1));
+  await tester.pump(const Duration(milliseconds: 1500));
   await tester.pumpAndSettle();
 }
 
@@ -47,7 +53,7 @@ void _expectNoException(WidgetTester tester, String when) {
 }
 
 const _phoneSizes = [Size(320, 640), Size(360, 800), Size(412, 915)];
-const _languages = [null, 'bn', 'ur'];
+const _languages = [null, 'ar'];
 
 /// Pumps a few frames without waiting for animations to settle.
 ///
@@ -56,7 +62,7 @@ const _languages = [null, 'bn', 'ur'];
 /// so `pumpAndSettle` would time out.
 Future<void> _pumpFrames(WidgetTester tester) async {
   await tester.pump();
-  await tester.pump(const Duration(milliseconds: 400));
+  await tester.pump(const Duration(milliseconds: 500));
 }
 
 /// Taps a taskbar destination and lets the tab's first frame land.
@@ -75,20 +81,29 @@ void main() {
             await _boot(tester, size: size, language: language);
             _expectNoException(tester, 'while building the dashboard');
 
-            // All four destinations must be present at every width. Checked by
-            // icon because the labels are localized.
-            for (final icon in const [
-              Icons.home_rounded,
-              Icons.history_rounded,
-              Icons.bar_chart_rounded,
-              Icons.settings_rounded,
-            ]) {
+            // All four destinations must be present at every width. Labels are
+            // localized, so assert the NavigationDestination count and labels.
+            final destinations = tester
+                .widgetList<NavigationDestination>(
+                  find.byType(NavigationDestination),
+                )
+                .toList();
+            expect(
+              destinations,
+              hasLength(4),
+              reason: 'taskbar destinations missing at ${size.width.toInt()}dp',
+            );
+            for (final destination in destinations) {
               expect(
-                find.byIcon(icon),
-                findsOneWidget,
-                reason: 'taskbar item $icon missing at ${size.width.toInt()}dp',
+                destination.label,
+                isNotEmpty,
+                reason: 'taskbar destination label empty at ${size.width.toInt()}dp',
               );
             }
+            expect(
+              find.text(language == 'ar' ? 'صحة النبات' : 'Plant Health'),
+              findsOneWidget,
+            );
           },
         );
       }
@@ -97,45 +112,46 @@ void main() {
 
   group('dashboard controls respond to taps', () {
     for (final size in _phoneSizes) {
-      testWidgets('theme toggle at ${size.width.toInt()}dp', (tester) async {
+      testWidgets('taskbar navigation at ${size.width.toInt()}dp', (tester) async {
         await _boot(tester, size: size);
-        final initial = tester
-            .widget<MaterialApp>(find.byType(MaterialApp))
-            .themeMode;
-        await tester.tap(find.byIcon(Icons.dark_mode_rounded));
-        await tester.pumpAndSettle();
-        final updated = tester
-            .widget<MaterialApp>(find.byType(MaterialApp))
-            .themeMode;
-        expect(updated, isNot(initial), reason: 'theme did not toggle');
-        // Toggling back must also work (the icon flips to light_mode).
-        await tester.tap(find.byIcon(Icons.light_mode_rounded));
-        await tester.pumpAndSettle();
-        expect(
-          tester.widget<MaterialApp>(find.byType(MaterialApp)).themeMode,
-          initial,
-          reason: 'theme did not toggle back',
-        );
-        _expectNoException(tester, 'while toggling the theme');
-      });
 
+        await tester.tap(find.byIcon(Icons.person_outline_rounded));
+        await _pumpFrames(tester);
+        expect(find.byType(SettingsScreen), findsOneWidget);
+        _expectNoException(tester, 'while opening Settings');
+
+        await tester.tap(find.byIcon(Icons.home_outlined));
+        await _pumpFrames(tester);
+        expect(find.byType(SettingsScreen), findsNothing);
+        expect(find.text('Scan Plant Leaf'), findsOneWidget);
+        _expectNoException(tester, 'while returning Home');
+      });
+    }
+
+    for (final size in _phoneSizes) {
       for (final language in _languages) {
         testWidgets(
-          'language menu opens at ${size.width.toInt()}dp '
+          'language controls visible in Settings at ${size.width.toInt()}dp '
           '${language ?? 'en'}',
           (tester) async {
             await _boot(tester, size: size, language: language);
-            await tester.tap(find.byIcon(Icons.language_rounded));
-            await tester.pumpAndSettle();
-            _expectNoException(tester, 'while opening the language menu');
-            // Every language must be offered at every width — this is the
-            // regression guard for the popup that silently failed to open
-            // below 400dp.
+            await tester.tap(
+              find.text(language == 'ar' ? 'الإعدادات' : 'Settings'),
+            );
+            await _pumpFrames(tester);
+            expect(find.byType(SettingsScreen), findsOneWidget);
+
+            final arabicOption = find.text(AppLanguage.arabic.label);
+            await tester.ensureVisible(arabicOption);
+            await tester.pump();
+            _expectNoException(tester, 'while opening Settings');
+
+            // Every supported language must be offered at every width.
             for (final option in AppLanguage.values) {
               expect(
                 find.text(option.label),
                 findsOneWidget,
-                reason: 'menu item ${option.label} missing',
+                reason: 'language option ${option.label} missing',
               );
             }
           },
@@ -148,22 +164,16 @@ void main() {
     await _boot(tester, size: const Size(360, 800));
     final preferences = await SharedPreferences.getInstance();
 
-    for (final language in AppLanguage.values) {
-      await tester.tap(find.byIcon(Icons.language_rounded));
-      await tester.pumpAndSettle();
-      // Tap the menu item, not its Text: the label sits inside the item's
-      // animated opacity layer, so a Text-targeted tap only hit-tests by
-      // accident and warns.
-      await tester.tap(
-        find.ancestor(
-          of: find.text(language.label),
-          matching: find.byType(PopupMenuItem<AppLanguage>),
-        ),
-      );
-      await tester.pumpAndSettle();
+    await _tapTab(tester, 'Settings');
+    expect(find.byType(SettingsScreen), findsOneWidget);
 
-      // `setLanguage` returns early when the language is already active, so an
-      // unset preference means English (the default) is still selected.
+    for (final language in const [AppLanguage.arabic, AppLanguage.english]) {
+      final option = find.text(language.label);
+      await tester.ensureVisible(option);
+      await tester.pump();
+      await tester.tap(option);
+      await _pumpFrames(tester);
+
       expect(
         preferences.getString('selected_language') ?? 'en',
         language.code,
@@ -173,31 +183,44 @@ void main() {
     }
   });
 
-  testWidgets('the scan pill opens the scanner', (tester) async {
+  testWidgets('the scan action opens the scanner', (tester) async {
     await _boot(tester, size: const Size(360, 800));
 
     // The camera preview keeps animating under the test harness, so settle
     // with explicit frames instead of pumpAndSettle.
-    await tester.tap(find.text('Scan with Camera'));
+    await tester.tap(find.text('Scan Plant Leaf'));
     await _pumpFrames(tester);
     expect(find.byType(CameraScreen), findsOneWidget);
-    expect(find.text('Scan Leaf'), findsOneWidget);
-    _expectNoException(tester, 'after tapping Scan with Camera');
+    expect(
+      find.descendant(
+        of: find.byType(CameraScreen),
+        matching: find.text('Scan Plant Leaf'),
+      ),
+      findsOneWidget,
+    );
+    _expectNoException(tester, 'after tapping Scan Plant Leaf');
   });
 
-  testWidgets('the gallery pill opens the scanner in picker mode', (
+  testWidgets('the gallery action opens the scanner in picker mode', (
     tester,
   ) async {
     await _boot(tester, size: const Size(360, 800));
 
-    await tester.ensureVisible(find.text('Upload from Gallery'));
+    await tester.ensureVisible(find.text('Choose from Gallery'));
     await tester.pump();
-    await tester.tap(find.text('Upload from Gallery'));
+    await tester.tap(find.text('Choose from Gallery'));
     await _pumpFrames(tester);
 
     final screen = tester.widget<CameraScreen>(find.byType(CameraScreen));
     expect(screen.openGalleryOnStart, isTrue);
-    _expectNoException(tester, 'after tapping Upload from Gallery');
+    _expectNoException(tester, 'after tapping Choose from Gallery');
+
+    // Let the gallery-mode hint snackbar expire and dismiss. The camera screen
+    // keeps a progress indicator animating in tests, so pumpAndSettle would
+    // never settle.
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
   });
 
   testWidgets('taskbar switches through all destinations at 360dp', (
@@ -206,18 +229,19 @@ void main() {
     await _boot(tester, size: const Size(360, 800));
 
     await _tapTab(tester, 'History');
+    expect(find.byType(HistoryScreen), findsOneWidget);
     _expectNoException(tester, 'after switching to History');
 
-    await _tapTab(tester, 'Stats');
-    expect(find.byType(StatisticsScreen), findsOneWidget);
-    _expectNoException(tester, 'after switching to Stats');
+    await _tapTab(tester, 'Crops');
+    expect(find.byType(BrowseDiseasesScreen), findsOneWidget);
+    _expectNoException(tester, 'after switching to Crops');
 
     await _tapTab(tester, 'Settings');
     expect(find.byType(SettingsScreen), findsOneWidget);
     _expectNoException(tester, 'after switching to Settings');
 
     await _tapTab(tester, 'Home');
-    expect(find.text('Scan with Camera'), findsOneWidget);
+    expect(find.text('Scan Plant Leaf'), findsOneWidget);
     _expectNoException(tester, 'after switching back to Home');
   });
 
@@ -225,28 +249,24 @@ void main() {
     await _boot(tester, size: const Size(360, 800));
 
     await _tapTab(tester, 'Settings');
-    await tester.tap(find.text('Disease Library').last);
+    await tester.ensureVisible(find.text('Supported Crops'));
+    await tester.pump();
+    await tester.tap(find.text('Supported Crops'));
     await _pumpFrames(tester);
 
-    // The browse screen is backed by a bundled-asset Future that never
-    // resolves under the test harness, so assert it builds rather than loading
-    // any rows.
     expect(find.byType(BrowseDiseasesScreen), findsOneWidget);
     _expectNoException(tester, 'while opening the library from Settings');
   });
 
-  testWidgets('crops card "More…" opens the browser at 360dp', (tester) async {
+  testWidgets('crops section opens the browser at 360dp', (tester) async {
     await _boot(tester, size: const Size(360, 800));
 
-    await tester.scrollUntilVisible(
-      find.text('More…'),
-      250,
-      scrollable: find.byType(Scrollable).first,
-    );
-    await tester.tap(find.text('More…'));
+    await tester.ensureVisible(find.text('Explore all'));
+    await tester.pump();
+    await tester.tap(find.text('Explore all'));
     await _pumpFrames(tester);
     expect(find.byType(BrowseDiseasesScreen), findsOneWidget);
-    _expectNoException(tester, 'after tapping More…');
+    _expectNoException(tester, 'after tapping Explore all');
   });
 
   testWidgets('system back returns to Home instead of exiting at 360dp', (
@@ -255,16 +275,16 @@ void main() {
     await _boot(tester, size: const Size(360, 800));
 
     // Leave the dashboard so the back button has something to undo.
-    await _tapTab(tester, 'Stats');
-    expect(find.byType(StatisticsScreen), findsOneWidget);
+    await _tapTab(tester, 'Settings');
+    expect(find.byType(SettingsScreen), findsOneWidget);
 
     // Simulate the Android system back gesture. `handlePopRoute` walks the
     // navigator, honouring the `PopScope` in HomeScreen.
     await tester.binding.handlePopRoute();
     await _pumpFrames(tester);
 
-    expect(find.byType(StatisticsScreen), findsNothing);
-    expect(find.text('Scan with Camera'), findsOneWidget);
+    expect(find.byType(SettingsScreen), findsNothing);
+    expect(find.text('Scan Plant Leaf'), findsOneWidget);
     _expectNoException(tester, 'while handling the system back button');
   });
 }

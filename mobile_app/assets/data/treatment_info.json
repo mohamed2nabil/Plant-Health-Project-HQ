@@ -558,6 +558,45 @@
     ]
   },
   {
+    "id": "blueberry_healthy",
+    "cultural_control_en": [
+      "Plant in acidic, well-drained soil with full sun exposure.",
+      "Mulch with pine needles or sawdust to maintain soil acidity and moisture.",
+      "Space bushes for good airflow and inspect weekly for spots or pests."
+    ],
+    "cultural_control_bn": [
+      "অম্লীয় ও জল নিষ্কাশন সম্পন্ন মাটিতে পূর্ণ রোশনিতে রোপণ করুন।",
+      "মাটির অম্বলতা বজায় রাখতে মালচ ব্যবহার করুন।",
+      "ভালো বাতাস চলাচলের জন্য ঝোপের মাঝে দূরত্ব রাখুন এবং সপ্তাহে একবার পরীক্ষা করুন।"
+    ],
+    "cultural_control_ur": [
+      "تیزابی، بہتر نکاسی والے مٹی میں مکمل دھوپ میں لگانا چاہیے۔",
+      "مٹی کی نمی برقرار رکھنے کے لیے مالچ استعمال کریں۔",
+      "اچھی ہوا کی گردش کے لیے جھاڑیوں کے درمیان فاصلہ رکھیں اور ہفتہ وار معائنہ کریں۔"
+    ],
+    "chemical_control_en": [],
+    "chemical_control_bn": [],
+    "chemical_control_ur": [],
+    "biological_control_en": [],
+    "biological_control_bn": [],
+    "biological_control_ur": [],
+    "prevention_tips_en": [
+      "Test soil pH annually and amend as needed for acid-loving blueberries.",
+      "Water at the base to keep foliage dry and reduce fungal pressure.",
+      "Net bushes during fruiting to protect from birds."
+    ],
+    "prevention_tips_bn": [
+      "বারের বছর মাটির pH পরীক্ষা করুন এবং অম্ল প্রেমী ব্লুবেরির জন্য প্রয়োজনীয় পরিবর্তন করুন।",
+      "পাতা শুকনো রাখতে গাছের গোড়ায় পানি দিন এবং ছত্রাকের চাপ কম করুন।",
+      "ফলের সময় পাখি থেকে রক্ষা পেতে ঝোপের আশপাশে জাল বসান।"
+    ],
+    "prevention_tips_ur": [
+      "سالتي مٹی کے pH کا سالانہ تجزیہ کریں اور اسید پسند بلوبیری کے لیے ضروری ترمیم کریں۔",
+      "پتوں کو خشک رکھنے کے لیے پودے کی بنیاد پر پانی دیں اور فنگی کے دباؤ کو کم کریں۔",
+      "پھلدار موسم میں پرندوں سے تحفظ کے لیے جھاڑی کے ارد گرد جال لگائیں۔"
+    ]
+  },
+  {
     "id": "cherry_powdery_mildew",
     "cultural_control_en": [
       "Plant where morning sun dries leaves quickly.",

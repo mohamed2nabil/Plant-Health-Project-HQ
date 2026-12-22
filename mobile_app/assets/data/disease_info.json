@@ -445,6 +445,28 @@
     "spread_ur": ""
   },
   {
+    "id": "blueberry_healthy",
+    "crop_en": "Blueberry",
+    "crop_bn": "ব্লুবেরি",
+    "crop_ur": "بلوبیری",
+    "name_en": "Healthy",
+    "name_bn": "সুস্থ",
+    "name_ur": "صحت مند",
+    "severity": "none",
+    "description_en": "Blueberry plant is healthy with no visible disease symptoms.",
+    "description_bn": "ব্লুবেরি গাছ সুস্থ আছে, কোনো দৃশ্যমান রোগের উপসর্গ নেই।",
+    "description_ur": "بلوبیری کا پودا صحت مند ہے، بیماری کی کوئی واضح علامات نہیں۔",
+    "symptoms_en": ["No visible disease symptoms detected"],
+    "symptoms_bn": ["দৃশ্যমান রোগের উপসর্গ দেখা যায়নি"],
+    "symptoms_ur": ["بیماری کی کوئی واضح علامات نظر نہیں آتیں"],
+    "favorable_conditions_en": [],
+    "favorable_conditions_bn": [],
+    "favorable_conditions_ur": [],
+    "spread_en": "",
+    "spread_bn": "",
+    "spread_ur": ""
+  },
+  {
     "id": "cherry_powdery_mildew",
     "crop_en": "Cherry",
     "crop_bn": "চেরি",

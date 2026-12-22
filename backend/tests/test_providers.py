@@ -50,6 +50,7 @@ def test_successful_completion_parses_content_and_sends_auth_header():
         seen["path"] = request.url.path
         payload = json.loads(request.content)
         seen["model"] = payload["model"]
+        seen["max_tokens"] = payload["max_tokens"]
         seen["messages"] = payload["messages"]
         return httpx.Response(
             200,
@@ -61,6 +62,7 @@ def test_successful_completion_parses_content_and_sends_auth_header():
     assert seen["auth"] == "Bearer test-key-not-real"
     assert seen["path"] == "/v1/chat/completions"
     assert seen["model"] == "test-model"
+    assert seen["max_tokens"] == 2000
     assert seen["messages"][0]["role"] == "system"
 
 
@@ -119,22 +121,62 @@ def test_empty_content_mapping():
         run(provider)
 
 
+def test_list_content_parts_are_joined():
+    provider = make_provider(
+        lambda request: httpx.Response(
+            200,
+            json={
+                "choices": [
+                    {
+                        "message": {
+                            "content": [
+                                {"type": "text", "text": "First part."},
+                                {"type": "text", "text": "Second part."},
+                                {"type": "image_url", "image_url": {"url": "x"}},
+                            ]
+                        },
+                        "finish_reason": "stop",
+                    }
+                ]
+            },
+        )
+    )
+    assert run(provider) == "First part.\nSecond part."
+
+
+def test_list_content_without_text_is_malformed():
+    provider = make_provider(
+        lambda request: httpx.Response(
+            200, json={"choices": [{"message": {"content": [{"type": "text"}]}}]}
+        )
+    )
+    with pytest.raises(ProviderMalformedResponseError):
+        run(provider)
+
+
 # --- Factory ------------------------------------------------------------------
 
 
 def test_factory_mock_default():
-    provider = build_provider(Settings(ai_provider="mock"))
+    provider = build_provider(Settings(_env_file=None, ai_provider="mock"))
     assert isinstance(provider, MockProvider)
 
 
 def test_factory_openai_without_key_falls_back_to_mock():
-    provider = build_provider(Settings(ai_provider="openai_compatible", ai_api_key=None))
+    provider = build_provider(
+        Settings(_env_file=None, ai_provider="openai_compatible", ai_api_key=None)
+    )
     assert isinstance(provider, MockProvider)
 
 
 def test_factory_openai_with_key_builds_http_provider():
     provider = build_provider(
-        Settings(ai_provider="openai_compatible", ai_api_key="sk-test", ai_model="m1")
+        Settings(
+            _env_file=None,
+            ai_provider="openai_compatible",
+            ai_api_key="sk-test",
+            ai_model="m1",
+        )
     )
     assert isinstance(provider, OpenAICompatibleProvider)
     assert provider.provider_name == "openai_compatible"
@@ -142,7 +184,7 @@ def test_factory_openai_with_key_builds_http_provider():
 
 def test_factory_unknown_provider_rejected():
     with pytest.raises(ValueError):
-        build_provider(Settings(ai_provider="carrier-pigeon"))
+        build_provider(Settings(_env_file=None, ai_provider="carrier-pigeon"))
 
 
 def test_mock_provider_direct_context_reply():

@@ -20,11 +20,13 @@ class ResultScreen extends StatefulWidget {
     required this.imageBytes,
     this.imagePath,
     required this.predictions,
+    this.timestamp,
   });
 
   final Uint8List imageBytes;
   final String? imagePath;
   final List<Prediction> predictions;
+  final DateTime? timestamp;
 
   @override
   State<ResultScreen> createState() => _ResultScreenState();
@@ -130,6 +132,7 @@ class _ResultScreenState extends State<ResultScreen> {
                     prediction: topPrediction,
                     diseaseInfo: diseaseInfo,
                     isAr: isAr,
+                    timestamp: widget.timestamp,
                   );
                 }
 
@@ -140,6 +143,7 @@ class _ResultScreenState extends State<ResultScreen> {
                   topPrediction: topPrediction,
                   diseaseInfo: diseaseInfo,
                   isAr: isAr,
+                  timestamp: widget.timestamp,
                 );
               },
             ),
@@ -154,6 +158,7 @@ class _HealthyResultView extends StatelessWidget {
     required this.prediction,
     required this.diseaseInfo,
     required this.isAr,
+    this.timestamp,
   });
 
   final Uint8List imageBytes;
@@ -161,12 +166,13 @@ class _HealthyResultView extends StatelessWidget {
   final Prediction prediction;
   final DiseaseInfo diseaseInfo;
   final bool isAr;
+  final DateTime? timestamp;
 
   @override
   Widget build(BuildContext context) {
-    final now = DateTime.now();
+    final resultTime = timestamp ?? DateTime.now();
     final timeStr =
-        '${isAr ? 'اليوم' : 'Today'} · ${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}';
+        '${_resultDateLabel(resultTime, isAr: isAr)} · ${_twoDigits(resultTime.hour)}:${_twoDigits(resultTime.minute)}';
 
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
@@ -345,6 +351,7 @@ class _DiseaseResultView extends StatelessWidget {
     required this.topPrediction,
     required this.diseaseInfo,
     required this.isAr,
+    this.timestamp,
   });
 
   final Uint8List imageBytes;
@@ -353,6 +360,7 @@ class _DiseaseResultView extends StatelessWidget {
   final Prediction topPrediction;
   final DiseaseInfo diseaseInfo;
   final bool isAr;
+  final DateTime? timestamp;
 
   String _cleanLabel(String raw) {
     if (raw.contains('___')) {
@@ -366,9 +374,9 @@ class _DiseaseResultView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final now = DateTime.now();
+    final resultTime = timestamp ?? DateTime.now();
     final timeStr =
-        '${isAr ? 'اليوم' : 'Today'}, ${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}';
+        '${_resultDateLabel(resultTime, isAr: isAr)}, ${_twoDigits(resultTime.hour)}:${_twoDigits(resultTime.minute)}';
 
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
@@ -599,6 +607,11 @@ class _DiseaseResultView extends StatelessWidget {
                     cropName: diseaseInfo.crop,
                     diseaseName: diseaseInfo.displayName,
                     diseaseInfo: diseaseInfo,
+                    diseaseInfoLanguage: isAr
+                        ? AppLanguage.arabic
+                        : AppLanguage.english,
+                    confidence: topPrediction.confidence,
+                    topPredictions: predictions,
                   ),
                 ),
               );
@@ -755,6 +768,9 @@ class DiseaseDetailsScreen extends StatelessWidget {
                       cropName: diseaseInfo.crop,
                       diseaseName: diseaseInfo.displayName,
                       diseaseInfo: diseaseInfo,
+                      diseaseInfoLanguage: isAr
+                          ? AppLanguage.arabic
+                          : AppLanguage.english,
                     ),
                   ),
                 );
@@ -853,4 +869,36 @@ class _DetailCard extends StatelessWidget {
       ),
     );
   }
+}
+
+String _twoDigits(int value) => value.toString().padLeft(2, '0');
+
+String _resultDateLabel(DateTime timestamp, {required bool isAr}) {
+  final now = DateTime.now();
+  final isToday =
+      timestamp.year == now.year &&
+      timestamp.month == now.month &&
+      timestamp.day == now.day;
+  if (isToday) {
+    return isAr ? 'اليوم' : 'Today';
+  }
+
+  const months = [
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'May',
+    'Jun',
+    'Jul',
+    'Aug',
+    'Sep',
+    'Oct',
+    'Nov',
+    'Dec',
+  ];
+  final month = months[timestamp.month - 1];
+  return isAr
+      ? '${timestamp.day} $month ${timestamp.year}'
+      : '$month ${timestamp.day}, ${timestamp.year}';
 }

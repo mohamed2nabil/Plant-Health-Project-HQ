@@ -22,9 +22,12 @@ class _SplashScreenState extends State<SplashScreen> {
   @override
   void initState() {
     super.initState();
-    _navigationTimer = Timer(const Duration(milliseconds: 1400), () {
+    _navigationTimer = Timer(const Duration(milliseconds: 1400), () async {
       if (!mounted) return;
-      final canAccess = context.read<AuthService>().canAccessApp;
+      final auth = context.read<AuthService>();
+      await auth.ready;
+      if (!mounted) return;
+      final canAccess = auth.canAccessApp;
       Navigator.of(context).pushReplacement(
         MaterialPageRoute<void>(
           builder: (_) => canAccess ? const HomeScreen() : const LoginScreen(),
@@ -69,7 +72,7 @@ class _SplashScreenState extends State<SplashScreen> {
                 child: Image.asset(
                   'assets/images/app_logo.png',
                   fit: BoxFit.contain,
-                  errorBuilder: (_, __, ___) => const Icon(
+                  errorBuilder: (_, _, _) => const Icon(
                     Icons.eco_outlined,
                     size: 46,
                     color: AppColors.primaryDark,

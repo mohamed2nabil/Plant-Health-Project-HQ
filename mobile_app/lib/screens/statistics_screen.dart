@@ -4,10 +4,11 @@ import 'package:provider/provider.dart';
 
 import '../models/scan_record.dart';
 import '../models/disease_info.dart';
-import '../services/database_service.dart';
+import '../services/app_localizations.dart';
+import '../services/auth_service.dart';
 import '../services/disease_info_service.dart';
 import '../services/language_service.dart';
-import '../services/app_localizations.dart';
+import '../services/scan_sync_service.dart';
 
 class StatisticsScreen extends StatefulWidget {
   const StatisticsScreen({super.key});
@@ -17,20 +18,74 @@ class StatisticsScreen extends StatefulWidget {
 }
 
 class _StatisticsScreenState extends State<StatisticsScreen> {
-  late Future<List<ScanRecord>> _scansFuture;
+  Future<ScopedScansLoad> _scansFuture = Future<ScopedScansLoad>.value(
+    const ScopedScansLoad(),
+  );
   String? _diseaseCacheKey;
   Future<Map<String, DiseaseInfo>>? _diseaseInfoFuture;
 
+  AuthService? _authService;
+  ScanSyncService? _syncService;
+  String? _lastScopeKey;
+
   @override
-  void initState() {
-    super.initState();
-    _loadScans();
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final auth = context.read<AuthService>();
+    if (!identical(auth, _authService)) {
+      _authService?.removeListener(_handleAuthChanged);
+      _authService = auth;
+      auth.addListener(_handleAuthChanged);
+      _syncService = _resolveSyncService(context, auth);
+      _lastScopeKey = ScanHistoryScopeSnapshot.capture(auth).key;
+      _loadScans();
+    }
+  }
+
+  @override
+  void dispose() {
+    _authService?.removeListener(_handleAuthChanged);
+    super.dispose();
+  }
+
+  ScanSyncService _resolveSyncService(BuildContext context, AuthService auth) {
+    try {
+      return context.read<ScanSyncService>();
+    } on ProviderNotFoundException {
+      return ScanSyncService.forAuth(auth);
+    }
+  }
+
+  void _handleAuthChanged() {
+    if (!mounted) return;
+    final auth = _authService;
+    if (auth == null) return;
+    final scopeKey = ScanHistoryScopeSnapshot.capture(auth).key;
+    if (scopeKey == _lastScopeKey) return;
+    _lastScopeKey = scopeKey;
+    _reloadScans();
   }
 
   void _loadScans() {
-    _scansFuture = DatabaseService().getAllScans();
+    final sync = _syncService;
+    _scansFuture = sync == null
+        ? Future<ScopedScansLoad>.value(const ScopedScansLoad())
+        : sync.loadScopedHistory();
     _diseaseCacheKey = null;
     _diseaseInfoFuture = null;
+  }
+
+  void _reloadScans() {
+    if (!mounted) return;
+    setState(_loadScans);
+  }
+
+  Future<void> _awaitCurrentLoad() async {
+    try {
+      await _scansFuture;
+    } catch (_) {
+      // The FutureBuilder renders the stored error state.
+    }
   }
 
   Future<Map<String, DiseaseInfo>> _diseasesFor(
@@ -68,8 +123,31 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
   }
 
   Future<void> _refreshScans() async {
-    setState(_loadScans);
-    await _scansFuture;
+    final sync = _syncService;
+    final auth = _authService;
+    if (sync != null &&
+        auth != null &&
+        auth.isLoggedIn &&
+        !auth.isGuest &&
+        auth.currentUserId != null) {
+      final epoch = auth.sessionEpoch;
+      final userId = auth.currentUserId!;
+      try {
+        await sync.syncCurrentUser();
+      } catch (_) {
+        // Keep showing local statistics when refresh fails.
+      }
+      if (!mounted) return;
+      final currentAuth = _authService;
+      if (currentAuth == null ||
+          !currentAuth.isUserSessionCurrent(epoch: epoch, userId: userId)) {
+        _reloadScans();
+        await _awaitCurrentLoad();
+        return;
+      }
+    }
+    _reloadScans();
+    await _awaitCurrentLoad();
   }
 
   @override
@@ -81,7 +159,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
         title: Text(strings.text('statistics')),
         centerTitle: true,
       ),
-      body: FutureBuilder<List<ScanRecord>>(
+      body: FutureBuilder<ScopedScansLoad>(
         future: _scansFuture,
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
@@ -103,7 +181,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
             );
           }
 
-          final scans = snapshot.data ?? const <ScanRecord>[];
+          final scans = snapshot.data?.scans ?? const <ScanRecord>[];
           if (scans.isEmpty) {
             return Center(
               child: Padding(

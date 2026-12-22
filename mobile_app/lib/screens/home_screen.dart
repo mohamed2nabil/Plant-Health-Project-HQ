@@ -3,12 +3,15 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../models/scan_record.dart';
-import '../services/database_service.dart';
+import '../services/auth_service.dart';
+import '../services/connection_status_service.dart';
 import '../services/language_service.dart';
+import '../services/scan_sync_service.dart';
 import '../utils/theme.dart';
 import 'browse_diseases_screen.dart';
 import 'camera_screen.dart';
 import 'history_screen.dart';
+import 'login_screen.dart';
 import 'settings_screen.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -21,6 +24,43 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   int _currentIndex = 0;
   bool _openingScanner = false;
+  AuthService? _authService;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final auth = context.read<AuthService>();
+    if (!identical(auth, _authService)) {
+      _authService?.removeListener(_handleAuthChanged);
+      _authService = auth;
+      auth.addListener(_handleAuthChanged);
+    }
+  }
+
+  void _handleAuthChanged() {
+    final auth = _authService;
+    if (!mounted || auth == null) return;
+    if (auth.sessionNotice == null || auth.canAccessApp) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final current = _authService;
+      if (current == null ||
+          current.sessionNotice == null ||
+          current.canAccessApp) {
+        return;
+      }
+      Navigator.of(context).pushAndRemoveUntil(
+        MaterialPageRoute<void>(builder: (_) => const LoginScreen()),
+        (_) => false,
+      );
+    });
+  }
+
+  @override
+  void dispose() {
+    _authService?.removeListener(_handleAuthChanged);
+    super.dispose();
+  }
 
   void _selectTab(int index) {
     if (index == _currentIndex) return;
@@ -169,6 +209,26 @@ class _TopAppBarHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final status = context.watch<ConnectionStatusService?>()?.status ??
+        ConnectionStatus.checking;
+    final (label, icon, color) = switch (status) {
+      ConnectionStatus.online => (
+        isAr ? 'متصل' : 'Online', Icons.wifi, AppColors.primaryEmerald,
+      ),
+      ConnectionStatus.offline => (
+        isAr ? 'وضع عدم الاتصال' : 'Offline Mode',
+        Icons.wifi_off, Colors.orange,
+      ),
+      ConnectionStatus.serverUnavailable => (
+        isAr ? 'الخادم غير متاح' : 'Server Unavailable',
+        Icons.cloud_off, AppColors.diseaseText,
+      ),
+      ConnectionStatus.checking => (
+        isAr ? 'جارٍ التحقق' : 'Checking…',
+        Icons.sync, AppColors.textSecondary,
+      ),
+    };
+
     return Row(
       children: [
         Container(
@@ -216,18 +276,18 @@ class _TopAppBarHeader extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(
-                Icons.check_circle_outline_rounded,
-                size: 15,
-                color: AppColors.primaryEmerald,
-              ),
+              Icon(icon, size: 15, color: color),
               const SizedBox(width: 5),
-              Text(
-                isAr ? 'يعمل دون إنترنت' : 'Offline Ready',
-                style: const TextStyle(
-                  fontSize: 11.5,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.textPrimary,
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 96),
+                child: Text(
+                  label,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w600,
+                    color: color,
+                  ),
                 ),
               ),
             ],
@@ -347,22 +407,31 @@ class _SectionHeader extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(
-          title,
-          style: const TextStyle(
-            fontSize: 17.5,
-            fontWeight: FontWeight.w800,
-            color: AppColors.textPrimary,
+        Expanded(
+          child: Text(
+            title,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              fontSize: 17.5,
+              fontWeight: FontWeight.w800,
+              color: AppColors.textPrimary,
+            ),
           ),
         ),
-        GestureDetector(
-          onTap: onAction,
-          child: Text(
-            actionLabel,
-            style: const TextStyle(
-              fontSize: 13.5,
-              fontWeight: FontWeight.w700,
-              color: AppColors.primaryEmerald,
+        const SizedBox(width: 12),
+        Flexible(
+          child: GestureDetector(
+            onTap: onAction,
+            child: Text(
+              actionLabel,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                fontSize: 13.5,
+                fontWeight: FontWeight.w700,
+                color: AppColors.primaryEmerald,
+              ),
             ),
           ),
         ),
@@ -403,6 +472,66 @@ class _SupportedCropsGrid extends StatelessWidget {
         icon: Icons.grass_outlined,
         tint: const Color(0xFF6B4E9B),
       ),
+      (
+        name: isAr ? 'التفاح' : 'Apple',
+        sub: isAr ? '٤ حالات مدعومة' : '4 classes',
+        icon: Icons.apple_outlined,
+        tint: const Color(0xFF8E44AD),
+      ),
+      (
+        name: isAr ? 'التوت الأزرق' : 'Blueberry',
+        sub: isAr ? 'حالة واحدة مدعومة' : '1 class',
+        icon: Icons.local_florist_outlined,
+        tint: const Color(0xFF4A235A),
+      ),
+      (
+        name: isAr ? 'الكرز' : 'Cherry',
+        sub: isAr ? 'حالتان مدعومتان' : '2 classes',
+        icon: Icons.local_florist_outlined,
+        tint: const Color(0xFFC62828),
+      ),
+      (
+        name: isAr ? 'الذرة' : 'Corn',
+        sub: isAr ? '٤ حالات مدعومة' : '4 classes',
+        icon: Icons.grain_outlined,
+        tint: const Color(0xFFF9A825),
+      ),
+      (
+        name: isAr ? 'البرتقال' : 'Orange',
+        sub: isAr ? 'حالة واحدة مدعومة' : '1 class',
+        icon: Icons.local_florist_outlined,
+        tint: const Color(0xFFF57C00),
+      ),
+      (
+        name: isAr ? 'الخوخ' : 'Peach',
+        sub: isAr ? 'حالتان مدعومتان' : '2 classes',
+        icon: Icons.local_florist_outlined,
+        tint: const Color(0xFFFB8C00),
+      ),
+      (
+        name: isAr ? 'التوت الأحمر' : 'Raspberry',
+        sub: isAr ? 'حالة واحدة مدعومة' : '1 class',
+        icon: Icons.local_florist_outlined,
+        tint: const Color(0xFFAD1457),
+      ),
+      (
+        name: isAr ? 'فول الصويا' : 'Soybean',
+        sub: isAr ? 'حالة واحدة مدعومة' : '1 class',
+        icon: Icons.grain_outlined,
+        tint: const Color(0xFF33691E),
+      ),
+      (
+        name: isAr ? 'اليقطين' : 'Squash',
+        sub: isAr ? 'حالة واحدة مدعومة' : '1 class',
+        icon: Icons.local_florist_outlined,
+        tint: const Color(0xFFF57F17),
+      ),
+      (
+        name: isAr ? 'الفراولة' : 'Strawberry',
+        sub: isAr ? 'حالتان مدعومتان' : '2 classes',
+        icon: Icons.local_florist_outlined,
+        tint: const Color(0xFFD81B60),
+      ),
     ];
 
     return GridView.builder(
@@ -440,26 +569,33 @@ class _SupportedCropsGrid extends StatelessWidget {
                   ),
                   child: Icon(crop.icon, color: crop.tint, size: 24),
                 ),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      crop.name,
-                      style: const TextStyle(
-                        fontSize: 15.5,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.textPrimary,
+                Flexible(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        crop.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 15.5,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.textPrimary,
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      crop.sub,
-                      style: const TextStyle(
-                        fontSize: 12.5,
-                        color: AppColors.textSecondary,
+                      const SizedBox(height: 2),
+                      Text(
+                        crop.sub,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 12.5,
+                          color: AppColors.textSecondary,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ],
             ),
@@ -475,12 +611,26 @@ class _RecentScansList extends StatelessWidget {
   final bool isAr;
   final VoidCallback onTapViewAll;
 
+  ScanSyncService _resolveSyncService(BuildContext context, AuthService auth) {
+    try {
+      return context.read<ScanSyncService>();
+    } on ProviderNotFoundException {
+      return ScanSyncService.forAuth(auth);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    return FutureBuilder<List<ScanRecord>>(
-      future: DatabaseService().getAllScans(),
+    final auth = context.watch<AuthService>();
+    final sync = _resolveSyncService(context, auth);
+    final scope = ScanHistoryScopeSnapshot.capture(auth);
+    return FutureBuilder<ScopedScansLoad>(
+      key: ValueKey(scope.key),
+      future: sync.loadScopedHistory(),
       builder: (context, snapshot) {
-        final scans = (snapshot.data ?? []).take(2).toList();
+        final scans = (snapshot.data?.scans ?? const <ScanRecord>[])
+            .take(2)
+            .toList();
 
         if (scans.isEmpty) {
           return Container(
