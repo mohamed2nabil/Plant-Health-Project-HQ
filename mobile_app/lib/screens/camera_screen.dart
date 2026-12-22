@@ -85,8 +85,8 @@ const List<PlantCropOption> kSupportedCrops = [
   PlantCropOption(
     prefix: 'Raspberry',
     nameEn: 'Raspberry',
-    nameAr: 'توت أحمر',
-    icon: '🍇',
+    nameAr: 'توت ',
+    icon: '🫐'
     category: CropCategory.fruit,
   ),
   PlantCropOption(
@@ -122,8 +122,8 @@ const List<PlantCropOption> kSupportedCrops = [
   PlantCropOption(
     prefix: 'Squash',
     nameEn: 'Squash',
-    nameAr: 'كوسة / قرع',
-    icon: '🥒',
+    nameAr: ' قرع',
+    icon: '🎃',
     category: CropCategory.vegetable,
   ),
 
